@@ -272,7 +272,7 @@ func void probe(string* values) {
 				"dr_console_write((dream_concat(" + entry + "fourth(),\"!\")));",
 				"dr_console_write((dream_concat(" + entry + "deeper(),\"!\")));",
 				"dr_console_writeln(__dream_string_append_owned(&text," + entry + "deeper()));",
-				"dr_console_writeln(__dream_string_append(&text," + entry + "fourth()));",
+				"dr_console_writeln(__dream_string_append_owned(&text," + entry + "fourth()));",
 				"dr_console_writeln(" + entry + "unproven(\"source\"));",
 				ownedArgumentBlock(entry+"joined()", wrapper, "dreamOwnedArgument0"),
 				ownedArgumentBlock(entry+"nested()", wrapper, "dreamOwnedArgument0"),
@@ -300,7 +300,7 @@ func void probe(string* values) {
 				}
 			}
 			if strings.Count(c, "dr_release((void*)dreamOwnedArgument") != 9 {
-				t.Error("only the nine eligible complete statements should release")
+				t.Error("expected nine standalone argument release blocks")
 			}
 		})
 	}

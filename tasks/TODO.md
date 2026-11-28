@@ -896,10 +896,16 @@ mutable and const snapshots, a zero-iteration `for` header, and borrowed
 self-append. Eight isolated initializers per mode leave zero fourth joins live,
 down from eight at P0100. See [P0101](passes/P0101-initialize-from-four-returned-appends.md).
 
-Broader T011 remains open. Verify P0101 publication and native CI, then measure
-fourth-join retention when either Console writer receives `text += fourth()`.
-Check exact output, once-only arguments, and the destination's lifetime in
-ordinary and imported calls.
+P0102 releases the original fourth join before either direct Console writer
+prints the concatenation. Both writers check exact output, once-only argument
+evaluation, and continued use of the destination in ordinary and imported calls.
+Eight isolated appends per writer and mode leave zero fourth joins live, down
+from eight at P0101. See [P0102](passes/P0102-print-appends-with-four-returned-appends.md).
+
+Broader T011 remains open. Verify P0102 publication and native CI, then measure
+fourth-join retention when `view(text += fourth());` calls a proven wrapper for
+each Console writer. Check exact output, once-only arguments, and the
+destination's lifetime in ordinary and imported calls.
 Static pointer/array shape emission, class-parameter syntax and
 local/struct/nested/base receivers remain separate.
 Keep general borrowed/member/index/call/compound result lifetime and other caller

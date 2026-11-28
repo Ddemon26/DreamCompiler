@@ -583,6 +583,18 @@ func TestCompiler_AppendedStrings(t *testing.T) {
 		}, "newnewouter-inner-B\nnewnewouter-inner-B!\nA+third-outer-inner-BA+third-outer-inner-B\n2\nsamesame\nsamesame\n", true)
 	})
 
+	t.Run("fourth_join_console_append", func(t *testing.T) {
+		// Eleven releases per append with cleanup, two argument replacements,
+		// one later literal append, and two releases for the borrowed self-append.
+		checkStorageOwnershipWithModule(t, "owned_fourth_join_append_console.dr", 27, []string{
+			`return__dream_string_append_owned(&last,@module@extended());`,
+			`dr_console_write(__dream_string_append_owned(&text,@module@fourth(__dream_string_assign(&text,"left"),(count++))));`,
+			`dr_console_writeln(__dream_string_append_owned(&changed,@module@fourth(__dream_string_assign(&changed,"right"),(count++))));`,
+			`dr_console_writeln(__dream_string_append(&alias,@module@borrowed(alias)));`,
+			`dr_console_writeln(__dream_string_append(&changed,@module@fifth()));`,
+		}, "leftleftthird-outer-inner-Bleftleftthird-outer-inner-B!\n1\nrightrightthird-outer-inner-B\nrightrightthird-outer-inner-B\n2\nsamesame\nsamesame\n", 0, withFourthJoinImports)
+	})
+
 	t.Run("nested_join_wrapper_append", func(t *testing.T) {
 		// Each proven wrapper adds seven releases. Replacement of changed and
 		// the borrowed self-append add one apiece. The extra-statement wrapper

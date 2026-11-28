@@ -333,11 +333,11 @@ final result of up to four proven returned appends. The snapshot receives its
 own managed copy of the updated destination. See the
 [append initializer rule](../development/string-ownership.md#append-initializers-with-four-returned-appends-p0101).
 
-In `Console.WriteLine(text += deeper());` and `Console.Write(text += deeper());`,
-the append releases the final result of up to three proven returned appends
+In `Console.WriteLine(text += fourth());` and `Console.Write(text += fourth());`,
+the append releases the final result of up to four proven returned appends
 before printing. Each writer reads the concatenation in the updated `text`,
 which remains readable after the writer returns. See the
-[Console append rule](../development/string-ownership.md#console-output-of-appends-with-three-returned-appends-p0092).
+[Console append rule](../development/string-ownership.md#console-output-of-appends-with-four-returned-appends-p0102).
 
 In a complete `view(text += deeper());` statement to a proven Console
 wrapper, the append releases the factory's final join from up to three proven

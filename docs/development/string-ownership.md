@@ -1377,7 +1377,8 @@ the writer returns.
 
 The ordinary and module-entry regressions cover both writers, destination
 replacement during argument evaluation, and borrowed self-append. Borrowed
-operands and calls beyond the three-append proof use ordinary append emission.
+operands use ordinary append emission. P0102 extends the limit to
+[four returned appends](#console-output-of-appends-with-four-returned-appends-p0102).
 See the [P0092 pass record](../../tasks/passes/P0092-print-appends-with-three-returned-appends.md).
 
 ## Console wrapper append arguments with three returned appends (P0093)
@@ -1518,3 +1519,18 @@ calls to imported factories. Borrowed and conditional operands and calls beyond
 four returned appends use ordinary append emission. See the
 [checked fixture](../../tests/basics/memory/owned_fourth_join_append_initializer.dr)
 and [P0101 pass record](../../tasks/passes/P0101-initialize-from-four-returned-appends.md).
+
+## Console output of appends with four returned appends (P0102)
+
+In `Console.Write(text += fourth());` and `Console.WriteLine(text += fourth());`,
+an append to an owned mutable scalar string consumes an operand that meets the
+[four-append factory proof](#scalar-initializers-that-adopt-four-returned-appends-p0095).
+The factory and its arguments evaluate once. The append reads the destination
+after argument evaluation, installs the concatenation, and releases the original
+fourth join before printing. The destination keeps the printed value after the
+writer returns. Imported factories follow the same rule.
+
+Borrowed and conditional operands and calls beyond four returned appends use
+ordinary append emission. See the
+[checked fixture](../../tests/basics/memory/owned_fourth_join_append_console.dr)
+and [P0102 pass record](../../tasks/passes/P0102-print-appends-with-four-returned-appends.md).

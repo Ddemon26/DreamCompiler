@@ -1,23 +1,24 @@
 # Current project handoff
 
 - Integration branch: `codex/compiler-stabilization` on public `Ddemon26/DreamCompiler`.
-- Current pass: **P0101 - release four returned appends in snapshot initializers**.
-- Record: [P0101](passes/P0101-initialize-from-four-returned-appends.md).
-- Parent checkpoint: `4d04942a686b852f1ed1f8d9356bae6c79a6c632` (P0100).
-- Resolve this pass commit by its exact `Pass-ID: P0101` trailer.
+- Current pass: **P0102 - release four returned appends before printing an append**.
+- Record: [P0102](passes/P0102-print-appends-with-four-returned-appends.md).
+- Parent checkpoint: `b306636e2dd4ca9ccd390b2a818e2117bd5743be` (P0101).
+- Resolve this pass commit by its exact `Pass-ID: P0102` trailer.
 - Delivery requires push and matching `git ls-remote`.
 
-Both [P0100 CI jobs](https://github.com/Ddemon26/DreamCompiler/actions/runs/46124891497)
-passed. In an append that directly initializes a string, P0101 releases the
-original fourth join after installing the concatenation. The destination reflects
-argument side effects, and the snapshot owns an independent copy.
+Both [P0101 CI jobs](https://github.com/Ddemon26/DreamCompiler/actions/runs/46153526292)
+passed. When either Console writer prints an append, P0102 releases the factory's
+original fourth join after installing the concatenation and before printing.
+The append uses the destination after argument evaluation. The destination owns
+the printed value after the writer returns.
 See the [measured tests](MostRecentTestResults.md).
 Eighteen unannotated Dream entries remain skipped.
 
 Next invocation:
 
-1. Verify P0101 publication and both exact-commit CI jobs. Repair any failed baseline.
-2. Measure fourth-join retention in `Console.Write(text += fourth());` and
-   `Console.WriteLine(text += fourth());`. Check both writers' output, once-only
-   argument evaluation, and the destination's lifetime in ordinary and imported calls.
+1. Verify P0102 publication and both exact-commit CI jobs. Repair any failed baseline.
+2. Measure fourth-join retention in `view(text += fourth());` for proven wrappers
+   around both Console writers. Check exact output, once-only arguments, and the
+   destination's lifetime after the wrapper returns in ordinary and imported calls.
 3. General expression and argument ownership, async, and exception unwinding remain open.
