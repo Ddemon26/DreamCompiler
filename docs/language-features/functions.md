@@ -292,11 +292,12 @@ See the [declaration](../development/string-ownership.md#scalar-initializers-tha
 and [assignment rules](../development/string-ownership.md#complete-assignments-that-adopt-returned-joins-p0065).
 
 A synchronous string function can also consume a proven factory operand in
-`return (local += deeper());` when `local` is an owned scalar string and the
-operand returns up to three proven appends. The operand and its arguments
-evaluate once. The caller receives the concatenation after the factory's
-original join is released. See the
-[direct append return rule](../development/string-ownership.md#direct-append-returns-with-three-returned-appends-p0094).
+`return (local += fourth());` outside exception regions when `local` is an owned
+scalar string and the operand returns up to four proven appends. The operand
+and its arguments evaluate once. The append reads the local after argument
+evaluation and releases the original join. The caller receives the installed
+concatenation. See the
+[direct append return rule](../development/string-ownership.md#direct-append-returns-with-four-returned-appends-p0104).
 
 A direct scalar initializer takes ownership of a factory's final join when the
 factory meets the proof with up to four returned appends. A complete assignment

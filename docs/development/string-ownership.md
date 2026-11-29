@@ -1409,11 +1409,11 @@ an exception region. The call and its arguments evaluate once. The append
 reads the current local, installs the concatenation, and releases the factory's
 original third join. The installed fourth join survives for the caller.
 
-Borrowed operands and calls that return four appends use ordinary append
-emission. A scalar initializer can [adopt the fourth join](#scalar-initializers-that-adopt-four-returned-appends-p0095)
-starting in P0095. The [checked fixture](../../tests/basics/memory/owned_triple_join_append_return.dr)
+Borrowed operands use ordinary append emission. P0104 extends the return proof
+to [four returned appends](#direct-append-returns-with-four-returned-appends-p0104).
+The [checked fixture](../../tests/basics/memory/owned_triple_join_append_return.dr)
 covers an unbraced conditional return, argument evaluation that replaces the
-destination, caller use, and both operand fallbacks in ordinary and module-entry
+destination, caller use, and a borrowed operand in ordinary and module-entry
 modes. See the [P0094 pass record](../../tasks/passes/P0094-return-appends-with-three-returned-appends.md).
 
 ## Scalar initializers that adopt four returned appends (P0095)
@@ -1552,3 +1552,19 @@ Borrowed and conditional operands, calls beyond four returned appends, and
 wrappers outside the proof use ordinary append emission. See the
 [checked fixture](../../tests/basics/memory/owned_fourth_join_append_wrapper.dr)
 and [P0103 pass record](../../tasks/passes/P0103-wrap-appends-with-four-returned-appends.md).
+
+## Direct append returns with four returned appends (P0104)
+
+In `return (text += fourth());`, a synchronous string function can consume an
+operand that meets the [four-append factory proof](#scalar-initializers-that-adopt-four-returned-appends-p0095).
+The destination must be an owned scalar local, and the return must be outside
+an exception region. The factory and its arguments evaluate once. The append
+reads the local after argument evaluation, installs the concatenation, and
+releases the original fourth join. The caller receives the installed
+concatenation. Ordinary and imported factories follow the same rule.
+
+Borrowed and conditional operands and calls beyond four returned appends use
+ordinary append emission. The fifth join returned by this path remains outside
+the existing caller adoption proof. See the
+[checked fixture](../../tests/basics/memory/owned_fourth_join_append_return.dr)
+and [P0104 pass record](../../tasks/passes/P0104-return-appends-with-four-returned-appends.md).

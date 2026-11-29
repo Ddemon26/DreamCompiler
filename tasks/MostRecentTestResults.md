@@ -2,6 +2,36 @@
 
 **Date:** November 29, 2026 UTC
 
+**Pass:** P0104 - release four returned appends in a direct append return
+
+**Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.
+
+- [P0103 CI](https://github.com/Ddemon26/DreamCompiler/actions/runs/46214643772)
+  passed on Windows and Ubuntu at the verified parent SHA.
+- `zig build test` discovered **202** entries. **184 passed**, **18 skipped**,
+  and zero failed or errored (52.43s). Report `test_results_20261129_010138_windows.json`.
+  The new direct append return fixture matched all six output lines. All
+  201 previous entries matched P0103's statuses, outputs, and skip or error messages.
+- Focused Go append cases passed (10.680s, `-count=1`). The new case
+  checked 26 releases and five expected live strings per mode, including
+  calls to an imported factory.
+- The Windows Go quick protocol passed all **43** groups (167.054s, `-count=1`).
+- All **128** allocation probes passed (131.644s). Eight direct append returns
+  per mode made 80 releases and left zero fourth joins live, down from eight
+  at P0103. The eight fifth results stayed live for the caller. All 126 previous
+  measurements matched.
+- The native Windows build and Linux cross-build passed **15/15** steps each.
+  Python runner tests passed **5/5** (0.046s).
+
+See the [P0104 record](passes/P0104-return-appends-with-four-returned-appends.md)
+for baseline and handoff details.
+
+---
+
+## Historical P0103 checkpoint
+
+**Date:** November 29, 2026 UTC
+
 **Pass:** P0103 - release four returned appends before a Console wrapper
 
 **Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.

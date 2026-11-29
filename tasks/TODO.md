@@ -908,11 +908,18 @@ once-only arguments, and destination reuse with ordinary and imported calls.
 Eight isolated appends per writer and mode leave zero fourth joins live, down
 from eight at P0102. See [P0103](passes/P0103-wrap-appends-with-four-returned-appends.md).
 
-Broader T011 remains open. Verify P0103 publication and native CI, then measure
-fourth-join retention in `return (text += fourth());` from an owned scalar local
-in a synchronous function outside exception regions. Check once-only arguments,
-the local after argument side effects, and the returned concatenation's lifetime
-in the caller with ordinary and imported factory calls.
+P0104 releases the original fourth join in `return (text += fourth());` from
+an owned scalar local in a synchronous string function outside exception
+regions. The ordinary and imported regression checks once-only arguments,
+the post-argument destination, and use of the concatenation by the caller.
+Eight isolated returns per mode leave zero fourth joins live, down from eight
+at P0103. See [P0104](passes/P0104-return-appends-with-four-returned-appends.md).
+
+Broader T011 remains open. Verify P0104 publication and native CI, then measure
+whether a second owned scalar local stays live across a direct append return.
+Use a factory argument that reads the second local and verify its lifetime
+through operand evaluation and the returned concatenation's lifetime in the
+caller.
 Static pointer/array shape emission, class-parameter syntax and
 local/struct/nested/base receivers remain separate.
 Keep general borrowed/member/index/call/compound result lifetime and other caller

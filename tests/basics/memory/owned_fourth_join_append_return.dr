@@ -1,0 +1,66 @@
+// Expected: 7
+// Expected: newnewthird-outer-inner-B!
+// Expected: old
+// Expected: leftright
+// Expected: right
+// Expected: limit-fifth-fourth-third-outer-inner-B
+
+func string owned() { string result = "B"; return result; }
+func string borrowed(string source) { return source; }
+
+func string joined() {
+    string inner = "inner-";
+    return (inner += owned());
+}
+
+func string nested() {
+    string outer = "outer-";
+    return (outer += joined());
+}
+
+func string extended() {
+    string third = "third-";
+    return (third += nested());
+}
+
+func string fourth(string source, int effect) {
+    string last = source;
+    return (last += extended());
+}
+
+func int announce(int effect) { Console.WriteLine(effect); return effect; }
+
+func string updated(bool append) {
+    string text = "old";
+    int count = 7;
+    if (append) return (text += fourth((text = "new"), announce(count++)));
+    return text;
+}
+
+func string borrowedJoin(string source) {
+    string text = "left";
+    return (text += borrowed(source));
+}
+
+func string fifth() {
+    string text = "fifth-";
+    return (text += fourth("fourth-", 0));
+}
+
+func string beyond() {
+    string text = "limit-";
+    return (text += fifth());
+}
+
+func void exercise() {
+    string result = updated(true);
+    result += "!";
+    Console.WriteLine(result);
+    Console.WriteLine(updated(false));
+    string backing = "right";
+    Console.WriteLine(borrowedJoin(backing));
+    Console.WriteLine(backing);
+    Console.WriteLine(beyond());
+}
+
+exercise();

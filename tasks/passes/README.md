@@ -105,8 +105,9 @@
 | [P0101](P0101-initialize-from-four-returned-appends.md) | 2026-11-28 | Release the original fourth join in an append initializer | `Pass-ID: P0101` |
 | [P0102](P0102-print-appends-with-four-returned-appends.md) | 2026-11-28 | Release the original fourth join before either Console writer prints an append | `Pass-ID: P0102` |
 | [P0103](P0103-wrap-appends-with-four-returned-appends.md) | 2026-11-29 | Release the original fourth join before a proven Console wrapper receives an append | `Pass-ID: P0103` |
+| [P0104](P0104-return-appends-with-four-returned-appends.md) | 2026-11-29 | Release the original fourth join in a direct append return | `Pass-ID: P0104` |
 
-**Verify P0103 publication and native CI, then measure fourth-join retention when a synchronous function returns an append.**
+**Verify P0104 publication and native CI, then measure the lifetime of a second owned local across a direct append return.**
 Verify current git history and delivery before allocating another ID.
 Allocate monotonically, never reuse a committed ID, and record a blocked attempt
 without presenting it as a delivered pass. A run that only reports a blocker need not

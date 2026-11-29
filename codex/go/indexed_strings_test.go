@@ -401,16 +401,36 @@ func TestCompiler_AppendedStrings(t *testing.T) {
 	})
 
 	t.Run("triple_join_return", func(t *testing.T) {
-		// Five originals survive: both updated results, borrowedJoin's
-		// result, and the two joins across the append operand depth limit.
-		checkStorageOwnershipWithLiveCount(t, "owned_triple_join_append_return.dr", 32, []string{
+		// Both updated results, borrowedJoin's result, and beyond's fifth
+		// join remain live. The append in beyond consumes the fourth join.
+		checkStorageOwnershipWithLiveCount(t, "owned_triple_join_append_return.dr", 33, []string{
 			`return__dream_string_append_owned(&third,@entry@nested());`,
 			`return__dream_string_append_owned(&text,@entry@extended("third-",0));`,
 			`return__dream_string_append_owned(&text,@entry@extended(__dream_string_assign(&text,"new"),@entry@announce((count++))));`,
 			`snapshot=@entry@fourth();`,
 			`return__dream_string_append(&text,@entry@borrowed(source));`,
-			`return__dream_string_append(&text,@entry@fourth());`,
-		}, "start-third-outer-inner-B!\n7\nnewnewouter-inner-B\nold\nleftright\nright\nlimit-start-third-outer-inner-B\n", 5)
+			`return__dream_string_append_owned(&text,@entry@fourth());`,
+		}, "start-third-outer-inner-B!\n7\nnewnewouter-inner-B\nold\nleftright\nright\nlimit-start-third-outer-inner-B\n", 4)
+	})
+
+	t.Run("fourth_join_return", func(t *testing.T) {
+		withImports := func(program string) (string, string) {
+			factories, rest, _ := strings.Cut(program, "func int announce(")
+			rest = strings.NewReplacer("fourth(", "labels.fourth(",
+				"borrowed(", "labels.borrowed(").Replace(rest)
+			exports := strings.ReplaceAll(factories, "\nfunc string ", "\nexport func string ")
+			return "import labels;\nfunc int announce(" + rest, "module labels;\n" + exports
+		}
+		// Each updated call leaves a result live, as does borrowedJoin. The
+		// unsupported operand in beyond leaves both the fifth and sixth joins live.
+		checkStorageOwnershipWithModule(t, "owned_fourth_join_append_return.dr", 26, []string{
+			`return__dream_string_append_owned(&last,@module@extended());`,
+			`return__dream_string_append_owned(&text,@module@fourth(__dream_string_assign(&text,"new"),@entry@announce((count++))));`,
+			`result=dream_string_copy(@entry@updated(1));`,
+			`return__dream_string_append(&text,@module@borrowed(source));`,
+			`return__dream_string_append_owned(&text,@module@fourth("fourth-",0));`,
+			`return__dream_string_append(&text,@entry@fifth());`,
+		}, "7\nnewnewthird-outer-inner-B!\nold\nleftright\nright\nlimit-fifth-fourth-third-outer-inner-B\n", 5, withImports)
 	})
 
 	t.Run("owned_factory_operand", func(t *testing.T) {

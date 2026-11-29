@@ -55,6 +55,7 @@ P0100 releases the final allocation from four returned appends after a complete 
 P0101 releases the same allocation in an append that initializes a snapshot.
 P0102 releases the same allocation in an append printed directly by either Console writer.
 P0103 releases the same allocation before either proven Console wrapper receives an append.
+P0104 releases the same allocation in a directly returned append.
 The real generated C, allocator and unchanged checked harness are used throughout.
 """
 
@@ -103,6 +104,25 @@ func string fourth() {
 
 
 CASES = [
+    {
+        "name": "quadruple_join_append_return",
+        "releases": 80, "live": 8,
+        "source": QUADRUPLE_JOINS + '''
+func string fifth() {
+    string text = "left-";
+    return (text += fourth());
+}
+func void exercise() {
+    for (int i = 0; i < 8; i++) {
+        Console.WriteLine(fifth());
+    }
+}
+exercise();
+''',
+        "output": "left-start-third-outer-inner-owned\n" * 8,
+        "c": ["return__dream_string_append_owned(&text,@entry@fourth());",
+              "dr_console_writeln(@entry@fifth());"],
+    },
     *[
         {
             "name": f"quadruple_join_append_wrapper_{writer.lower()}",

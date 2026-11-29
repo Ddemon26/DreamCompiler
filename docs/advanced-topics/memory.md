@@ -44,6 +44,9 @@ before the writer reads the new value.
 An append that supplies the argument to a proven Console wrapper can release
 an eligible final join from [up to four returned appends](../development/string-ownership.md#console-wrapper-append-arguments-with-four-returned-appends-p0103)
 before the wrapper runs. The destination keeps the concatenation.
+A direct return from an owned scalar local can consume an eligible operand
+with [up to four returned appends](../development/string-ownership.md#direct-append-returns-with-four-returned-appends-p0104).
+The caller receives the new concatenation.
 Other fresh managed operands can remain until shutdown. Const updates and
 non-string operands are rejected. See the checkpoint for remaining destination,
 expression and allocation limits.

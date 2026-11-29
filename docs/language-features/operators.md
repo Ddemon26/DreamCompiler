@@ -219,6 +219,9 @@ The snapshot owns a copy of the new destination value. See the
 release an eligible final join from up to four returned appends before
 printing the updated destination. See the
 [Console append rule](../development/string-ownership.md#console-output-of-appends-with-four-returned-appends-p0102).
+A direct `return (text += fourth());` can release the original join from up to
+four proven returned appends and return the installed concatenation. See the
+[direct append return rule](../development/string-ownership.md#direct-append-returns-with-four-returned-appends-p0104).
 Borrowed parameter/field/index destinations and conditional operands remain
 unqualified; see the [string ownership contract](../development/string-ownership.md).
 
