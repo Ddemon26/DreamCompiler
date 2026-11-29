@@ -1568,3 +1568,16 @@ ordinary append emission. The fifth join returned by this path remains outside
 the existing caller adoption proof. See the
 [checked fixture](../../tests/basics/memory/owned_fourth_join_append_return.dr)
 and [P0104 pass record](../../tasks/passes/P0104-return-appends-with-four-returned-appends.md).
+
+## Other owned locals in a direct append return (P0105)
+
+In `return (text += fourth(prefix));`, the proven factory can read a second
+owned scalar string local such as `prefix`. The return evaluates the append
+once while both locals are live, saves the installed concatenation, and releases
+the other visible owned scalar string locals. It returns the saved string for
+the caller. The same sequence applies to a call to an imported factory.
+
+The cleanup uses the [direct append return rule](#direct-append-returns-with-four-returned-appends-p0104).
+Borrowed operands and calls outside the factory proof retain their prior
+return path. See the [checked fixture](../../tests/basics/memory/owned_append_return_cleanup.dr)
+and [P0105 pass record](../../tasks/passes/P0105-clean-up-locals-on-append-return.md).

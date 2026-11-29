@@ -413,14 +413,14 @@ func TestCompiler_AppendedStrings(t *testing.T) {
 		}, "start-third-outer-inner-B!\n7\nnewnewouter-inner-B\nold\nleftright\nright\nlimit-start-third-outer-inner-B\n", 4)
 	})
 
+	withFourthReturnImports := func(program string) (string, string) {
+		factories, rest, _ := strings.Cut(program, "func int announce(")
+		rest = strings.NewReplacer("fourth(", "labels.fourth(",
+			"borrowed(", "labels.borrowed(").Replace(rest)
+		exports := strings.ReplaceAll(factories, "\nfunc string ", "\nexport func string ")
+		return "import labels;\nfunc int announce(" + rest, "module labels;\n" + exports
+	}
 	t.Run("fourth_join_return", func(t *testing.T) {
-		withImports := func(program string) (string, string) {
-			factories, rest, _ := strings.Cut(program, "func int announce(")
-			rest = strings.NewReplacer("fourth(", "labels.fourth(",
-				"borrowed(", "labels.borrowed(").Replace(rest)
-			exports := strings.ReplaceAll(factories, "\nfunc string ", "\nexport func string ")
-			return "import labels;\nfunc int announce(" + rest, "module labels;\n" + exports
-		}
 		// Each updated call leaves a result live, as does borrowedJoin. The
 		// unsupported operand in beyond leaves both the fifth and sixth joins live.
 		checkStorageOwnershipWithModule(t, "owned_fourth_join_append_return.dr", 26, []string{
@@ -430,7 +430,20 @@ func TestCompiler_AppendedStrings(t *testing.T) {
 			`return__dream_string_append(&text,@module@borrowed(source));`,
 			`return__dream_string_append_owned(&text,@module@fourth("fourth-",0));`,
 			`return__dream_string_append(&text,@entry@fifth());`,
-		}, "7\nnewnewthird-outer-inner-B!\nold\nleftright\nright\nlimit-fifth-fourth-third-outer-inner-B\n", 5, withImports)
+		}, "7\nnewnewthird-outer-inner-B!\nold\nleftright\nright\nlimit-fifth-fourth-third-outer-inner-B\n", 5, withFourthReturnImports)
+	})
+
+	t.Run("append_return_local_cleanup", func(t *testing.T) {
+		// The append path releases ten inputs and prefix. The other path releases
+		// prefix, and the caller releases its copy and the result of appending "!".
+		// The two original return values stay live for the caller.
+		checkStorageOwnershipWithModule(t, "owned_append_return_cleanup.dr", 14, []string{
+			`return__dream_string_append_owned(&last,@module@extended());`,
+			`__dream_return_0=__dream_string_append_owned(&text,@module@fourth(prefix,@entry@announce((count++))));dr_release(prefix);return__dream_return_0;}`,
+			`__dream_return_0=text;dr_release(prefix);return__dream_return_0;}`,
+			`result=dream_string_copy(@entry@combine(1));`,
+			`dr_console_writeln(@entry@combine(0));`,
+		}, "7\nleft-seed-third-outer-inner-B!\nleft-\n", 2, withFourthReturnImports)
 	})
 
 	t.Run("owned_factory_operand", func(t *testing.T) {

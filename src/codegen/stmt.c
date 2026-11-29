@@ -464,17 +464,29 @@ static int return_releases_binding(const VarBinding *v) {
           cg_is_class_type(v->type_name));
 }
 
-static int has_return_cleanup(CGCtx *ctx) {
+static int return_cleans_binding(CGCtx *ctx, const VarBinding *v,
+                                 const VarBinding *preserved, int append_return) {
+  if (v == preserved) return 0;
+  if (append_return) {
+    // This path proves independent scalar string storage. Only clean bindings
+    // that can be named at the return site without selecting a shadowing slot.
+    return v->owns_string && cgctx_binding(ctx, v->start, v->len) == v;
+  }
+  return return_releases_binding(v);
+}
+
+static int has_return_cleanup(CGCtx *ctx, const VarBinding *append_result) {
   for (size_t i = 0; i < ctx->len; i++)
-    if (return_releases_binding(&ctx->vars[i])) return 1;
+    if (return_cleans_binding(ctx, &ctx->vars[i], append_result, append_result != NULL))
+      return 1;
   return 0;
 }
 
 static void emit_return_cleanup(CGCtx *ctx, COut *b,
-                                 const VarBinding *preserved) {
+                                 const VarBinding *preserved, int append_return) {
   for (size_t i = ctx->len; i-- > 0;) {
     VarBinding *v = &ctx->vars[i];
-    if (v != preserved && return_releases_binding(v))
+    if (return_cleans_binding(ctx, v, preserved, append_return))
       c_out_write(b, "dr_release(%.*s);\n", (int)v->len, v->start);
   }
 }
@@ -854,6 +866,13 @@ static void emit_owned_factory_append(CGCtx *ctx, COut *b, Node *slot, Node *ope
   c_out_write(b, ")");
 }
 
+static void emit_return_value(CGCtx *ctx, COut *b, Node *expr, Node *append_slot) {
+  if (append_slot)
+    emit_owned_factory_append(ctx, b, append_slot, expr->as.bin.rhs);
+  else
+    cg_emit_expr(ctx, b, expr);
+}
+
 static Node *console_wrapper_argument(CGCtx *ctx, Node *call) {
   if (call->kind != ND_CALL || call->as.call.len != 1 ||
       !call->as.call.callee || call->as.call.callee->kind != ND_IDENT) return NULL;
@@ -1129,7 +1148,13 @@ void cg_emit_stmt(CGCtx *ctx, COut *b, Node *n, const char *src_file) {
     emit_control_jump(ctx, b, 1);
     break;
   case ND_RETURN: {
-    const VarBinding *preserved = owned_string_result(ctx, n->as.ret.expr);
+    Node *expr = n->as.ret.expr;
+    Node *append_slot = ctx->is_sync_function && ctx->ret_type == TK_KW_STRING &&
+                        ctx->exception_depth == 0
+                            ? owned_factory_append_slot(ctx, expr, 4) : NULL;
+    const VarBinding *append_result = owned_string_result(ctx, append_slot);
+    if (!append_result) append_slot = NULL;
+    const VarBinding *preserved = append_result ? append_result : owned_string_result(ctx, expr);
     int conditional_scoped = ctx->ret_type == TK_KW_STRING &&
                              n->as.ret.expr && n->as.ret.expr->kind == ND_COND &&
                              !is_static_string_result(n->as.ret.expr) &&
@@ -1173,7 +1198,7 @@ void cg_emit_stmt(CGCtx *ctx, COut *b, Node *n, const char *src_file) {
       // available to emit other branches and unreachable fall-through cleanup.
       c_out_write(b, "{\n");
       c_out_indent(b);
-      emit_return_cleanup(ctx, b, NULL);
+      emit_return_cleanup(ctx, b, NULL, 0);
       c_out_write(b, "return;\n");
       c_out_dedent(b);
       c_out_write(b, "}");
@@ -1184,12 +1209,12 @@ void cg_emit_stmt(CGCtx *ctx, COut *b, Node *n, const char *src_file) {
                 borrowed_static_member_result(ctx, n->as.ret.expr) ||
                 (ctx->ret_type == TK_KW_STRING &&
                  is_static_string_result(n->as.ret.expr))) &&
-               ctx->exception_depth == 0 && has_return_cleanup(ctx)) {
+               ctx->exception_depth == 0 && has_return_cleanup(ctx, append_result)) {
       // Preflight lowered names as well as bindings: a C initializer is already
       // inside its declarator's scope, so the temporary must not shadow a call.
       COut value;
       c_out_init(&value);
-      cg_emit_expr(ctx, &value, n->as.ret.expr);
+      emit_return_value(ctx, &value, expr, append_slot);
       char temporary[64];
       size_t suffix = 0;
       do {
@@ -1200,34 +1225,25 @@ void cg_emit_stmt(CGCtx *ctx, COut *b, Node *n, const char *src_file) {
 
       // Evaluate exactly once before freeing any storage read by the result.
       // Static/caller-backed results are independent of these locals;
-      // owned-local leaves preserve their slot.
+      // Owned-local leaves and direct appends preserve their result slot.
       // Keep bindings for other branches; keep unbraced returns conditional.
       c_out_write(b, "{\n");
       c_out_indent(b);
       c_out_write(b, "%s %s = ", type_to_c(ctx->ret_type), temporary);
-      cg_emit_expr(ctx, b, n->as.ret.expr);
+      emit_return_value(ctx, b, expr, append_slot);
       c_out_write(b, ";\n");
       if (conditional_scoped)
         emit_conditional_return_cleanup(ctx, b, n->as.ret.expr, temporary);
       else
-        emit_return_cleanup(ctx, b, preserved);
+        emit_return_cleanup(ctx, b, preserved, append_result != NULL);
       c_out_write(b, "return %s;\n", temporary);
       c_out_dedent(b);
       c_out_write(b, "}");
     } else {
-      Node *expr = n->as.ret.expr;
-      Node *append_slot = ctx->is_sync_function && ctx->ret_type == TK_KW_STRING &&
-                          ctx->exception_depth == 0
-                              ? owned_factory_append_slot(ctx, expr, 4) : NULL;
       c_out_write(b, "return");
       if (expr) {
         c_out_write(b, " ");
-        if (append_slot && owned_string_result(ctx, append_slot)) {
-          // Consume the proven operand and return the local's installed join.
-          emit_owned_factory_append(ctx, b, append_slot, expr->as.bin.rhs);
-        } else {
-          cg_emit_expr(ctx, b, expr);
-        }
+        emit_return_value(ctx, b, expr, append_slot);
       } else if (ctx->ret_type != TK_KW_VOID) {
         c_out_write(b, " 0");
       }

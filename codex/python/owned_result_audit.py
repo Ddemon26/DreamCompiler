@@ -56,6 +56,7 @@ P0101 releases the same allocation in an append that initializes a snapshot.
 P0102 releases the same allocation in an append printed directly by either Console writer.
 P0103 releases the same allocation before either proven Console wrapper receives an append.
 P0104 releases the same allocation in a directly returned append.
+P0105 releases a second owned local read by the returned append's factory.
 The real generated C, allocator and unchanged checked harness are used throughout.
 """
 
@@ -104,6 +105,31 @@ func string fourth() {
 
 
 CASES = [
+    {
+        "name": "append_return_local_cleanup",
+        "releases": 88, "live": 8,
+        "source": TRIPLE_JOINS + '''
+func string fourth(string prefix) {
+    string text = prefix;
+    return (text += extended());
+}
+func string fifth() {
+    string text = "left-";
+    const string source = "seed-";
+    return (text += fourth(source));
+}
+func void exercise() {
+    for (int i = 0; i < 8; i++) {
+        Console.WriteLine(fifth());
+    }
+}
+exercise();
+''',
+        "output": "left-seed-third-outer-inner-owned\n" * 8,
+        "c": ["__dream_return_0=__dream_string_append_owned(&text,@entry@fourth(source));"
+              "dr_release(source);return__dream_return_0;",
+              "dr_console_writeln(@entry@fifth());"],
+    },
     {
         "name": "quadruple_join_append_return",
         "releases": 80, "live": 8,

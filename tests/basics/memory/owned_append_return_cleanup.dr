@@ -1,0 +1,44 @@
+// Expected: 7
+// Expected: left-seed-third-outer-inner-B!
+// Expected: left-
+
+func string owned() { string value = "B"; return value; }
+
+func string joined() {
+    string inner = "inner-";
+    return (inner += owned());
+}
+
+func string nested() {
+    string outer = "outer-";
+    return (outer += joined());
+}
+
+func string extended() {
+    string third = "third-";
+    return (third += nested());
+}
+
+func string fourth(string source, int effect) {
+    string last = source;
+    return (last += extended());
+}
+
+func int announce(int effect) { Console.WriteLine(effect); return effect; }
+
+func string combine(bool append) {
+    string text = "left-";
+    const string prefix = "seed-";
+    int count = 7;
+    if (append) return (text += fourth(prefix, announce(count++)));
+    return text;
+}
+
+func void exercise() {
+    string result = combine(true);
+    result += "!";
+    Console.WriteLine(result);
+    Console.WriteLine(combine(false));
+}
+
+exercise();

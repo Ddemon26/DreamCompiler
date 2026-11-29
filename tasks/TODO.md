@@ -915,11 +915,16 @@ the post-argument destination, and use of the concatenation by the caller.
 Eight isolated returns per mode leave zero fourth joins live, down from eight
 at P0103. See [P0104](passes/P0104-return-appends-with-four-returned-appends.md).
 
-Broader T011 remains open. Verify P0104 publication and native CI, then measure
-whether a second owned scalar local stays live across a direct append return.
-Use a factory argument that reads the second local and verify its lifetime
-through operand evaluation and the returned concatenation's lifetime in the
-caller.
+P0105 releases other visible owned scalar string locals after a proven factory
+operand and the returned append finish. The operand can read a second owned
+local and the caller receives the concatenation. In eight isolated calls per
+mode, live second locals fell from eight to zero and all eight returned joins
+survived. See [P0105](passes/P0105-clean-up-locals-on-append-return.md).
+
+Broader T011 remains open. Verify P0105 publication and native CI, then measure
+the same local lifetime when `return (text += borrowed(prefix));` appends a
+borrowed result backed by the second local. Check the backing string through
+concatenation, cleanup after evaluation, and use of the returned join.
 Static pointer/array shape emission, class-parameter syntax and
 local/struct/nested/base receivers remain separate.
 Keep general borrowed/member/index/call/compound result lifetime and other caller

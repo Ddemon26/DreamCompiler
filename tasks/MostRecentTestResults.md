@@ -2,6 +2,36 @@
 
 **Date:** November 29, 2026 UTC
 
+**Pass:** P0105 - clean up other owned strings on a direct append return
+
+**Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.
+
+- [P0104 CI](https://github.com/Ddemon26/DreamCompiler/actions/runs/46241139309)
+  passed on Windows and Ubuntu at the verified parent SHA.
+- `zig build test` discovered **203** entries. **185 passed**, **18 skipped**,
+  and zero failed or errored (57.60s). Report `test_results_20261129_070325_windows.json`.
+  All 202 previous entries matched P0104. The new fixture matched three
+  lines of exact output.
+- Six focused Go append return cases passed (14.843s, `-count=1`). The new case
+  checked 14 releases and two live returned strings per mode, including calls
+  to an imported factory.
+- The Windows Go quick protocol passed all **43** groups (189.371s, `-count=1`).
+- All **130** allocation probes passed (147.217s). Eight direct append returns
+  per mode made 88 releases, up from 80 at P0104. The eight second locals
+  were released and the eight concatenations remained live for callers.
+  All 128 previous measurements matched.
+- The native Windows build and Linux cross-build passed **15/15** steps each.
+  Python runner tests passed **5/5** (0.049s).
+
+See the [P0105 record](passes/P0105-clean-up-locals-on-append-return.md)
+for baseline and handoff details.
+
+---
+
+## Historical P0104 checkpoint
+
+**Date:** November 29, 2026 UTC
+
 **Pass:** P0104 - release four returned appends in a direct append return
 
 **Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.
