@@ -1392,8 +1392,9 @@ reads the current destination, installs the concatenation, and releases the
 original final join before invoking the wrapper. The destination owns the
 concatenation after the wrapper returns.
 
-Borrowed operands, fourth joins, and wrappers outside the proof use ordinary
-append emission. The [checked fixture](../../tests/basics/memory/owned_triple_join_append_wrapper.dr)
+Borrowed operands and wrappers outside the proof use ordinary append emission.
+P0103 extends the limit to [four returned appends](#console-wrapper-append-arguments-with-four-returned-appends-p0103).
+The [checked fixture](../../tests/basics/memory/owned_triple_join_append_wrapper.dr)
 verifies both writers, replacement of the destination during argument evaluation,
 and borrowed self-append in ordinary and module-entry modes. See the
 [P0093 pass record](../../tasks/passes/P0093-wrap-appends-with-three-returned-appends.md).
@@ -1485,9 +1486,10 @@ The wrapper passes the original fourth join to `Console.Write` or
 allocation immediately after the wrapper returns. This also applies when the
 factory and wrapper are imported.
 
-Five-append results, conditional arguments, forwarding wrappers, and fourth
-joins used inside larger wrapper arguments use ordinary emission. See the
-[P0099 pass record](../../tasks/passes/P0099-wrap-four-returned-appends.md).
+Five-append results, conditional arguments, and forwarding wrappers use ordinary
+emission. Append arguments follow the
+[P0103 rule](#console-wrapper-append-arguments-with-four-returned-appends-p0103).
+See the [P0099 pass record](../../tasks/passes/P0099-wrap-four-returned-appends.md).
 
 ## Complete append statements with four returned appends (P0100)
 
@@ -1534,3 +1536,19 @@ Borrowed and conditional operands and calls beyond four returned appends use
 ordinary append emission. See the
 [checked fixture](../../tests/basics/memory/owned_fourth_join_append_console.dr)
 and [P0102 pass record](../../tasks/passes/P0102-print-appends-with-four-returned-appends.md).
+
+## Console wrapper append arguments with four returned appends (P0103)
+
+A complete `view(text += fourth());` statement can consume an operand that
+meets the [four-append factory proof](#scalar-initializers-that-adopt-four-returned-appends-p0095).
+The destination must be an owned mutable scalar string, and `view` must meet the
+[Console wrapper proof](owned-call-argument.md#p0056-implementation-boundary)
+for either writer. The factory and its arguments evaluate once. The append reads
+the current destination, installs the concatenation, and releases the original
+fourth join before the wrapper runs. The destination owns the concatenation
+after the wrapper returns. The rule also covers imported factories and wrappers.
+
+Borrowed and conditional operands, calls beyond four returned appends, and
+wrappers outside the proof use ordinary append emission. See the
+[checked fixture](../../tests/basics/memory/owned_fourth_join_append_wrapper.dr)
+and [P0103 pass record](../../tasks/passes/P0103-wrap-appends-with-four-returned-appends.md).

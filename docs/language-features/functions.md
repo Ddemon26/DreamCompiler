@@ -339,11 +339,11 @@ before printing. Each writer reads the concatenation in the updated `text`,
 which remains readable after the writer returns. See the
 [Console append rule](../development/string-ownership.md#console-output-of-appends-with-four-returned-appends-p0102).
 
-In a complete `view(text += deeper());` statement to a proven Console
-wrapper, the append releases the factory's final join from up to three proven
+In a complete `view(text += fourth());` statement to a proven Console
+wrapper, the append releases the factory's final join from up to four proven
 returned appends before the wrapper receives the new value. The destination
 keeps the concatenation after the wrapper returns. See the
-[wrapper append rule](../development/string-ownership.md#console-wrapper-append-arguments-with-three-returned-appends-p0093).
+[wrapper append rule](../development/string-ownership.md#console-wrapper-append-arguments-with-four-returned-appends-p0103).
 
 Scalar string declarations initialized by other calls copy the readable result into
 independent managed storage. Borrowed calls and results used in contexts such as

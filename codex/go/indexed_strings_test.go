@@ -294,9 +294,12 @@ func TestCompiler_AppendedStrings(t *testing.T) {
 	withFourthJoinImports := func(program string) (string, string) {
 		factories, exercise, _ := strings.Cut(program, "func void exercise()")
 		exercise = strings.NewReplacer("fourth(", "labels.fourth(", "fifth(", "labels.fifth(",
-			"borrowed(", "labels.borrowed(").Replace(exercise)
+			"borrowed(", "labels.borrowed(", "showText(", "labels.showText(",
+			"view(", "labels.view(", "viewExtra(", "labels.viewExtra(").Replace(exercise)
+		exports := strings.NewReplacer("\nfunc string ", "\nexport func string ",
+			"\nfunc void ", "\nexport func void ").Replace(factories)
 		return "import labels;\nfunc void exercise()" + exercise,
-			"module labels;\n" + strings.ReplaceAll(factories, "\nfunc string ", "\nexport func string ")
+			"module labels;\n" + exports
 	}
 
 	// 43 exercise releases, four method releases, two top-level replacements.
@@ -618,6 +621,20 @@ func TestCompiler_AppendedStrings(t *testing.T) {
 			`@entry@showText(__dream_string_append_owned(&text,@entry@extended("third-",(count++))));`,
 			`@entry@view(__dream_string_append(&alias,@entry@borrowed(alias)));`,
 		}, "newnewouter-inner-B\nnewnewouter-inner-B!\nA+third-outer-inner-BA+third-outer-inner-B\n2\nsamesame\nsamesame\n", true)
+	})
+
+	t.Run("fourth_join_wrapper_append", func(t *testing.T) {
+		// Eleven releases per proven append, plus two argument replacements,
+		// one literal append, and two releases for the borrowed self-append.
+		// The extra-statement wrapper adds ten and leaves its operand live.
+		checkStorageOwnershipWithModule(t, "owned_fourth_join_append_wrapper.dr", 37, []string{
+			`return__dream_string_append_owned(&last,@module@extended());`,
+			`@module@showText(__dream_string_append_owned(&text,@module@fourth(__dream_string_assign(&text,"left"),(count++))));`,
+			`@module@view(__dream_string_append_owned(&changed,@module@fourth(__dream_string_assign(&changed,"right"),(count++))));`,
+			`@module@view(__dream_string_append(&alias,@module@borrowed(alias)));`,
+			`@module@view(__dream_string_append(&changed,@module@fifth()));`,
+			`@module@viewExtra(__dream_string_append(&fallback,@module@fourth("extra-",0)));`,
+		}, "leftleftthird-outer-inner-Bleftleftthird-outer-inner-B!\n1\nrightrightthird-outer-inner-B\nrightrightthird-outer-inner-B\n2\nsamesame\nsamesame\nstill-extra-third-outer-inner-B\nextra\nstill-extra-third-outer-inner-B\n", 1, withFourthJoinImports)
 	})
 
 	tr := NewTestRunner(t)

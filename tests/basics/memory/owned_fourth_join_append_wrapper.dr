@@ -1,0 +1,74 @@
+// Expected: leftleftthird-outer-inner-Bleftleftthird-outer-inner-B!
+// Expected: 1
+// Expected: rightrightthird-outer-inner-B
+// Expected: rightrightthird-outer-inner-B
+// Expected: 2
+// Expected: samesame
+// Expected: samesame
+// Expected: still-extra-third-outer-inner-B
+// Expected: extra
+// Expected: still-extra-third-outer-inner-B
+
+func string owned() {
+    string result = "B";
+    return result;
+}
+
+func string joined() {
+    string inner = "inner-";
+    return (inner += owned());
+}
+
+func string nested() {
+    string outer = "outer-";
+    return (outer += joined());
+}
+
+func string extended() {
+    string third = "third-";
+    return (third += nested());
+}
+
+func string fourth(string source, int effect) {
+    string last = source;
+    return (last += extended());
+}
+
+func string fifth() {
+    string last = "fifth-";
+    return (last += fourth("fourth-", 0));
+}
+
+func string borrowed(string source) { return source; }
+func void showText(string source) { Console.Write(source); }
+func void view(string source) { Console.WriteLine(source); }
+func void viewExtra(string source) {
+    Console.WriteLine(source);
+    Console.WriteLine("extra");
+}
+
+func void exercise() {
+    int count = 0;
+    string text = "old";
+    showText(text += fourth((text = "left"), count++));
+    text += "!";
+    Console.WriteLine(text);
+    Console.WriteLine(count);
+
+    string changed = "old";
+    if (true) view(changed += fourth((changed = "right"), count++));
+    Console.WriteLine(changed);
+    Console.WriteLine(count);
+
+    string alias = "same";
+    view(alias += borrowed(alias));
+    Console.WriteLine(alias);
+
+    if (false) view(changed += fifth());
+
+    string fallback = "still-";
+    viewExtra(fallback += fourth("extra-", 0));
+    Console.WriteLine(fallback);
+}
+
+exercise();

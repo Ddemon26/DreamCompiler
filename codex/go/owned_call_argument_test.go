@@ -284,7 +284,7 @@ func void probe(string* values) {
 				entry + "forward(" + entry + "deeper());",
 				wrapper + "((1?" + entry + "deeper():\"other\"));",
 				wrapper + "(__dream_string_append_owned(&text," + entry + "deeper()));",
-				wrapper + "(__dream_string_append(&text," + entry + "fourth()));",
+				wrapper + "(__dream_string_append_owned(&text," + entry + "fourth()));",
 				entry + "forward(__dream_string_append(&text," + entry + "deeper()));",
 				entry + "forward(" + entry + "nested());",
 				wrapper + "((1?" + entry + "nested():\"other\"));",
