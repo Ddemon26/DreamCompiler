@@ -1,23 +1,24 @@
 # Current project handoff
 
 - Integration branch: `codex/compiler-stabilization` on public `Ddemon26/DreamCompiler`.
-- Current pass: **P0105 - clean up other owned strings on a direct append return**.
-- Record: [P0105](passes/P0105-clean-up-locals-on-append-return.md).
-- Parent checkpoint: `fe715c669170ac49f68e88d607e01052fbe52056` (P0104).
-- Resolve this pass commit by its exact `Pass-ID: P0105` trailer.
+- Current pass: **P0106 - clean up borrowed local backing on a direct append return**.
+- Record: [P0106](passes/P0106-clean-up-borrowed-append-returns.md).
+- Parent checkpoint: `8fdef379db75973f13556cefcb3c7499f22173fb` (P0105).
+- Resolve this pass commit by its exact `Pass-ID: P0106` trailer.
 - Delivery requires push and matching `git ls-remote`.
 
-Both [P0104 CI jobs](https://github.com/Ddemon26/DreamCompiler/actions/runs/46241139309)
-passed. In `return (text += fourth(prefix));`, P0105 keeps the owned local
-`prefix` live through operand evaluation and concatenation, then releases it.
-The installed concatenation survives for the caller.
+Both [P0105 CI jobs](https://github.com/Ddemon26/DreamCompiler/actions/runs/46271281012)
+passed. In `return (text += borrowed(prefix));`, P0106 keeps the owned local
+`prefix` live through concatenation when the callee returns its sole
+string parameter. The return then releases that local and preserves the
+installed concatenation for the caller.
 See the [measured tests](MostRecentTestResults.md).
 Eighteen unannotated Dream entries remain skipped.
 
 Next invocation:
 
-1. Verify P0105 publication and both exact-commit CI jobs. Repair any failed baseline.
-2. Measure the lifetime of a second owned scalar local in
-   `return (text += borrowed(prefix));`. Check the borrowed backing through
-   concatenation, cleanup after evaluation, and use of the returned join.
+1. Verify P0106 publication and both exact-commit CI jobs. Repair any failed baseline.
+2. Measure the lifetime of a directly named owned operand in
+   `return (text += prefix);`. Check that the operand stays live through
+   concatenation and that the caller can use the returned join after cleanup.
 3. General expression and argument ownership, async, and exception unwinding remain open.

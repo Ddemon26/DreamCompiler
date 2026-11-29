@@ -57,6 +57,7 @@ P0102 releases the same allocation in an append printed directly by either Conso
 P0103 releases the same allocation before either proven Console wrapper receives an append.
 P0104 releases the same allocation in a directly returned append.
 P0105 releases a second owned local read by the returned append's factory.
+P0106 releases the owned backing of a borrowed operand after the returned append.
 The real generated C, allocator and unchanged checked harness are used throughout.
 """
 
@@ -105,6 +106,26 @@ func string fourth() {
 
 
 CASES = [
+    {
+        "name": "borrowed_append_return_cleanup",
+        "releases": 16, "live": 8,
+        "source": COMMON + '''
+func string join() {
+    string text = "left-";
+    const string prefix = "seed";
+    return (text += borrowed(prefix));
+}
+func void exercise() {
+    for (int i = 0; i < 8; i++) {
+        Console.WriteLine(join());
+    }
+}
+exercise();
+''',
+        "output": "left-seed\n" * 8,
+        "c": ["__dream_return_0=__dream_string_append(&text,@entry@borrowed(prefix));"
+              "dr_release(prefix);return__dream_return_0;"],
+    },
     {
         "name": "append_return_local_cleanup",
         "releases": 88, "live": 8,

@@ -299,6 +299,12 @@ evaluation and releases the original join. The caller receives the installed
 concatenation. See the
 [direct append return rule](../development/string-ownership.md#direct-append-returns-with-four-returned-appends-p0104).
 
+A direct return such as `return (text += borrowed(prefix));` can also clean up
+owned scalar string locals after concatenation when `borrowed` only returns
+its sole string parameter and the destination and backing string are owned locals.
+The caller receives the concatenation. See the
+[borrowed append return rule](../development/string-ownership.md#borrowed-local-operands-in-a-direct-append-return-p0106).
+
 A direct scalar initializer takes ownership of a factory's final join when the
 factory meets the proof with up to four returned appends. A complete assignment
 to an owned scalar string adopts a factory result with up to four returned

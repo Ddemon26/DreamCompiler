@@ -2,6 +2,36 @@
 
 **Date:** November 29, 2026 UTC
 
+**Pass:** P0106 - clean up borrowed local backing on a direct append return
+
+**Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.
+
+- [P0105 CI](https://github.com/Ddemon26/DreamCompiler/actions/runs/46271281012)
+  passed on Windows and Ubuntu at the verified parent SHA.
+- `zig build test` discovered **204** entries. **186 passed**, **18 skipped**,
+  and zero failed or errored (59.17s). Report
+  `test_results_20261129_130424_windows.json`. All 203 previous outcomes
+  matched P0105. The new fixture matched five lines of exact output.
+- Seven focused Go append return cases passed (16.461s, `-count=1`). The new
+  case checked eight releases and five live allocations per mode, including
+  the use of a borrowed operand from an imported callee.
+- The Windows Go quick protocol passed all **43** groups (191.380s, `-count=1`).
+- All **132** allocation probes passed (291.709s). Eight direct append returns
+  per mode made 16 releases, up from eight at P0105. The eight backing locals
+  were released and the eight concatenations stayed live for callers. All
+  130 previous measurements matched P0105.
+- The native Windows build and Linux cross-build passed **15/15** steps each.
+  Python runner tests passed **5/5** (0.045s).
+
+See the [P0106 record](passes/P0106-clean-up-borrowed-append-returns.md)
+for baseline and handoff details.
+
+---
+
+## Historical P0105 checkpoint
+
+**Date:** November 29, 2026 UTC
+
 **Pass:** P0105 - clean up other owned strings on a direct append return
 
 **Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.

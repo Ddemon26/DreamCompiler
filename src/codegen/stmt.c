@@ -776,7 +776,7 @@ static int copies_string_initializer(Node *init) {
                    (init->as.bin.op == TK_EQ || init->as.bin.op == TK_PLUSEQ)));
 }
 
-static Node *string_factory_definition(Node *call) {
+static Node *string_function_definition(Node *call) {
   if (!call || call->kind != ND_CALL || !call->as.call.callee ||
       call->as.call.callee->kind != ND_IDENT) return NULL;
   Node *fn = cg_function(call->as.call.callee->as.ident);
@@ -800,7 +800,7 @@ static int string_factory_result(Node *fn, int append_depth) {
   Slice operand_name = {0};
   if (append_depth > 0 && value->kind == ND_BINOP && value->as.bin.op == TK_PLUSEQ) {
     Node *operand = value->as.bin.rhs;
-    operand_fn = string_factory_definition(operand);
+    operand_fn = string_function_definition(operand);
     if (!operand_fn || local->as.var_decl.is_const) return 0;
     operand_name = operand->as.call.callee->as.ident;
     value = value->as.bin.lhs;
@@ -838,24 +838,52 @@ static int string_factory_result(Node *fn, int append_depth) {
 }
 
 static int adopts_string_call_result(CGCtx *ctx, Node *call, int append_depth) {
-  Node *fn = string_factory_definition(call);
+  Node *fn = string_function_definition(call);
   if (!fn) return 0;
   Slice name = call->as.call.callee->as.ident;
   return !cgctx_has_var(ctx, name.start, name.len) &&
          string_factory_result(fn, append_depth);
 }
 
-static Node *owned_factory_append_slot(CGCtx *ctx, Node *expr, int append_depth) {
+static Node *owned_string_append_slot(CGCtx *ctx, Node *expr) {
   if (!expr || expr->kind != ND_BINOP || expr->as.bin.op != TK_PLUSEQ ||
       expr->as.bin.lhs->kind != ND_IDENT) return NULL;
   Node *lhs = expr->as.bin.lhs;
   Slice name = lhs->as.ident;
   const VarBinding *slot = cgctx_binding(ctx, name.start, name.len);
   if (slot && slot->owns_string && slot->type == TK_KW_STRING &&
-      slot->indirections == 0 &&
-      adopts_string_call_result(ctx, expr->as.bin.rhs, append_depth))
+      slot->indirections == 0)
     return lhs;
   return NULL;
+}
+
+static Node *owned_factory_append_slot(CGCtx *ctx, Node *expr, int append_depth) {
+  Node *slot = owned_string_append_slot(ctx, expr);
+  return slot && adopts_string_call_result(ctx, expr->as.bin.rhs, append_depth)
+      ? slot : NULL;
+}
+
+static int borrows_owned_string_argument(CGCtx *ctx, Node *call) {
+  Node *fn = string_function_definition(call);
+  if (!fn || call->as.call.len != 1) return 0;
+  Slice name = call->as.call.callee->as.ident;
+  if (cgctx_has_var(ctx, name.start, name.len) ||
+      !owned_string_result(ctx, call->as.call.args[0])) return 0;
+
+  Node *param = fn->as.func.params[0];
+  if (!param || param->kind != ND_VAR_DECL ||
+      param->as.var_decl.type != TK_KW_STRING || param->as.var_decl.is_pointer ||
+      param->as.var_decl.array_len || param->as.var_decl.is_static) return 0;
+
+  // A single return of the parameter leaves its backing with the caller and
+  // cannot pass the reference elsewhere before returning it.
+  Node *body = fn->as.func.body;
+  if (!body || body->kind != ND_BLOCK || body->as.block.len != 1) return 0;
+  Node *ret = body->as.block.items[0];
+  if (!ret || ret->kind != ND_RETURN || !ret->as.ret.expr ||
+      ret->as.ret.expr->kind != ND_IDENT) return 0;
+  Slice value = ret->as.ret.expr->as.ident, parameter = param->as.var_decl.name;
+  return value.len == parameter.len && !memcmp(value.start, parameter.start, value.len);
 }
 
 static void emit_owned_factory_append(CGCtx *ctx, COut *b, Node *slot, Node *operand) {
@@ -1149,11 +1177,22 @@ void cg_emit_stmt(CGCtx *ctx, COut *b, Node *n, const char *src_file) {
     break;
   case ND_RETURN: {
     Node *expr = n->as.ret.expr;
-    Node *append_slot = ctx->is_sync_function && ctx->ret_type == TK_KW_STRING &&
-                        ctx->exception_depth == 0
-                            ? owned_factory_append_slot(ctx, expr, 4) : NULL;
-    const VarBinding *append_result = owned_string_result(ctx, append_slot);
-    if (!append_result) append_slot = NULL;
+    Node *consuming_slot = NULL;
+    const VarBinding *append_result = NULL;
+    if (ctx->is_sync_function && ctx->ret_type == TK_KW_STRING &&
+        ctx->exception_depth == 0) {
+      Node *slot = owned_string_append_slot(ctx, expr);
+      const VarBinding *destination = owned_string_result(ctx, slot);
+      if (destination) {
+        Node *operand = expr->as.bin.rhs;
+        if (adopts_string_call_result(ctx, operand, 4)) {
+          consuming_slot = slot;
+          append_result = destination;
+        } else if (borrows_owned_string_argument(ctx, operand)) {
+          append_result = destination;
+        }
+      }
+    }
     const VarBinding *preserved = append_result ? append_result : owned_string_result(ctx, expr);
     int conditional_scoped = ctx->ret_type == TK_KW_STRING &&
                              n->as.ret.expr && n->as.ret.expr->kind == ND_COND &&
@@ -1214,7 +1253,7 @@ void cg_emit_stmt(CGCtx *ctx, COut *b, Node *n, const char *src_file) {
       // inside its declarator's scope, so the temporary must not shadow a call.
       COut value;
       c_out_init(&value);
-      emit_return_value(ctx, &value, expr, append_slot);
+      emit_return_value(ctx, &value, expr, consuming_slot);
       char temporary[64];
       size_t suffix = 0;
       do {
@@ -1230,7 +1269,7 @@ void cg_emit_stmt(CGCtx *ctx, COut *b, Node *n, const char *src_file) {
       c_out_write(b, "{\n");
       c_out_indent(b);
       c_out_write(b, "%s %s = ", type_to_c(ctx->ret_type), temporary);
-      emit_return_value(ctx, b, expr, append_slot);
+      emit_return_value(ctx, b, expr, consuming_slot);
       c_out_write(b, ";\n");
       if (conditional_scoped)
         emit_conditional_return_cleanup(ctx, b, n->as.ret.expr, temporary);
@@ -1243,7 +1282,7 @@ void cg_emit_stmt(CGCtx *ctx, COut *b, Node *n, const char *src_file) {
       c_out_write(b, "return");
       if (expr) {
         c_out_write(b, " ");
-        emit_return_value(ctx, b, expr, append_slot);
+        emit_return_value(ctx, b, expr, consuming_slot);
       } else if (ctx->ret_type != TK_KW_VOID) {
         c_out_write(b, " 0");
       }

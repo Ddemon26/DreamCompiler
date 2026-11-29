@@ -1578,6 +1578,22 @@ the other visible owned scalar string locals. It returns the saved string for
 the caller. The same sequence applies to a call to an imported factory.
 
 The cleanup uses the [direct append return rule](#direct-append-returns-with-four-returned-appends-p0104).
-Borrowed operands and calls outside the factory proof retain their prior
-return path. See the [checked fixture](../../tests/basics/memory/owned_append_return_cleanup.dr)
+P0105 kept the prior return path for operands outside the factory proof.
+See the [checked fixture](../../tests/basics/memory/owned_append_return_cleanup.dr)
 and [P0105 pass record](../../tasks/passes/P0105-clean-up-locals-on-append-return.md).
+
+## Borrowed local operands in a direct append return (P0106)
+
+In `return (text += borrowed(prefix));`, a direct call can borrow an owned
+scalar string local such as `prefix` when the callee's only statement returns
+its sole scalar string parameter. In a synchronous string function outside
+exception regions, the ordinary append reads both strings and installs the
+concatenation in the owned destination. The return saves that result, releases
+the other visible owned scalar string locals, and hands the join to the caller.
+If the destination supplies the operand, the append reads it before replacing
+its old value. Ordinary and imported calls follow the same rule.
+
+The proof covers direct local arguments and exact parameter returns. A callee
+with additional statements keeps the ordinary return path. See the
+[checked fixture](../../tests/basics/memory/borrowed_append_return_cleanup.dr)
+and [P0106 pass record](../../tasks/passes/P0106-clean-up-borrowed-append-returns.md).

@@ -921,10 +921,16 @@ local and the caller receives the concatenation. In eight isolated calls per
 mode, live second locals fell from eight to zero and all eight returned joins
 survived. See [P0105](passes/P0105-clean-up-locals-on-append-return.md).
 
-Broader T011 remains open. Verify P0105 publication and native CI, then measure
-the same local lifetime when `return (text += borrowed(prefix));` appends a
-borrowed result backed by the second local. Check the backing string through
-concatenation, cleanup after evaluation, and use of the returned join.
+P0106 releases the owned backing local in `return (text += borrowed(prefix));`
+after concatenation when the callee directly returns its sole string parameter.
+The result survives for the caller. Eight isolated calls per mode retain zero
+backing locals, down from eight at P0105. The imported-callee regression also
+covers self-append and a callee with an extra statement.
+See [P0106](passes/P0106-clean-up-borrowed-append-returns.md).
+
+Broader T011 remains open. Verify P0106 publication and native CI, then measure
+the lifetime of a directly named owned operand in `return (text += prefix);`.
+Check its lifetime through concatenation, cleanup, and caller use of the join.
 Static pointer/array shape emission, class-parameter syntax and
 local/struct/nested/base receivers remain separate.
 Keep general borrowed/member/index/call/compound result lifetime and other caller

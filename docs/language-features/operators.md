@@ -222,6 +222,10 @@ printing the updated destination. See the
 A direct `return (text += fourth());` can release the original join from up to
 four proven returned appends and return the installed concatenation. See the
 [direct append return rule](../development/string-ownership.md#direct-append-returns-with-four-returned-appends-p0104).
+A direct `return (text += borrowed(prefix));` keeps the owned local backing the
+operand live until the append finishes when `borrowed` only returns its sole
+scalar string parameter. See the
+[borrowed append return rule](../development/string-ownership.md#borrowed-local-operands-in-a-direct-append-return-p0106).
 Borrowed parameter/field/index destinations and conditional operands remain
 unqualified; see the [string ownership contract](../development/string-ownership.md).
 
