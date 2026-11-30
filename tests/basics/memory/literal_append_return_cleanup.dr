@@ -1,0 +1,31 @@
+// Expected: left-suffix!
+// Expected: left-
+// Expected: []
+
+func string combine(bool append) {
+    string text = "left-";
+    const string spare = "spare";
+    {
+        string inner = "inner";
+        if (append) return (text += "suffix");
+    }
+    return text;
+}
+
+func string appendEmpty() {
+    string text;
+    string blankSpare = "blank";
+    return (text += "");
+}
+
+func void exercise() {
+    string result = combine(true);
+    result += "!";
+    Console.WriteLine(result);
+    Console.WriteLine(combine(false));
+    Console.Write("[");
+    Console.Write(appendEmpty());
+    Console.WriteLine("]");
+}
+
+exercise();

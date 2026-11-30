@@ -1627,3 +1627,15 @@ that shadow the parameter. A rebound parameter uses the ordinary append return
 path. See the
 [checked fixture](../../tests/basics/memory/borrowed_parameter_append_return_cleanup.dr)
 and [P0108 pass record](../../tasks/passes/P0108-clean-up-parameter-append-returns.md).
+
+## String literals in a direct append return (P0109)
+
+In `return (text += "suffix");`, a synchronous string function outside an
+exception region can append a string literal to an owned scalar string local.
+The append reads the literal and installs the join. The return saves the join,
+releases the other visible owned scalar string locals in reverse declaration
+order, and hands the saved join to the caller. An empty literal also qualifies,
+including when the destination starts out null.
+
+See the [checked fixture](../../tests/basics/memory/literal_append_return_cleanup.dr)
+and [P0109 pass record](../../tasks/passes/P0109-clean-up-literal-append-returns.md).

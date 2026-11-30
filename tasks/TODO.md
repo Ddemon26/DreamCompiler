@@ -940,9 +940,15 @@ argument and the returned join remain usable. The regression covers both branche
 a null operand, and a rebound parameter. See
 [P0108](passes/P0108-clean-up-parameter-append-returns.md).
 
-Broader T011 remains open. Verify P0108 publication and native CI, then measure
-cleanup of a separate owned local when a direct append return uses a string
-literal. Check caller use of the returned join after cleanup.
+P0109 releases other visible owned scalar string locals in
+`return (text += "suffix");`. The regression checks reverse-order cleanup in a
+nested scope, both branches, the empty literal with a null destination, and
+caller use of the join. See [P0109](passes/P0109-clean-up-literal-append-returns.md).
+
+Broader T011 remains open. Verify P0109 publication and native CI, then measure
+local cleanup for a direct append return with a literal-only conditional
+operand. Check that the condition runs once and that either joined result
+survives for the caller.
 Static pointer/array shape emission, class-parameter syntax and
 local/struct/nested/base receivers remain separate.
 Keep general borrowed/member/index/call/compound result lifetime and other caller

@@ -492,6 +492,19 @@ func TestCompiler_AppendedStrings(t *testing.T) {
 			`dr_release(source);`, `__dream_string_append_owned(&text,source)`)
 	})
 
+	t.Run("literal_append_return_cleanup", func(t *testing.T) {
+		// Releases the old destination, the two locals on each branch,
+		// blankSpare, and the caller's initial copy and appended value.
+		// The three values returned to the caller stay live.
+		checkStorageOwnershipWithLiveCount(t, "literal_append_return_cleanup.dr", 8, []string{
+			`{constchar*__dream_return_0=__dream_string_append(&text,"suffix");dr_release(inner);dr_release(spare);return__dream_return_0;}`,
+			`__dream_return_0=text;dr_release(spare);return__dream_return_0;}`,
+			`__dream_return_0=__dream_string_append(&text,"");dr_release(blankSpare);return__dream_return_0;}`,
+			`result=dream_string_copy(@entry@combine(1));`,
+		}, "left-suffix!\nleft-\n[]\n", 3,
+			`dr_release("suffix");`, `__dream_string_append_owned(&text,"suffix")`, `__dream_string_append_owned(&text,"")`)
+	})
+
 	t.Run("owned_factory_operand", func(t *testing.T) {
 		checkStorageOwnership(t, "owned_call_append.dr", 30012, []string{
 			`{constchar*dreamOwnedArgument0=@entry@factory();__dream_string_append(&text,dreamOwnedArgument0);dr_release((void*)dreamOwnedArgument0);}`,

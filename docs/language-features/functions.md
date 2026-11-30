@@ -312,6 +312,11 @@ concatenation. The caller can still use both its original argument and the
 returned join. See the
 [borrowed parameter operand rule](../development/string-ownership.md#borrowed-parameters-in-a-direct-append-return-p0108).
 
+In `return (text += "suffix");`, a synchronous string function outside
+exception regions can append a literal to an owned scalar string local,
+release its other visible owned scalar string locals, and return the join.
+See the [literal operand rule](../development/string-ownership.md#string-literals-in-a-direct-append-return-p0109).
+
 A direct scalar initializer takes ownership of a factory's final join when the
 factory meets the proof with up to four returned appends. A complete assignment
 to an owned scalar string adopts a factory result with up to four returned

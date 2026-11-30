@@ -2,6 +2,35 @@
 
 **Date:** November 30, 2026 UTC
 
+**Pass:** P0109 - clean up owned locals after appending a literal on return
+
+**Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.
+
+- [P0108 CI](https://github.com/Ddemon26/DreamCompiler/actions/runs/46379818410)
+  passed on Windows and Ubuntu at the verified parent SHA.
+- `zig build test` discovered **207** entries. **189 passed**, **18 skipped**,
+  and zero failed or errored (90.59s). Report
+  `test_results_20261130_070206_windows.json`. All 206 previous outcomes
+  matched P0108. The new fixture matched three lines of exact output.
+- Ten focused Go append-return cases passed (35.820s, `-count=1`). The new
+  case checked eight releases and three live return values in each mode.
+- The Windows Go quick protocol passed all **43** groups (296.289s, `-count=1`).
+- All **138** allocation probes passed (195.348s). Eight calls per mode made
+  16 releases, up from eight at P0108. The eight spare locals were released
+  and all eight joins stayed live for callers. All 136 previous measurements
+  matched P0108.
+- The native Windows build and Linux cross-build passed **15/15** steps each.
+  Python runner tests passed **5/5** (0.078s).
+
+See the [P0109 record](passes/P0109-clean-up-literal-append-returns.md)
+for baseline and handoff details.
+
+---
+
+## Historical P0108 checkpoint
+
+**Date:** November 30, 2026 UTC
+
 **Pass:** P0108 - clean up owned locals after appending a borrowed parameter on return
 
 **Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.

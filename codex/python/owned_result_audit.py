@@ -60,6 +60,7 @@ P0105 releases a second owned local read by the returned append's factory.
 P0106 releases the owned backing of a borrowed operand after the returned append.
 P0107 releases the directly named owned operand after the returned append.
 P0108 releases a separate owned local when the returned append uses a borrowed parameter.
+P0109 releases a separate owned local when the returned append uses a string literal.
 The real generated C, allocator and unchanged checked harness are used throughout.
 """
 
@@ -108,6 +109,26 @@ func string fourth() {
 
 
 CASES = [
+    {
+        "name": "literal_append_return_cleanup",
+        "releases": 16, "live": 8,
+        "source": '''
+func string join() {
+    string text = "left-";
+    const string spare = "spare";
+    return (text += "suffix");
+}
+func void exercise() {
+    for (int i = 0; i < 8; i++) {
+        Console.WriteLine(join());
+    }
+}
+exercise();
+''',
+        "output": "left-suffix\n" * 8,
+        "c": ['__dream_return_0=__dream_string_append(&text,"suffix");'
+              'dr_release(spare);return__dream_return_0;'],
+    },
     {
         "name": "borrowed_parameter_append_return_cleanup",
         "releases": 17, "live": 8,
