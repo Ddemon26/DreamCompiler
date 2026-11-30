@@ -1,5 +1,35 @@
 # Most Recent Test Results - DreamCompiler
 
+**Date:** November 30, 2026 UTC
+
+**Pass:** P0107 - clean up a named owned operand on a direct append return
+
+**Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.
+
+- [P0106 CI](https://github.com/Ddemon26/DreamCompiler/actions/runs/46305269440)
+  passed on Windows and Ubuntu at the verified parent SHA.
+- `zig build test` discovered **205** entries. **187 passed**, **18 skipped**,
+  and zero failed or errored (58.30s). Report
+  `test_results_20261129_190657_windows.json`. All 204 previous outcomes
+  matched P0106. The new fixture matched five lines of exact output.
+- Eight focused Go append return cases passed (19.786s, `-count=1`). The new
+  case checked nine releases and four live return values per mode, including
+  a self-append and an append with a borrowed parameter.
+- The Windows Go quick protocol passed all **43** groups (187.797s, `-count=1`).
+- All **134** allocation probes passed (151.598s). Eight direct append returns
+  per mode made 16 releases, up from eight at P0106. The eight operands were
+  released and the eight concatenations stayed live for callers. All 132
+  previous measurements matched P0106.
+- The native Windows build and Linux cross-build passed **15/15** steps each.
+  Python runner tests passed **5/5** (0.044s).
+
+See the [P0107 record](passes/P0107-clean-up-named-append-returns.md)
+for baseline and handoff details.
+
+---
+
+## Historical P0106 checkpoint
+
 **Date:** November 29, 2026 UTC
 
 **Pass:** P0106 - clean up borrowed local backing on a direct append return

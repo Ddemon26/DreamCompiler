@@ -1188,7 +1188,8 @@ void cg_emit_stmt(CGCtx *ctx, COut *b, Node *n, const char *src_file) {
         if (adopts_string_call_result(ctx, operand, 4)) {
           consuming_slot = slot;
           append_result = destination;
-        } else if (borrows_owned_string_argument(ctx, operand)) {
+        } else if (owned_string_result(ctx, operand) ||
+                   borrows_owned_string_argument(ctx, operand)) {
           append_result = destination;
         }
       }

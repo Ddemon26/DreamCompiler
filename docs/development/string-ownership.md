@@ -1597,3 +1597,18 @@ The proof covers direct local arguments and exact parameter returns. A callee
 with additional statements keeps the ordinary return path. See the
 [checked fixture](../../tests/basics/memory/borrowed_append_return_cleanup.dr)
 and [P0106 pass record](../../tasks/passes/P0106-clean-up-borrowed-append-returns.md).
+
+## Named owned operands in a direct append return (P0107)
+
+In `return (text += prefix);`, a synchronous string function outside an
+exception region can use a directly named owned scalar string local as the
+operand. The append reads both strings and installs the concatenation before
+the return releases the other visible owned scalar string locals. The caller
+receives the saved join. For `return (text += text);`, the append reads the
+old destination twice before replacing it, and cleanup preserves the new value.
+
+The operand proof uses the binding visible at the return site and includes
+`const string` locals. Borrowed parameters used directly as operands keep
+their existing return handling. See the
+[checked fixture](../../tests/basics/memory/named_local_append_return_cleanup.dr)
+and [P0107 pass record](../../tasks/passes/P0107-clean-up-named-append-returns.md).

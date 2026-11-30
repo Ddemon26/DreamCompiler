@@ -928,9 +928,15 @@ backing locals, down from eight at P0105. The imported-callee regression also
 covers self-append and a callee with an extra statement.
 See [P0106](passes/P0106-clean-up-borrowed-append-returns.md).
 
-Broader T011 remains open. Verify P0106 publication and native CI, then measure
-the lifetime of a directly named owned operand in `return (text += prefix);`.
-Check its lifetime through concatenation, cleanup, and caller use of the join.
+P0107 releases a directly named owned operand in `return (text += prefix);`
+after concatenation. Eight isolated calls per mode leave zero operand locals
+live, down from eight at P0106, and preserve all eight returned joins. The
+regression also covers self-append, both branches, and a borrowed parameter.
+See [P0107](passes/P0107-clean-up-named-append-returns.md).
+
+Broader T011 remains open. Verify P0107 publication and native CI, then measure
+cleanup of a separate owned local when a direct append return uses a borrowed
+parameter. Check the caller's argument and returned join after cleanup.
 Static pointer/array shape emission, class-parameter syntax and
 local/struct/nested/base receivers remain separate.
 Keep general borrowed/member/index/call/compound result lifetime and other caller

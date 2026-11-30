@@ -1,0 +1,36 @@
+// Expected: left-seed!
+// Expected: left-
+// Expected: echoecho
+// Expected: left-borrowed
+// Expected: borrowed
+
+func string combine(bool append) {
+    string text = "left-";
+    const string prefix = "seed";
+    if (append) return (text += prefix);
+    return text;
+}
+
+func string repeat() {
+    string text = "echo";
+    string spare = "spare";
+    return (text += text);
+}
+
+func string appendParameter(string source) {
+    string text = "left-";
+    return (text += source);
+}
+
+func void exercise() {
+    string result = combine(true);
+    result += "!";
+    Console.WriteLine(result);
+    Console.WriteLine(combine(false));
+    Console.WriteLine(repeat());
+    string source = "borrowed";
+    Console.WriteLine(appendParameter(source));
+    Console.WriteLine(source);
+}
+
+exercise();
