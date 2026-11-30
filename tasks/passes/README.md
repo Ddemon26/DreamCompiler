@@ -109,8 +109,9 @@
 | [P0105](P0105-clean-up-locals-on-append-return.md) | 2026-11-29 | Clean up other owned scalar strings after a direct append return is evaluated | `Pass-ID: P0105` |
 | [P0106](P0106-clean-up-borrowed-append-returns.md) | 2026-11-29 | Release the owned local backing a borrowed operand after a direct append return is evaluated | `Pass-ID: P0106` |
 | [P0107](P0107-clean-up-named-append-returns.md) | 2026-11-30 | Release a directly named owned operand after evaluating a direct append return | `Pass-ID: P0107` |
+| [P0108](P0108-clean-up-parameter-append-returns.md) | 2026-11-30 | Release other owned locals after appending a borrowed parameter on return | `Pass-ID: P0108` |
 
-**Verify P0107 publication and native CI, then measure local cleanup when a returned append uses a borrowed parameter.**
+**Verify P0108 publication and native CI, then measure local cleanup when a returned append uses a string literal.**
 Verify current git history and delivery before allocating another ID.
 Allocate monotonically, never reuse a committed ID, and record a blocked attempt
 without presenting it as a delivered pass. A run that only reports a blocker need not

@@ -305,6 +305,13 @@ its sole string parameter and the destination and backing string are owned local
 The caller receives the concatenation. See the
 [borrowed append return rule](../development/string-ownership.md#borrowed-local-operands-in-a-direct-append-return-p0106).
 
+In `return (text += source);`, a synchronous string function outside exception
+regions can append an unchanged borrowed string parameter to an owned scalar
+string local. It releases the other visible owned scalar string locals after
+concatenation. The caller can still use both its original argument and the
+returned join. See the
+[borrowed parameter operand rule](../development/string-ownership.md#borrowed-parameters-in-a-direct-append-return-p0108).
+
 A direct scalar initializer takes ownership of a factory's final join when the
 factory meets the proof with up to four returned appends. A complete assignment
 to an owned scalar string adopts a factory result with up to four returned

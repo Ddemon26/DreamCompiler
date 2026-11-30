@@ -2,6 +2,36 @@
 
 **Date:** November 30, 2026 UTC
 
+**Pass:** P0108 - clean up owned locals after appending a borrowed parameter on return
+
+**Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.
+
+- [P0107 CI](https://github.com/Ddemon26/DreamCompiler/actions/runs/46339529375)
+  passed on Windows and Ubuntu at the verified parent SHA.
+- `zig build test` discovered **206** entries. **188 passed**, **18 skipped**,
+  and zero failed or errored (55.56s). Report
+  `test_results_20261130_010629_windows.json`. All 205 previous outcomes
+  matched P0107. The new fixture matched six lines of exact output.
+- Nine focused Go append return cases passed (18.878s, `-count=1`). The new
+  case checked seven releases and five live allocations per mode, covering
+  both branches, a null operand, the caller's argument, and a rebound parameter.
+- The Windows Go quick protocol passed all **43** groups (176.260s, `-count=1`).
+- All **136** allocation probes passed (137.224s). Eight calls per mode made
+  17 releases, up from nine at P0107. The eight spare locals were released,
+  the caller could still use the argument, and all eight joins stayed live
+  for the caller. All 134 previous measurements matched P0107.
+- The native Windows build and Linux cross-build passed **15/15** steps each.
+  Python runner tests passed **5/5** (0.050s).
+
+See the [P0108 record](passes/P0108-clean-up-parameter-append-returns.md)
+for baseline and handoff details.
+
+---
+
+## Historical P0107 checkpoint
+
+**Date:** November 30, 2026 UTC
+
 **Pass:** P0107 - clean up a named owned operand on a direct append return
 
 **Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.

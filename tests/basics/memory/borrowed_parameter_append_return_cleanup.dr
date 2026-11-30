@@ -1,0 +1,33 @@
+// Expected: left-borrowed
+// Expected: borrowed
+// Expected: left-
+// Expected: left-
+// Expected: left-rebound
+// Expected: borrowed
+
+func string appendParameter(bool append, string source) {
+    string text = "left-";
+    const string spare = "spare";
+    if (append) return (text += source);
+    return text;
+}
+
+func string appendRebound(string source) {
+    string text = "left-";
+    string retained = "rebound";
+    source = retained;
+    return (text += source);
+}
+
+func void exercise() {
+    string input = "borrowed";
+    string absent;
+    Console.WriteLine(appendParameter(true, input));
+    Console.WriteLine(input);
+    Console.WriteLine(appendParameter(false, input));
+    Console.WriteLine(appendParameter(true, absent));
+    Console.WriteLine(appendRebound(input));
+    Console.WriteLine(input);
+}
+
+exercise();

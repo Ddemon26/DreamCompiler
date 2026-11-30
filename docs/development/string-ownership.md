@@ -1608,7 +1608,22 @@ receives the saved join. For `return (text += text);`, the append reads the
 old destination twice before replacing it, and cleanup preserves the new value.
 
 The operand proof uses the binding visible at the return site and includes
-`const string` locals. Borrowed parameters used directly as operands keep
-their existing return handling. See the
+`const string` locals. See the
 [checked fixture](../../tests/basics/memory/named_local_append_return_cleanup.dr)
 and [P0107 pass record](../../tasks/passes/P0107-clean-up-named-append-returns.md).
+
+## Borrowed parameters in a direct append return (P0108)
+
+In `return (text += source);`, `text` can be an owned scalar string local and
+`source` an [unchanged borrowed scalar string parameter](#unchanged-borrowed-string-parameter-returns-p0041).
+In a synchronous string function outside exception regions, the append reads
+the borrowed argument and installs the join in `text`. The return saves the
+join, releases the other visible owned scalar string locals, and hands the
+join to the caller. The caller retains ownership of its original argument.
+A null operand contributes an empty string.
+
+The parameter proof checks the whole function body for writes and declarations
+that shadow the parameter. A rebound parameter uses the ordinary append return
+path. See the
+[checked fixture](../../tests/basics/memory/borrowed_parameter_append_return_cleanup.dr)
+and [P0108 pass record](../../tasks/passes/P0108-clean-up-parameter-append-returns.md).

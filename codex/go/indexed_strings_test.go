@@ -479,6 +479,19 @@ func TestCompiler_AppendedStrings(t *testing.T) {
 			`__dream_string_append_owned(&text,prefix)`, `__dream_string_append_owned(&text,text)`)
 	})
 
+	t.Run("borrowed_parameter_append_return_cleanup", func(t *testing.T) {
+		// Three appends release their old destination. The qualified function
+		// releases spare on all three calls, and the caller releases input.
+		// The four return values and the rebound case's retained local survive.
+		checkStorageOwnershipWithLiveCount(t, "borrowed_parameter_append_return_cleanup.dr", 7, []string{
+			`{constchar*__dream_return_0=__dream_string_append(&text,source);dr_release(spare);return__dream_return_0;}`,
+			`__dream_return_0=text;dr_release(spare);return__dream_return_0;}`,
+			`(source=retained);`,
+			`return__dream_string_append(&text,source);dr_release(retained);`,
+		}, "left-borrowed\nborrowed\nleft-\nleft-\nleft-rebound\nborrowed\n", 5,
+			`dr_release(source);`, `__dream_string_append_owned(&text,source)`)
+	})
+
 	t.Run("owned_factory_operand", func(t *testing.T) {
 		checkStorageOwnership(t, "owned_call_append.dr", 30012, []string{
 			`{constchar*dreamOwnedArgument0=@entry@factory();__dream_string_append(&text,dreamOwnedArgument0);dr_release((void*)dreamOwnedArgument0);}`,

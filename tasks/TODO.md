@@ -934,9 +934,15 @@ live, down from eight at P0106, and preserve all eight returned joins. The
 regression also covers self-append, both branches, and a borrowed parameter.
 See [P0107](passes/P0107-clean-up-named-append-returns.md).
 
-Broader T011 remains open. Verify P0107 publication and native CI, then measure
-cleanup of a separate owned local when a direct append return uses a borrowed
-parameter. Check the caller's argument and returned join after cleanup.
+P0108 releases other visible owned scalar string locals when `return (text += source);`
+appends an unchanged borrowed scalar string parameter. The original caller
+argument and the returned join remain usable. The regression covers both branches,
+a null operand, and a rebound parameter. See
+[P0108](passes/P0108-clean-up-parameter-append-returns.md).
+
+Broader T011 remains open. Verify P0108 publication and native CI, then measure
+cleanup of a separate owned local when a direct append return uses a string
+literal. Check caller use of the returned join after cleanup.
 Static pointer/array shape emission, class-parameter syntax and
 local/struct/nested/base receivers remain separate.
 Keep general borrowed/member/index/call/compound result lifetime and other caller
