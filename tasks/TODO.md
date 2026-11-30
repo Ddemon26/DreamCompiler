@@ -945,10 +945,16 @@ P0109 releases other visible owned scalar string locals in
 nested scope, both branches, the empty literal with a null destination, and
 caller use of the join. See [P0109](passes/P0109-clean-up-literal-append-returns.md).
 
-Broader T011 remains open. Verify P0109 publication and native CI, then measure
-local cleanup for a direct append return with a literal-only conditional
-operand. Check that the condition runs once and that either joined result
-survives for the caller.
+P0110 makes literal-only conditional operands use the scalar string append
+helper and releases other visible owned scalar string locals on a direct
+return. Ordinary and module-entry tests check nested conditionals, short-circuit
+evaluation, and caller use of each join. See
+[P0110](passes/P0110-clean-up-conditional-literal-append-returns.md).
+
+Broader T011 remains open. Verify P0110 publication and native CI, then qualify
+direct append returns with a conditional operand that can select a directly
+named owned scalar string local or a literal. Check operand lifetime through
+concatenation, once-only condition evaluation, and conditional self-append.
 Static pointer/array shape emission, class-parameter syntax and
 local/struct/nested/base receivers remain separate.
 Keep general borrowed/member/index/call/compound result lifetime and other caller

@@ -720,16 +720,6 @@ static int is_primitive_scalar_result(TokenKind type) {
          type == TK_KW_BOOL || type == TK_KW_CHAR;
 }
 
-static int is_static_string_result(const Node *expr) {
-  if (!expr) return 0;
-  if (expr->kind == ND_STRING) return 1;
-  // Only value branches determine result lifetime. Conditions are evaluated
-  // before cleanup and may read locals or have side effects.
-  return expr->kind == ND_COND &&
-         is_static_string_result(expr->as.cond.then_expr) &&
-         is_static_string_result(expr->as.cond.else_expr);
-}
-
 static int is_scoped_string_result(CGCtx *ctx, Node *expr) {
   if (!expr) return 0;
   if (expr->kind == ND_COND)
@@ -1188,7 +1178,7 @@ void cg_emit_stmt(CGCtx *ctx, COut *b, Node *n, const char *src_file) {
         if (adopts_string_call_result(ctx, operand, 4)) {
           consuming_slot = slot;
           append_result = destination;
-        } else if (operand->kind == ND_STRING ||
+        } else if (cg_is_static_string_result(operand) ||
                    owned_string_result(ctx, operand) ||
                    borrowed_parameter_result(ctx, operand) ||
                    borrows_owned_string_argument(ctx, operand)) {
@@ -1199,7 +1189,7 @@ void cg_emit_stmt(CGCtx *ctx, COut *b, Node *n, const char *src_file) {
     const VarBinding *preserved = append_result ? append_result : owned_string_result(ctx, expr);
     int conditional_scoped = ctx->ret_type == TK_KW_STRING &&
                              n->as.ret.expr && n->as.ret.expr->kind == ND_COND &&
-                             !is_static_string_result(n->as.ret.expr) &&
+                             !cg_is_static_string_result(n->as.ret.expr) &&
                              is_scoped_string_result(ctx, n->as.ret.expr);
     if (ctx->is_async_worker) {
       // In async worker, set task result instead of returning directly
@@ -1250,7 +1240,7 @@ void cg_emit_stmt(CGCtx *ctx, COut *b, Node *n, const char *src_file) {
                 borrowed_member_result(ctx, n->as.ret.expr) ||
                 borrowed_static_member_result(ctx, n->as.ret.expr) ||
                 (ctx->ret_type == TK_KW_STRING &&
-                 is_static_string_result(n->as.ret.expr))) &&
+                 cg_is_static_string_result(n->as.ret.expr))) &&
                ctx->exception_depth == 0 && has_return_cleanup(ctx, append_result)) {
       // Preflight lowered names as well as bindings: a C initializer is already
       // inside its declarator's scope, so the temporary must not shadow a call.

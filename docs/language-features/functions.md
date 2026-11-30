@@ -317,6 +317,12 @@ exception regions can append a literal to an owned scalar string local,
 release its other visible owned scalar string locals, and return the join.
 See the [literal operand rule](../development/string-ownership.md#string-literals-in-a-direct-append-return-p0109).
 
+In `return (text += (flag ? "one" : "two"));`, each reached condition runs once.
+When every value branch yields a string literal, a synchronous function outside
+exception regions appends the selected literal to the owned scalar string,
+releases its other visible owned scalar string locals, and returns the join.
+See the [conditional operand rule](../development/string-ownership.md#literal-only-conditional-operands-in-string-appends-p0110).
+
 A direct scalar initializer takes ownership of a factory's final join when the
 factory meets the proof with up to four returned appends. A complete assignment
 to an owned scalar string adopts a factory result with up to four returned

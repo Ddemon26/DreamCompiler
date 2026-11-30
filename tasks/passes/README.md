@@ -111,8 +111,9 @@
 | [P0107](P0107-clean-up-named-append-returns.md) | 2026-11-30 | Release a directly named owned operand after evaluating a direct append return | `Pass-ID: P0107` |
 | [P0108](P0108-clean-up-parameter-append-returns.md) | 2026-11-30 | Release other owned locals after appending a borrowed parameter on return | `Pass-ID: P0108` |
 | [P0109](P0109-clean-up-literal-append-returns.md) | 2026-11-30 | Release other owned scalar string locals after appending a literal on return | `Pass-ID: P0109` |
+| [P0110](P0110-clean-up-conditional-literal-append-returns.md) | 2026-11-30 | Append a selected literal and release other owned string locals on return | `Pass-ID: P0110` |
 
-**Verify P0109 publication and native CI, then measure local cleanup when a returned append uses a literal-only conditional operand.**
+**Verify P0110 publication and native CI, then qualify a direct append return whose conditional operand may select a named owned local.**
 Verify current git history and delivery before allocating another ID.
 Allocate monotonically, never reuse a committed ID, and record a blocked attempt
 without presenting it as a delivered pass. A run that only reports a blocker need not

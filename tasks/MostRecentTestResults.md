@@ -2,6 +2,36 @@
 
 **Date:** November 30, 2026 UTC
 
+**Pass:** P0110 - clean up owned locals after a literal-only conditional append on return
+
+**Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.
+
+- [P0109 CI](https://github.com/Ddemon26/DreamCompiler/actions/runs/46436158380)
+  passed on Windows and Ubuntu at the verified parent SHA.
+- `zig build test` discovered **208** entries. **190 passed**, **18 skipped**,
+  and zero failed or errored (54.27s). Report
+  `test_results_20261130_130511_windows.json`. All 207 previous outcomes
+  matched P0109. The new fixture matched three lines of exact output.
+- All 15 selected Go append subtests passed (32.139s, `-count=1`). The new
+  case checked 11 releases and three live return values per mode, with
+  short-circuit evaluation and both nested branches.
+- The Windows Go quick protocol passed all **43** groups (187.207s, `-count=1`).
+- All **140** allocation probes passed (143.589s). Eight calls per mode made
+  16 releases. The eight spare locals and eight old destinations were released,
+  and all eight returned joins stayed live. All 138 previous measurements
+  matched P0109.
+- The native Windows build and Linux cross-build passed **15/15** steps each.
+  Python runner tests passed **5/5** (0.042s).
+
+See the [P0110 record](passes/P0110-clean-up-conditional-literal-append-returns.md)
+for baseline and handoff details.
+
+---
+
+## Historical P0109 checkpoint
+
+**Date:** November 30, 2026 UTC
+
 **Pass:** P0109 - clean up owned locals after appending a literal on return
 
 **Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.

@@ -1639,3 +1639,19 @@ including when the destination starts out null.
 
 See the [checked fixture](../../tests/basics/memory/literal_append_return_cleanup.dr)
 and [P0109 pass record](../../tasks/passes/P0109-clean-up-literal-append-returns.md).
+
+## Literal-only conditional operands in string appends (P0110)
+
+An owned scalar string can use a conditional append operand when every value
+branch ends in a string literal. Nested conditionals follow the same rule.
+The append evaluates the outer condition once, evaluates only the selected
+branch, and passes the selected literal to the usual append helper.
+
+In `return (text += (flag ? "one" : "two"));`, a synchronous string function
+outside an exception region saves the join, releases its other visible owned
+scalar string locals in reverse declaration order, and returns the saved join.
+Conditions can read those locals before cleanup. Conditional operands with
+nonliteral value branches and caller adoption of the original join remain open.
+
+See the [checked fixture](../../tests/basics/memory/conditional_literal_append_return_cleanup.dr)
+and [P0110 pass record](../../tasks/passes/P0110-clean-up-conditional-literal-append-returns.md).

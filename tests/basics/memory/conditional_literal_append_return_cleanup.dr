@@ -1,0 +1,27 @@
+// Expected: outer:left-one!
+// Expected: outer:inner:left-two
+// Expected: outer:inner:left-three
+
+func bool choose(bool selected, string label) {
+    Console.Write(label);
+    return selected;
+}
+
+func string combine(bool first, bool second) {
+    string text = "left-";
+    const string spare = "outer:";
+    {
+        string inner = "inner:";
+        return (text += (choose(first, spare) ? "one" : (choose(second, inner) ? "two" : "three")));
+    }
+}
+
+func void exercise() {
+    string result = combine(true, true);
+    result += (true ? "!" : "?");
+    Console.WriteLine(result);
+    Console.WriteLine(combine(false, true));
+    Console.WriteLine(combine(false, false));
+}
+
+exercise();
