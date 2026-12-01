@@ -113,8 +113,9 @@
 | [P0109](P0109-clean-up-literal-append-returns.md) | 2026-11-30 | Release other owned scalar string locals after appending a literal on return | `Pass-ID: P0109` |
 | [P0110](P0110-clean-up-conditional-literal-append-returns.md) | 2026-11-30 | Append a selected literal and release other owned string locals on return | `Pass-ID: P0110` |
 | [P0111](P0111-clean-up-conditional-local-append-returns.md) | 2026-12-01 | Append a conditionally selected owned local and release other owned string locals on return | `Pass-ID: P0111` |
+| [P0112](P0112-clean-up-conditional-parameter-append-returns.md) | 2026-12-01 | Append conditional string parameter leaves and release owned locals when the parameters are unchanged | `Pass-ID: P0112` |
 
-**Verify P0111 publication and native CI, then qualify conditional append operands with unchanged borrowed parameter leaves.**
+**Verify P0112 publication and native CI, then qualify a conditional append leaf that calls a proven synchronous string identity function.**
 Verify current git history and delivery before allocating another ID.
 Allocate monotonically, never reuse a committed ID, and record a blocked attempt
 without presenting it as a delivered pass. A run that only reports a blocker need not

@@ -1668,8 +1668,30 @@ reverse declaration order. This includes a separate operand local whether or
 not its branch was selected. Ordinary append statements leave the other locals
 available until their ordinary cleanup.
 
-Conditional leaves such as borrowed parameters, member reads, and calls remain
-outside this rule. Callers that initialize a local from one of these direct
-returns still copy the join. See the
+P0112 extends this rule to
+[borrowed parameter leaves](#borrowed-parameter-conditional-operands-in-string-appends-p0112).
+Callers that initialize a local from one of these direct returns still copy the
+join. See the
 [checked fixture](../../tests/basics/memory/conditional_local_append_return_cleanup.dr)
 and [P0111 pass record](../../tasks/passes/P0111-clean-up-conditional-local-append-returns.md).
+
+## Borrowed parameter conditional operands in string appends (P0112)
+
+An owned scalar string can use a conditional append such as
+`text += (flag ? source : "!")` in a synchronous function. The value leaves can
+be scalar string parameters, owned scalar string locals, or string literals.
+The append evaluates each reached condition once, copies from the selected value
+before releasing the destination, and treats a null parameter as an empty string.
+
+In a direct return from a synchronous string function outside exception regions,
+every parameter leaf must pass the
+[whole-body proof](#unchanged-borrowed-string-parameter-returns-p0041) before the
+return releases the other visible owned scalar string locals. The return saves
+the installed join, releases those locals in reverse declaration order, and
+returns the saved join. The caller retains its original argument. A rebound
+parameter still uses the scalar append helper, and the return keeps the
+conservative lifetime for its other locals.
+
+See the [checked fixture](../../tests/basics/memory/conditional_parameter_append_return_cleanup.dr)
+and [P0112 pass record](../../tasks/passes/P0112-clean-up-conditional-parameter-append-returns.md).
+Member reads and call leaves remain outside this rule.

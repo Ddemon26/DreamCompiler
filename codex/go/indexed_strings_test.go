@@ -528,6 +528,19 @@ func TestCompiler_AppendedStrings(t *testing.T) {
 			`__dream_string_append_owned(&text,`, `__dream_string_append_owned(&result,`)
 	})
 
+	t.Run("conditional_parameter_append_return_cleanup", func(t *testing.T) {
+		// Four qualified returns each release the old destination and both other
+		// locals. The controls release only their old destinations. The caller and
+		// statement release three more, leaving six joins and two rebound locals.
+		checkStorageOwnershipWithLiveCount(t, "conditional_parameter_append_return_cleanup.dr", 17, []string{
+			`{constchar*__dream_return_0=__dream_string_append(&text,(@entry@choose(first,"outer:")?source:(@entry@choose(second,spare)?fallback:(third?suffix:"!"))));dr_release(spare);dr_release(suffix);return__dream_return_0;}`,
+			`(source=retained);`,
+			`return__dream_string_append(&text,(useSource?source:"!"));dr_release(retained);`,
+			`__dream_string_append(&text,(@entry@choose(1,"edit:")?source:"!"));`,
+		}, "outer:left-borrowed\nouter:inner:left-\nouter:inner:left-local\nouter:inner:left-!\nleft-!\nleft-rebound\nedit:copy-borrowed\nborrowed\n", 8,
+			`dr_release(source);`, `dr_release(fallback);`, `__dream_string_append_owned(&text,`)
+	})
+
 	t.Run("owned_factory_operand", func(t *testing.T) {
 		checkStorageOwnership(t, "owned_call_append.dr", 30012, []string{
 			`{constchar*dreamOwnedArgument0=@entry@factory();__dream_string_append(&text,dreamOwnedArgument0);dr_release((void*)dreamOwnedArgument0);}`,

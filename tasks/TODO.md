@@ -957,9 +957,16 @@ the selected operand's lifetime through concatenation, conditional self-append,
 and reverse-order cleanup after a direct return. See
 [P0111](passes/P0111-clean-up-conditional-local-append-returns.md).
 
-Broader T011 remains open. Verify P0111 publication and native CI, then qualify
-conditional append operands with unchanged borrowed scalar string parameter
-leaves. Check that caller backing survives and include a rebound-parameter control.
+P0112 lets a conditional append select a scalar string parameter. A synchronous
+direct return releases other visible owned string locals when every parameter
+leaf passes the whole-body proof. Both modes check caller backing, null
+parameters, and conservative cleanup for a rebound parameter. See
+[P0112](passes/P0112-clean-up-conditional-parameter-append-returns.md).
+
+Broader T011 remains open. Verify P0112 publication and native CI, then qualify
+a conditional append leaf that calls a proven synchronous string identity
+function with an owned scalar string local. Check that the backing survives
+through concatenation and include an unproven-callee control.
 Static pointer/array shape emission, class-parameter syntax and
 local/struct/nested/base receivers remain separate.
 Keep general borrowed/member/index/call/compound result lifetime and other caller

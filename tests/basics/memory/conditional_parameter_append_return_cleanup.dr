@@ -1,0 +1,50 @@
+// Expected: outer:left-borrowed
+// Expected: outer:inner:left-
+// Expected: outer:inner:left-local
+// Expected: outer:inner:left-!
+// Expected: left-!
+// Expected: left-rebound
+// Expected: edit:copy-borrowed
+// Expected: borrowed
+
+func bool choose(bool selected, string label) {
+    Console.Write(label);
+    return selected;
+}
+
+func string combine(bool first, bool second, bool third, string source, string fallback) {
+    string text = "left-";
+    const string suffix = "local";
+    {
+        const string spare = "inner:";
+        return (text += (choose(first, "outer:") ? source : (choose(second, spare) ? fallback : (third ? suffix : "!"))));
+    }
+}
+
+func string appendRebound(bool useSource, string source) {
+    string text = "left-";
+    string retained = "rebound";
+    source = retained;
+    return (text += (useSource ? source : "!"));
+}
+
+func void writeAppend(string source) {
+    string text = "copy-";
+    text += (choose(true, "edit:") ? source : "!");
+    Console.WriteLine(text);
+}
+
+func void exercise() {
+    string input = "borrowed";
+    string absent;
+    Console.WriteLine(combine(true, true, true, input, absent));
+    Console.WriteLine(combine(false, true, true, input, absent));
+    Console.WriteLine(combine(false, false, true, input, absent));
+    Console.WriteLine(combine(false, false, false, input, absent));
+    Console.WriteLine(appendRebound(false, input));
+    Console.WriteLine(appendRebound(true, input));
+    writeAppend(input);
+    Console.WriteLine(input);
+}
+
+exercise();

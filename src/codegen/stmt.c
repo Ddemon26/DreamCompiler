@@ -601,6 +601,14 @@ static int borrowed_parameter_result(CGCtx *ctx, Node *expr) {
          parameter_unchanged(ctx->function_body, v);
 }
 
+static int is_scoped_string_append_operand(CGCtx *ctx, Node *expr) {
+  if (expr->kind == ND_COND)
+    return is_scoped_string_append_operand(ctx, expr->as.cond.then_expr) &&
+           is_scoped_string_append_operand(ctx, expr->as.cond.else_expr);
+  return expr->kind == ND_STRING || owned_string_result(ctx, expr) ||
+         borrowed_parameter_result(ctx, expr);
+}
+
 // An unchanged receiver slot alone says nothing about field backing. Keep this
 // proof separate from parameter_unchanged: even unrelated writes/calls may act
 // through aliases, and class locals can release an unretained receiver alias at
@@ -1178,8 +1186,7 @@ void cg_emit_stmt(CGCtx *ctx, COut *b, Node *n, const char *src_file) {
         if (adopts_string_call_result(ctx, operand, 4)) {
           consuming_slot = slot;
           append_result = destination;
-        } else if (cg_is_owned_or_literal_string_result(ctx, operand) ||
-                   borrowed_parameter_result(ctx, operand) ||
+        } else if (is_scoped_string_append_operand(ctx, operand) ||
                    borrows_owned_string_argument(ctx, operand)) {
           append_result = destination;
         }

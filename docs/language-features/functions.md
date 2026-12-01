@@ -317,12 +317,13 @@ exception regions can append a literal to an owned scalar string local,
 release its other visible owned scalar string locals, and return the join.
 See the [literal operand rule](../development/string-ownership.md#string-literals-in-a-direct-append-return-p0109).
 
-In `return (text += (flag ? suffix : "!"));`, each reached condition runs once.
-When each value branch yields a string literal or a directly named owned
-scalar string local, a synchronous function outside exception regions appends
-the selected string, releases its other visible owned scalar string locals, and
-returns the join. A branch can select the destination itself. See the
-[conditional operand rule](../development/string-ownership.md#owned-local-conditional-operands-in-string-appends-p0111).
+In `return (text += (flag ? source : "!"));`, each reached condition runs once.
+A branch can select a string literal, a directly named owned scalar string local
+such as the destination itself, or a scalar string parameter. In a synchronous
+string function outside exception regions, the return releases its other visible
+owned scalar string locals when every parameter leaf is unchanged throughout the
+function. The caller can still use the argument and returned join. See the
+[conditional operand rule](../development/string-ownership.md#borrowed-parameter-conditional-operands-in-string-appends-p0112).
 
 A direct scalar initializer takes ownership of a factory's final join when the
 factory meets the proof with up to four returned appends. A complete assignment

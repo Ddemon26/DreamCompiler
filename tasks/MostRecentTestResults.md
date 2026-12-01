@@ -2,6 +2,36 @@
 
 **Date:** December 1, 2026 UTC
 
+**Pass:** P0112 - append conditional borrowed string parameters
+
+**Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.
+
+- [P0111 CI](https://github.com/Ddemon26/DreamCompiler/actions/runs/46559138897)
+  passed on Windows and Ubuntu at the verified parent SHA.
+- `zig build test` discovered **210** entries. **192 passed**, **18 skipped**,
+  and zero failed or errored (102.75s). Report
+  `test_results_20261201_011107_windows.json`. All 209 previous outcomes matched
+  P0111. The new fixture matched eight lines of exact output.
+- The focused Go regression passed in ordinary and module-entry compilation
+  (5.888s, `-count=1`). Each mode checked 17 releases and eight live allocations,
+  including retained locals for the conservative rebound case.
+- The Windows Go quick protocol passed all **43** groups (263.399s, `-count=1`).
+- All **144** allocation probes passed (165.783s). Both new probes released
+  eight old destinations and eight spare locals, then released the caller's
+  backing in its own scope. Each probe preserved eight joins. All 142 prior
+  measurements matched P0111.
+- The native Windows build and Linux cross-build passed **15/15** steps each.
+  Python runner tests passed **5/5** (0.137s).
+
+See the [P0112 record](passes/P0112-clean-up-conditional-parameter-append-returns.md)
+for baseline and handoff details.
+
+---
+
+## Historical P0111 checkpoint
+
+**Date:** December 1, 2026 UTC
+
 **Pass:** P0111 - clean up owned locals after a conditional append on return
 
 **Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.
