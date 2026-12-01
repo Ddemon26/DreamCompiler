@@ -111,6 +111,26 @@ func string fourth() {
 
 CASES = [
     {
+        "name": "conditional_local_append_return_cleanup",
+        "releases": 16, "live": 8,
+        "source": '''
+func string join(bool first) {
+    string text = "left-";
+    const string suffix = "seed";
+    return (text += (first ? suffix : text));
+}
+func void exercise() {
+    for (int i = 0; i < 8; i++) {
+        Console.WriteLine(join(i % 2 == 0));
+    }
+}
+exercise();
+''',
+        "output": "left-seed\nleft-left-\n" * 4,
+        "c": ["__dream_return_0=__dream_string_append(&text,(first?suffix:text));"
+              "dr_release(suffix);return__dream_return_0;"],
+    },
+    {
         "name": "conditional_literal_append_return_cleanup",
         "releases": 16, "live": 8,
         "source": '''

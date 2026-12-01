@@ -1650,8 +1650,26 @@ branch, and passes the selected literal to the usual append helper.
 In `return (text += (flag ? "one" : "two"));`, a synchronous string function
 outside an exception region saves the join, releases its other visible owned
 scalar string locals in reverse declaration order, and returns the saved join.
-Conditions can read those locals before cleanup. Conditional operands with
-nonliteral value branches and caller adoption of the original join remain open.
+Conditions can read those locals before cleanup. P0111 extends this rule to
+[owned local value branches](#owned-local-conditional-operands-in-string-appends-p0111).
 
 See the [checked fixture](../../tests/basics/memory/conditional_literal_append_return_cleanup.dr)
 and [P0110 pass record](../../tasks/passes/P0110-clean-up-conditional-literal-append-returns.md).
+
+## Owned local conditional operands in string appends (P0111)
+
+An owned scalar string can use `text += (flag ? suffix : "!")` when every
+value leaf in the conditional is a string literal or a directly named owned
+scalar string local. Each reached condition runs once. The append reads the
+selected operand before releasing the old destination, so a branch can select
+`text` itself. A synchronous direct return outside exception regions saves the
+installed join and releases the other visible owned scalar string locals in
+reverse declaration order. This includes a separate operand local whether or
+not its branch was selected. Ordinary append statements leave the other locals
+available until their ordinary cleanup.
+
+Conditional leaves such as borrowed parameters, member reads, and calls remain
+outside this rule. Callers that initialize a local from one of these direct
+returns still copy the join. See the
+[checked fixture](../../tests/basics/memory/conditional_local_append_return_cleanup.dr)
+and [P0111 pass record](../../tasks/passes/P0111-clean-up-conditional-local-append-returns.md).

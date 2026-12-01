@@ -228,6 +228,17 @@ int cg_is_static_string_result(const Node *expr) {
          cg_is_static_string_result(expr->as.cond.else_expr);
 }
 
+int cg_is_owned_or_literal_string_result(CGCtx *ctx, const Node *expr) {
+  if (expr->kind == ND_STRING) return 1;
+  if (expr->kind == ND_COND)
+    return cg_is_owned_or_literal_string_result(ctx, expr->as.cond.then_expr) &&
+           cg_is_owned_or_literal_string_result(ctx, expr->as.cond.else_expr);
+  if (expr->kind != ND_IDENT) return 0;
+  const VarBinding *binding = cgctx_binding(ctx, expr->as.ident.start,
+                                          expr->as.ident.len);
+  return binding && binding->owns_string;
+}
+
 int cg_is_string_expr(CGCtx *ctx, Node *n) {
   switch (n->kind) {
   case ND_STRING:
@@ -348,7 +359,8 @@ void cg_emit_expr(CGCtx *ctx, COut *b, Node *n) {
       // Only scalar string/null append operands use the owned replacement path.
       // Pointer/array bindings and other compound operators retain their emission.
       int append = n->as.bin.op == TK_PLUSEQ;
-      int string_rhs = rhs->kind == ND_NULL || cg_is_static_string_result(rhs) ||
+      int string_rhs = rhs->kind == ND_NULL ||
+          (rhs->kind == ND_COND && cg_is_owned_or_literal_string_result(ctx, rhs)) ||
           (cg_is_string_expr(ctx, rhs) &&
            primitive_shape(ctx, rhs).indirections == 0);
       if (binding && binding->owns_string && (!append || string_rhs)) {

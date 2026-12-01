@@ -951,10 +951,15 @@ return. Ordinary and module-entry tests check nested conditionals, short-circuit
 evaluation, and caller use of each join. See
 [P0110](passes/P0110-clean-up-conditional-literal-append-returns.md).
 
-Broader T011 remains open. Verify P0110 publication and native CI, then qualify
-direct append returns with a conditional operand that can select a directly
-named owned scalar string local or a literal. Check operand lifetime through
-concatenation, once-only condition evaluation, and conditional self-append.
+P0111 extends conditional append operands to directly named owned scalar string
+locals. The ordinary and module-entry regressions check once-only conditions,
+the selected operand's lifetime through concatenation, conditional self-append,
+and reverse-order cleanup after a direct return. See
+[P0111](passes/P0111-clean-up-conditional-local-append-returns.md).
+
+Broader T011 remains open. Verify P0111 publication and native CI, then qualify
+conditional append operands with unchanged borrowed scalar string parameter
+leaves. Check that caller backing survives and include a rebound-parameter control.
 Static pointer/array shape emission, class-parameter syntax and
 local/struct/nested/base receivers remain separate.
 Keep general borrowed/member/index/call/compound result lifetime and other caller
