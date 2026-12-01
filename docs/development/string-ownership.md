@@ -1715,3 +1715,18 @@ other locals live until their normal cleanup.
 
 See the [checked fixture](../../tests/basics/memory/conditional_identity_append_return_cleanup.dr)
 and [P0113 pass record](../../tasks/passes/P0113-clean-up-conditional-identity-append-returns.md).
+
+## Identity call leaves that borrow string parameters (P0114)
+
+In a conditional append such as `return (text += (flag ? borrowed(source) : "!"));`,
+the identity call can borrow an unchanged scalar string parameter from the
+append function. Its argument must pass the
+[whole-body proof](#unchanged-borrowed-string-parameter-returns-p0041).
+If every leaf qualifies, a synchronous direct return outside exception regions
+saves the join and releases the other visible owned string locals after
+concatenation. The caller keeps its original backing, and null contributes an
+empty string. A rebound parameter keeps conservative cleanup for the whole
+return, even when execution selects another leaf.
+
+See the [checked fixture](../../tests/basics/memory/conditional_identity_parameter_append_return_cleanup.dr)
+and [P0114 pass record](../../tasks/passes/P0114-clean-up-conditional-identity-parameter-append-returns.md).

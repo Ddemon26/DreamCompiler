@@ -844,12 +844,14 @@ static Node *owned_factory_append_slot(CGCtx *ctx, Node *expr, int append_depth)
       ? slot : NULL;
 }
 
-static int borrows_owned_string_argument(CGCtx *ctx, Node *call) {
+static int borrows_named_string_argument(CGCtx *ctx, Node *call, int conditional_leaf) {
   Node *fn = cg_string_function_definition(call);
   if (!fn || call->as.call.len != 1) return 0;
   Slice name = call->as.call.callee->as.ident;
-  if (cgctx_has_var(ctx, name.start, name.len) ||
-      !owned_string_result(ctx, call->as.call.args[0])) return 0;
+  if (cgctx_has_var(ctx, name.start, name.len)) return 0;
+  Node *arg = call->as.call.args[0];
+  if (!owned_string_result(ctx, arg) &&
+      !(conditional_leaf && borrowed_parameter_result(ctx, arg))) return 0;
 
   Node *param = fn->as.func.params[0];
   if (!param || param->kind != ND_VAR_DECL ||
@@ -867,13 +869,13 @@ static int borrows_owned_string_argument(CGCtx *ctx, Node *call) {
   return value.len == parameter.len && !memcmp(value.start, parameter.start, value.len);
 }
 
-static int is_scoped_string_append_operand(CGCtx *ctx, Node *expr) {
+static int is_scoped_string_append_operand(CGCtx *ctx, Node *expr, int conditional_leaf) {
   if (expr->kind == ND_COND)
-    return is_scoped_string_append_operand(ctx, expr->as.cond.then_expr) &&
-           is_scoped_string_append_operand(ctx, expr->as.cond.else_expr);
+    return is_scoped_string_append_operand(ctx, expr->as.cond.then_expr, 1) &&
+           is_scoped_string_append_operand(ctx, expr->as.cond.else_expr, 1);
   return expr->kind == ND_STRING || owned_string_result(ctx, expr) ||
          borrowed_parameter_result(ctx, expr) ||
-         borrows_owned_string_argument(ctx, expr);
+         borrows_named_string_argument(ctx, expr, conditional_leaf);
 }
 
 static void emit_owned_factory_append(CGCtx *ctx, COut *b, Node *slot, Node *operand) {
@@ -1178,7 +1180,7 @@ void cg_emit_stmt(CGCtx *ctx, COut *b, Node *n, const char *src_file) {
         if (adopts_string_call_result(ctx, operand, 4)) {
           consuming_slot = slot;
           append_result = destination;
-        } else if (is_scoped_string_append_operand(ctx, operand)) {
+        } else if (is_scoped_string_append_operand(ctx, operand, 0)) {
           append_result = destination;
         }
       }

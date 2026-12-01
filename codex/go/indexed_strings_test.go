@@ -553,6 +553,19 @@ func TestCompiler_AppendedStrings(t *testing.T) {
 			`__dream_string_append_owned(&text,`)
 	})
 
+	t.Run("conditional_identity_parameter_append_return_cleanup", func(t *testing.T) {
+		// Three qualified returns each release the old destination and two
+		// other locals. The rebound controls release only their old destinations.
+		// The caller releases its backing, leaving five joins and two rebound locals.
+		checkStorageOwnershipWithModule(t, "conditional_identity_parameter_append_return_cleanup.dr", 12, []string{
+			`{constchar*__dream_return_0=__dream_string_append(&text,(@entry@choose(first,label)?@module@borrowed(source):(@entry@choose(second,spare)?@module@borrowed(fallback):"!")));dr_release(spare);dr_release(label);return__dream_return_0;}`,
+			`(source=retained);`,
+			`return__dream_string_append(&text,(useSource?@module@borrowed(source):"!"));dr_release(retained);`,
+			`dr_console_writeln(backing);dr_release(absent);dr_release(backing);`,
+		}, "outer:left-seed\nouter:inner:left-\nouter:inner:left-!\nleft-!\nleft-rebound\nseed\n", 7, importBorrowedCallees,
+			`dr_release(source);`, `dr_release(fallback);`, `__dream_string_append_owned(&text,`)
+	})
+
 	t.Run("owned_factory_operand", func(t *testing.T) {
 		checkStorageOwnership(t, "owned_call_append.dr", 30012, []string{
 			`{constchar*dreamOwnedArgument0=@entry@factory();__dream_string_append(&text,dreamOwnedArgument0);dr_release((void*)dreamOwnedArgument0);}`,

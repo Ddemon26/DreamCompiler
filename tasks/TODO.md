@@ -969,10 +969,14 @@ for cleanup after concatenation, including conditional self-append. The
 ordinary and module-entry regressions check an unproven callee with
 conservative cleanup. See [P0113](passes/P0113-clean-up-conditional-identity-append-returns.md).
 
-Broader T011 remains open. Verify P0113 publication and native CI, then qualify
-a conditional identity-call leaf whose argument is an unchanged scalar string
-parameter of the append function. Check the original caller's backing and
-include a rebound-parameter control.
+P0114 qualifies conditional identity calls that borrow unchanged scalar string
+parameters for local cleanup after concatenation. Both compilation modes check
+caller storage, a null argument, and conservative cleanup for a rebound
+parameter. See [P0114](passes/P0114-clean-up-conditional-identity-parameter-append-returns.md).
+
+Broader T011 remains open. Verify P0114 publication and native CI, then qualify
+the direct append of an identity call borrowing an unchanged scalar string
+parameter outside a conditional. Check caller backing and a rebound control.
 Static pointer/array shape emission, class-parameter syntax and
 local/struct/nested/base receivers remain separate.
 Keep general borrowed/member/index/call/compound result lifetime and other caller

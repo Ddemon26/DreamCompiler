@@ -1,0 +1,44 @@
+// Expected: outer:left-seed
+// Expected: outer:inner:left-
+// Expected: outer:inner:left-!
+// Expected: left-!
+// Expected: left-rebound
+// Expected: seed
+
+func string borrowed(string source) {
+    return source;
+}
+
+func string combine(bool first, bool second, string source, string fallback) {
+    string text = "left-";
+    const string label = "outer:";
+    {
+        const string spare = "inner:";
+        return (text += (choose(first, label) ? borrowed(source) : (choose(second, spare) ? borrowed(fallback) : "!")));
+    }
+}
+
+func bool choose(bool selected, string label) {
+    Console.Write(label);
+    return selected;
+}
+
+func string appendRebound(bool useSource, string source) {
+    string text = "left-";
+    string retained = "rebound";
+    source = retained;
+    return (text += (useSource ? borrowed(source) : "!"));
+}
+
+func void exercise() {
+    string backing = "seed";
+    string absent;
+    Console.WriteLine(combine(true, true, backing, absent));
+    Console.WriteLine(combine(false, true, backing, absent));
+    Console.WriteLine(combine(false, false, backing, absent));
+    Console.WriteLine(appendRebound(false, backing));
+    Console.WriteLine(appendRebound(true, backing));
+    Console.WriteLine(backing);
+}
+
+exercise();
