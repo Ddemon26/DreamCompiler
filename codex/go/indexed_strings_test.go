@@ -291,6 +291,13 @@ func TestCompiler_AssignmentInitializers(t *testing.T) {
 }
 
 func TestCompiler_AppendedStrings(t *testing.T) {
+	importBorrowedCallees := func(program string) (string, string) {
+		functions, rest, _ := strings.Cut(program, "func string combine(")
+		rest = strings.NewReplacer("borrowed(", "labels.borrowed(",
+			"observed(", "labels.observed(").Replace(rest)
+		exports := strings.ReplaceAll(functions, "\nfunc string ", "\nexport func string ")
+		return "import labels;\nfunc string combine(" + rest, "module labels;\n" + exports
+	}
 	withFourthJoinImports := func(program string) (string, string) {
 		factories, exercise, _ := strings.Cut(program, "func void exercise()")
 		exercise = strings.NewReplacer("fourth(", "labels.fourth(", "fifth(", "labels.fifth(",
@@ -447,13 +454,6 @@ func TestCompiler_AppendedStrings(t *testing.T) {
 	})
 
 	t.Run("borrowed_append_return_cleanup", func(t *testing.T) {
-		withImports := func(program string) (string, string) {
-			functions, rest, _ := strings.Cut(program, "func string combine(")
-			rest = strings.NewReplacer("borrowed(", "labels.borrowed(",
-				"observed(", "labels.observed(").Replace(rest)
-			exports := strings.ReplaceAll(functions, "\nfunc string ", "\nexport func string ")
-			return "import labels;\nfunc string combine(" + rest, "module labels;\n" + exports
-		}
 		// The four returned joins or locals stay live. The unproven call
 		// in conservative also leaves its backing allocation live.
 		checkStorageOwnershipWithModule(t, "borrowed_append_return_cleanup.dr", 8, []string{
@@ -462,7 +462,7 @@ func TestCompiler_AppendedStrings(t *testing.T) {
 			`__dream_return_0=__dream_string_append(&text,@module@borrowed(text));dr_release(spare);return__dream_return_0;}`,
 			`return__dream_string_append(&text,@module@observed(prefix));`,
 			`result=dream_string_copy(@entry@combine(1));`,
-		}, "left-seed!\nleft-\nechoecho\nspare\nleft-spare\n", 5, withImports,
+		}, "left-seed!\nleft-\nechoecho\nspare\nleft-spare\n", 5, importBorrowedCallees,
 			`__dream_string_append_owned(&text,@module@borrowed(`)
 	})
 
@@ -539,6 +539,18 @@ func TestCompiler_AppendedStrings(t *testing.T) {
 			`__dream_string_append(&text,(@entry@choose(1,"edit:")?source:"!"));`,
 		}, "outer:left-borrowed\nouter:inner:left-\nouter:inner:left-local\nouter:inner:left-!\nleft-!\nleft-rebound\nedit:copy-borrowed\nborrowed\n", 8,
 			`dr_release(source);`, `dr_release(fallback);`, `__dream_string_append_owned(&text,`)
+	})
+
+	t.Run("conditional_identity_append_return_cleanup", func(t *testing.T) {
+		// Three qualified returns release their old destination, spare and suffix.
+		// Each control releases its old destination. The statement releases both
+		// versions of echo. Five joins and two conservative locals survive.
+		checkStorageOwnershipWithModule(t, "conditional_identity_append_return_cleanup.dr", 13, []string{
+			`{constchar*__dream_return_0=__dream_string_append(&text,(@entry@choose(first,"outer:")?@module@borrowed(suffix):(@entry@choose(second,spare)?@module@borrowed(text):"!")));dr_release(spare);dr_release(suffix);return__dream_return_0;}`,
+			`return__dream_string_append(&text,(useCall?@module@observed(retained):"!"));dr_release(retained);`,
+			`__dream_string_append(&text,(1?@module@borrowed(text):"!"));`,
+		}, "outer:left-seed\nouter:inner:left-left-\nouter:inner:left-!\nleft-!\nobserved:left-kept\nechoecho\n", 7, importBorrowedCallees,
+			`__dream_string_append_owned(&text,`)
 	})
 
 	t.Run("owned_factory_operand", func(t *testing.T) {

@@ -1694,4 +1694,24 @@ conservative lifetime for its other locals.
 
 See the [checked fixture](../../tests/basics/memory/conditional_parameter_append_return_cleanup.dr)
 and [P0112 pass record](../../tasks/passes/P0112-clean-up-conditional-parameter-append-returns.md).
-Member reads and call leaves remain outside this rule.
+P0113 extends conditional operands to [direct string calls](#borrowed-identity-call-leaves-in-string-appends-p0113).
+
+## Borrowed identity call leaves in string appends (P0113)
+
+In `text += (flag ? borrowed(suffix) : "!")`, a direct, resolved synchronous
+string call can supply a conditional value to the scalar append helper.
+Each reached condition runs once, and only the selected call runs. The helper
+copies the returned string before releasing the old destination, including
+when the call returns the old destination itself.
+
+On a synchronous direct return outside exception regions, a call leaf qualifies
+for local cleanup when the function body consists of a single return of its
+only scalar string parameter and the argument is a directly named owned scalar
+string local. Every leaf must qualify for the return to save the join and
+release the other visible owned scalar string locals in reverse declaration
+order. A scalar string callee outside that proof still supplies the append
+operand, with conservative return cleanup. Ordinary append statements keep
+other locals live until their normal cleanup.
+
+See the [checked fixture](../../tests/basics/memory/conditional_identity_append_return_cleanup.dr)
+and [P0113 pass record](../../tasks/passes/P0113-clean-up-conditional-identity-append-returns.md).

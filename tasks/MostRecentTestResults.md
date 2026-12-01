@@ -2,6 +2,35 @@
 
 **Date:** December 1, 2026 UTC
 
+**Pass:** P0113 - release locals after conditional identity-call appends
+
+**Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.
+
+- [P0112 CI](https://github.com/Ddemon26/DreamCompiler/actions/runs/46605925626)
+  passed on Windows and Ubuntu at the verified parent SHA.
+- `zig build test` discovered **211** entries. **193 passed**, **18 skipped**,
+  and zero failed or errored (75.21s). Report
+  `test_results_20261201_071111_windows.json`. All 210 previous outcomes matched
+  P0112. The new fixture matched six lines of exact output.
+- The focused Go regressions passed in ordinary and module-entry compilation
+  (6.062s, `-count=1`). The new case checked 13 releases and seven live
+  allocations per mode, including retained locals for the unproven callee.
+- The Windows Go quick protocol passed all **43** groups (260.013s, `-count=1`).
+- All **146** allocation probes passed (282.429s). Each new probe released
+  eight old destinations and eight suffix locals and preserved eight returned
+  joins. All 144 prior allocation measurements matched P0112.
+- The native Windows build and Linux cross-build passed **15/15** steps each.
+  Python runner tests passed **5/5** (0.052s).
+
+See the [P0113 record](passes/P0113-clean-up-conditional-identity-append-returns.md)
+for baseline and handoff details.
+
+---
+
+## Historical P0112 checkpoint
+
+**Date:** December 1, 2026 UTC
+
 **Pass:** P0112 - append conditional borrowed string parameters
 
 **Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.

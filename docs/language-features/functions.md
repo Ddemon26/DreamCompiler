@@ -319,11 +319,14 @@ See the [literal operand rule](../development/string-ownership.md#string-literal
 
 In `return (text += (flag ? source : "!"));`, each reached condition runs once.
 A branch can select a string literal, a directly named owned scalar string local
-such as the destination itself, or a scalar string parameter. In a synchronous
-string function outside exception regions, the return releases its other visible
-owned scalar string locals when every parameter leaf is unchanged throughout the
-function. The caller can still use the argument and returned join. See the
-[conditional operand rule](../development/string-ownership.md#borrowed-parameter-conditional-operands-in-string-appends-p0112).
+such as the destination itself, a scalar string parameter, or a direct
+synchronous string call. In a synchronous string function outside exception
+regions, the return releases its other visible owned scalar string locals when
+each parameter leaf is unchanged throughout the function and each call leaf
+passes a named owned scalar string local to a function that only returns its
+sole parameter.
+The caller can still use the argument and returned join. See the
+[conditional operand rule](../development/string-ownership.md#borrowed-identity-call-leaves-in-string-appends-p0113).
 
 A direct scalar initializer takes ownership of a factory's final join when the
 factory meets the proof with up to four returned appends. A complete assignment

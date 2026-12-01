@@ -1,0 +1,48 @@
+// Expected: outer:left-seed
+// Expected: outer:inner:left-left-
+// Expected: outer:inner:left-!
+// Expected: left-!
+// Expected: observed:left-kept
+// Expected: echoecho
+
+func string borrowed(string source) {
+    return source;
+}
+
+func string observed(string source) {
+    Console.Write("observed:");
+    return source;
+}
+
+func string combine(bool first, bool second) {
+    string text = "left-";
+    const string suffix = "seed";
+    {
+        const string spare = "inner:";
+        return (text += (choose(first, "outer:") ? borrowed(suffix) : (choose(second, spare) ? borrowed(text) : "!")));
+    }
+}
+
+func bool choose(bool selected, string label) {
+    Console.Write(label);
+    return selected;
+}
+
+func string conservative(bool useCall) {
+    string text = "left-";
+    const string retained = "kept";
+    return (text += (useCall ? observed(retained) : "!"));
+}
+
+func void writeAppend() {
+    string text = "echo";
+    text += (true ? borrowed(text) : "!");
+    Console.WriteLine(text);
+}
+
+Console.WriteLine(combine(true, true));
+Console.WriteLine(combine(false, true));
+Console.WriteLine(combine(false, false));
+Console.WriteLine(conservative(false));
+Console.WriteLine(conservative(true));
+writeAppend();

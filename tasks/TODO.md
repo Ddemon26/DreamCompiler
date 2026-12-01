@@ -963,10 +963,16 @@ leaf passes the whole-body proof. Both modes check caller backing, null
 parameters, and conservative cleanup for a rebound parameter. See
 [P0112](passes/P0112-clean-up-conditional-parameter-append-returns.md).
 
-Broader T011 remains open. Verify P0112 publication and native CI, then qualify
-a conditional append leaf that calls a proven synchronous string identity
-function with an owned scalar string local. Check that the backing survives
-through concatenation and include an unproven-callee control.
+P0113 adds direct synchronous scalar string calls to conditional append
+operands. A proven identity call using an owned scalar string local qualifies
+for cleanup after concatenation, including conditional self-append. The
+ordinary and module-entry regressions check an unproven callee with
+conservative cleanup. See [P0113](passes/P0113-clean-up-conditional-identity-append-returns.md).
+
+Broader T011 remains open. Verify P0113 publication and native CI, then qualify
+a conditional identity-call leaf whose argument is an unchanged scalar string
+parameter of the append function. Check the original caller's backing and
+include a rebound-parameter control.
 Static pointer/array shape emission, class-parameter syntax and
 local/struct/nested/base receivers remain separate.
 Keep general borrowed/member/index/call/compound result lifetime and other caller

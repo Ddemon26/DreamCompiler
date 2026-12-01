@@ -601,14 +601,6 @@ static int borrowed_parameter_result(CGCtx *ctx, Node *expr) {
          parameter_unchanged(ctx->function_body, v);
 }
 
-static int is_scoped_string_append_operand(CGCtx *ctx, Node *expr) {
-  if (expr->kind == ND_COND)
-    return is_scoped_string_append_operand(ctx, expr->as.cond.then_expr) &&
-           is_scoped_string_append_operand(ctx, expr->as.cond.else_expr);
-  return expr->kind == ND_STRING || owned_string_result(ctx, expr) ||
-         borrowed_parameter_result(ctx, expr);
-}
-
 // An unchanged receiver slot alone says nothing about field backing. Keep this
 // proof separate from parameter_unchanged: even unrelated writes/calls may act
 // through aliases, and class locals can release an unretained receiver alias at
@@ -774,15 +766,6 @@ static int copies_string_initializer(Node *init) {
                    (init->as.bin.op == TK_EQ || init->as.bin.op == TK_PLUSEQ)));
 }
 
-static Node *string_function_definition(Node *call) {
-  if (!call || call->kind != ND_CALL || !call->as.call.callee ||
-      call->as.call.callee->kind != ND_IDENT) return NULL;
-  Node *fn = cg_function(call->as.call.callee->as.ident);
-  if (!fn || fn->as.func.is_async || fn->as.func.ret_type != TK_KW_STRING ||
-      fn->as.func.param_len != call->as.call.len) return NULL;
-  return fn;
-}
-
 /* Return cleanup eligibility alone does not prove ownership. Only callers
  * with a qualified consumption path can opt in to the direct append proof. */
 static int string_factory_result(Node *fn, int append_depth) {
@@ -798,7 +781,7 @@ static int string_factory_result(Node *fn, int append_depth) {
   Slice operand_name = {0};
   if (append_depth > 0 && value->kind == ND_BINOP && value->as.bin.op == TK_PLUSEQ) {
     Node *operand = value->as.bin.rhs;
-    operand_fn = string_function_definition(operand);
+    operand_fn = cg_string_function_definition(operand);
     if (!operand_fn || local->as.var_decl.is_const) return 0;
     operand_name = operand->as.call.callee->as.ident;
     value = value->as.bin.lhs;
@@ -836,7 +819,7 @@ static int string_factory_result(Node *fn, int append_depth) {
 }
 
 static int adopts_string_call_result(CGCtx *ctx, Node *call, int append_depth) {
-  Node *fn = string_function_definition(call);
+  Node *fn = cg_string_function_definition(call);
   if (!fn) return 0;
   Slice name = call->as.call.callee->as.ident;
   return !cgctx_has_var(ctx, name.start, name.len) &&
@@ -862,7 +845,7 @@ static Node *owned_factory_append_slot(CGCtx *ctx, Node *expr, int append_depth)
 }
 
 static int borrows_owned_string_argument(CGCtx *ctx, Node *call) {
-  Node *fn = string_function_definition(call);
+  Node *fn = cg_string_function_definition(call);
   if (!fn || call->as.call.len != 1) return 0;
   Slice name = call->as.call.callee->as.ident;
   if (cgctx_has_var(ctx, name.start, name.len) ||
@@ -882,6 +865,15 @@ static int borrows_owned_string_argument(CGCtx *ctx, Node *call) {
       ret->as.ret.expr->kind != ND_IDENT) return 0;
   Slice value = ret->as.ret.expr->as.ident, parameter = param->as.var_decl.name;
   return value.len == parameter.len && !memcmp(value.start, parameter.start, value.len);
+}
+
+static int is_scoped_string_append_operand(CGCtx *ctx, Node *expr) {
+  if (expr->kind == ND_COND)
+    return is_scoped_string_append_operand(ctx, expr->as.cond.then_expr) &&
+           is_scoped_string_append_operand(ctx, expr->as.cond.else_expr);
+  return expr->kind == ND_STRING || owned_string_result(ctx, expr) ||
+         borrowed_parameter_result(ctx, expr) ||
+         borrows_owned_string_argument(ctx, expr);
 }
 
 static void emit_owned_factory_append(CGCtx *ctx, COut *b, Node *slot, Node *operand) {
@@ -1186,8 +1178,7 @@ void cg_emit_stmt(CGCtx *ctx, COut *b, Node *n, const char *src_file) {
         if (adopts_string_call_result(ctx, operand, 4)) {
           consuming_slot = slot;
           append_result = destination;
-        } else if (is_scoped_string_append_operand(ctx, operand) ||
-                   borrows_owned_string_argument(ctx, operand)) {
+        } else if (is_scoped_string_append_operand(ctx, operand)) {
           append_result = destination;
         }
       }

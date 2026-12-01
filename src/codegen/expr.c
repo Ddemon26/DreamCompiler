@@ -228,16 +228,30 @@ int cg_is_static_string_result(const Node *expr) {
          cg_is_static_string_result(expr->as.cond.else_expr);
 }
 
+Node *cg_string_function_definition(const Node *call) {
+  if (!call || call->kind != ND_CALL || !call->as.call.callee ||
+      call->as.call.callee->kind != ND_IDENT) return NULL;
+  Node *fn = cg_function(call->as.call.callee->as.ident);
+  if (!fn || fn->as.func.is_async || fn->as.func.ret_type != TK_KW_STRING ||
+      fn->as.func.param_len != call->as.call.len) return NULL;
+  return fn;
+}
+
 static int is_conditional_string_append_operand(CGCtx *ctx, const Node *expr) {
   if (expr->kind == ND_STRING) return 1;
   if (expr->kind == ND_COND)
     return is_conditional_string_append_operand(ctx, expr->as.cond.then_expr) &&
            is_conditional_string_append_operand(ctx, expr->as.cond.else_expr);
+  if (expr->kind == ND_CALL) {
+    if (!cg_string_function_definition(expr)) return 0;
+    Slice name = expr->as.call.callee->as.ident;
+    return !cgctx_has_var(ctx, name.start, name.len);
+  }
   if (expr->kind != ND_IDENT) return 0;
   const VarBinding *binding = cgctx_binding(ctx, expr->as.ident.start,
                                           expr->as.ident.len);
   // The append copies the selected scalar value. Return cleanup separately
-  // proves that any parameter leaves still refer to caller storage.
+  // proves the lifetime of parameter and call leaves.
   return binding && binding->type == TK_KW_STRING && binding->indirections == 0 &&
          (binding->owns_string || (ctx->is_sync_function && binding->depth == 1));
 }
