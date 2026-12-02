@@ -1730,3 +1730,19 @@ return, even when execution selects another leaf.
 
 See the [checked fixture](../../tests/basics/memory/conditional_identity_parameter_append_return_cleanup.dr)
 and [P0114 pass record](../../tasks/passes/P0114-clean-up-conditional-identity-parameter-append-returns.md).
+
+## Direct identity append of a borrowed parameter (P0115)
+
+In `return (text += borrowed(source));`, `text` can be an owned scalar string
+local and `source` an unchanged scalar string parameter of the append function.
+The resolved synchronous `borrowed` function must return its sole scalar
+string parameter directly, and `source` must pass the
+[whole-body proof](#unchanged-borrowed-string-parameter-returns-p0041).
+A synchronous direct return outside exception regions saves the concatenation,
+releases the other visible owned scalar string locals in reverse declaration
+order, and returns the saved join. The caller keeps its original backing, and
+null contributes an empty string. A rebound parameter keeps the conservative
+return cleanup. A caller's scalar initializer still copies this join.
+
+See the [checked fixture](../../tests/basics/memory/identity_parameter_append_return_cleanup.dr)
+and [P0115 pass record](../../tasks/passes/P0115-clean-up-identity-parameter-append-returns.md).

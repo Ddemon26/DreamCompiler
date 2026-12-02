@@ -226,8 +226,13 @@ A direct `return (text += borrowed(prefix));` keeps the owned local backing the
 operand live until the append finishes when `borrowed` only returns its sole
 scalar string parameter. See the
 [borrowed append return rule](../development/string-ownership.md#borrowed-local-operands-in-a-direct-append-return-p0106).
-Borrowed parameter/field/index destinations and conditional operands remain
-unqualified; see the [string ownership contract](../development/string-ownership.md).
+In `return (text += borrowed(source));`, `source` can also be an unchanged
+scalar string parameter. A synchronous direct return outside exception regions
+releases its other visible owned scalar string locals after concatenation. See
+the [direct identity append rule](../development/string-ownership.md#direct-identity-append-of-a-borrowed-parameter-p0115).
+See the [string ownership contract](../development/string-ownership.md) for
+conditional operands and the limits on borrowed parameter, field, and index
+destinations.
 
 ```dream
 string text = "Hello";

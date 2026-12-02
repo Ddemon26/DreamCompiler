@@ -1,0 +1,37 @@
+// Expected: left-seed
+// Expected: left-
+// Expected: left-seed
+// Expected: left-rebound
+// Expected: seed
+
+func string borrowed(string source) {
+    return source;
+}
+
+func string combine(string source) {
+    string text = "left-";
+    const string outer = "outer";
+    {
+        const string inner = "inner";
+        return (text += borrowed(source));
+    }
+}
+
+func string appendRebound(string source) {
+    string text = "left-";
+    string retained = "rebound";
+    source = retained;
+    return (text += borrowed(source));
+}
+
+func void exercise() {
+    string backing = "seed";
+    string absent;
+    Console.WriteLine(combine(backing));
+    Console.WriteLine(combine(absent));
+    Console.WriteLine(combine(backing));
+    Console.WriteLine(appendRebound(backing));
+    Console.WriteLine(backing);
+}
+
+exercise();

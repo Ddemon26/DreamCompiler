@@ -305,6 +305,12 @@ its sole string parameter and the destination and backing string are owned local
 The caller receives the concatenation. See the
 [borrowed append return rule](../development/string-ownership.md#borrowed-local-operands-in-a-direct-append-return-p0106).
 
+In `return (text += borrowed(source));`, the same identity call can read an
+unchanged scalar string parameter of the append function. The synchronous
+return outside exception regions releases its other visible owned scalar
+string locals after concatenation, preserving the caller's argument. See the
+[direct identity append rule](../development/string-ownership.md#direct-identity-append-of-a-borrowed-parameter-p0115).
+
 In `return (text += source);`, a synchronous string function outside exception
 regions can append an unchanged borrowed string parameter to an owned scalar
 string local. It releases the other visible owned scalar string locals after

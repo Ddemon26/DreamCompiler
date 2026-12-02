@@ -1,5 +1,35 @@
 # Most Recent Test Results - DreamCompiler
 
+**Date:** December 2, 2026 UTC
+
+**Pass:** P0115 - clean up locals when a directly appended identity call borrows a parameter
+
+**Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.
+
+- [P0114 CI](https://github.com/Ddemon26/DreamCompiler/actions/runs/46733977176)
+  passed on Windows and Ubuntu at the verified parent SHA.
+- `zig build test` discovered **213** entries. **195 passed**, **18 skipped**,
+  and zero failed or errored (73.21s). Report
+  `test_results_20261201_190545_windows.json`. All 212 previous outcomes matched
+  P0114. The new fixture matched five lines of exact output.
+- Five focused Go regressions passed in ordinary and module-entry compilation
+  (14.065s, `-count=1`). The new case checked 11 releases and five live
+  allocations per mode, including the rebound control's retained local.
+- The Windows Go quick protocol passed all **43** groups (221.798s, `-count=1`).
+- All **150** allocation probes passed (137.157s). Both new probes released
+  eight old destinations and eight spare locals, preserved the caller's
+  backing through all eight appends, and kept eight returned joins live.
+  All 148 prior measurements matched P0114.
+- The native Windows build and Linux cross-build passed **15/15** steps each.
+  Python runner tests passed **5/5** (0.059s).
+
+See the [P0115 record](passes/P0115-clean-up-identity-parameter-append-returns.md)
+for baseline and handoff details.
+
+---
+
+## Historical P0114 checkpoint
+
 **Date:** December 1, 2026 UTC
 
 **Pass:** P0114 - clean up locals when a conditional identity call borrows a parameter

@@ -974,9 +974,15 @@ parameters for local cleanup after concatenation. Both compilation modes check
 caller storage, a null argument, and conservative cleanup for a rebound
 parameter. See [P0114](passes/P0114-clean-up-conditional-identity-parameter-append-returns.md).
 
-Broader T011 remains open. Verify P0114 publication and native CI, then qualify
-the direct append of an identity call borrowing an unchanged scalar string
-parameter outside a conditional. Check caller backing and a rebound control.
+P0115 extends the same cleanup proof to a directly appended identity call.
+Both modes check cleanup order, repeated use of caller backing, a null operand,
+and a rebound parameter control. See [P0115](passes/P0115-clean-up-identity-parameter-append-returns.md).
+
+Broader T011 remains open. Verify P0115 publication and native CI, then audit
+whether a scalar initializer can adopt the original join from a function that
+declares one owned destination and directly returns an identity-call append
+using an unchanged borrowed parameter. Check allocation identity and caller
+backing in ordinary and module-entry compilation.
 Static pointer/array shape emission, class-parameter syntax and
 local/struct/nested/base receivers remain separate.
 Keep general borrowed/member/index/call/compound result lifetime and other caller

@@ -115,6 +115,28 @@ func string fourth() {
 
 CASES = [
     {
+        "name": "identity_parameter_append_return_cleanup",
+        "releases": 17, "live": 8,
+        "source": COMMON + '''
+func string join(string source) {
+    string text = "left-";
+    const string spare = "spare";
+    return (text += borrowed(source));
+}
+func void exercise() {
+    string backing = "seed";
+    for (int i = 0; i < 8; i++) {
+        Console.WriteLine(join(backing));
+        Console.WriteLine(backing);
+    }
+}
+exercise();
+''',
+        "output": "left-seed\nseed\n" * 8,
+        "c": ["__dream_return_0=__dream_string_append(&text,@entry@borrowed(source));"
+              "dr_release(spare);return__dream_return_0;"],
+    },
+    {
         "name": "conditional_identity_parameter_append_return_cleanup",
         "releases": 17, "live": 8,
         "source": COMMON + '''
