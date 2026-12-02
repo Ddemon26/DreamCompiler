@@ -984,10 +984,14 @@ an unchanged borrowed parameter. Both modes check pointer identity, null input,
 caller backing, and conservative copies for unqualified bodies. See
 [P0116](passes/P0116-adopt-borrowed-identity-append-initializers.md).
 
-Broader T011 remains open. Verify P0116 publication and native CI, then audit a
-complete assignment to an owned scalar string from the same qualified function.
-Check original-pointer ownership and an argument backed by the assignment
-destination in ordinary and module-entry compilation.
+P0117 lets a complete assignment to an owned scalar string adopt the same
+original join. Both modes check self-borrowing, backing replaced during argument
+evaluation, null, once-only argument effects, and exact release order. See
+[P0117](passes/P0117-adopt-borrowed-identity-append-assignments.md).
+
+Broader T011 remains open. Verify P0117 publication and native CI, then audit a
+standalone call to the same qualified function. Check release of the original
+join and preservation of caller backing in ordinary and module-entry compilation.
 Static pointer/array shape emission, class-parameter syntax and
 local/struct/nested/base receivers remain separate.
 Keep general borrowed/member/index/call/compound result lifetime and other caller

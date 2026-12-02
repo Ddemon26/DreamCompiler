@@ -17,6 +17,8 @@ It can also adopt a [returned append of a borrowed string parameter](../developm
 when the append reads the parameter through a proven identity function.
 A complete `=` assignment to an owned scalar string can adopt a proven factory result
 with [up to four returned appends](../development/string-ownership.md#complete-assignments-that-adopt-four-returned-appends-p0096).
+It can also adopt a [returned identity-call append](../development/string-ownership.md#complete-assignments-that-adopt-a-join-from-an-identity-call-p0117).
+The call finishes reading the destination's backing before assignment releases it.
 A [standalone call to a proven factory](../development/string-ownership.md#standalone-calls-that-discard-four-returned-appends-p0097)
 releases the original result immediately after the call, including a final join
 from up to four returned appends.

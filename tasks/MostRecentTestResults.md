@@ -2,6 +2,35 @@
 
 **Date:** December 2, 2026 UTC
 
+**Pass:** P0117 - adopt borrowed identity append joins in complete assignments
+
+**Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.
+
+- [P0116 CI](https://github.com/Ddemon26/DreamCompiler/actions/runs/46839974425)
+  passed on Windows and Ubuntu at the verified parent SHA.
+- `zig build test` discovered **213** entries. **195 passed**, **18 skipped**,
+  and zero failed or errored (50.90s). Report
+  `test_results_20261202_070402_windows.json`. All 212 other entries matched
+  P0116's outcomes. The expanded fixture matched nine lines of exact output.
+- The focused Go assignment and initializer groups passed **124** subtests
+  (8.368s, `-count=1`). Each mode repeated the three new assignments 10,000
+  times, checking exact allocation identity, RHS and release order, argument
+  effects, null, and zero remaining live allocations per repetition.
+- The Windows Go quick protocol passed all **43** groups (175.195s, `-count=1`).
+- All **154** allocation probes passed (146.055s). Both new probes checked
+  17 releases and zero live references before shutdown. All 152 earlier
+  measurements matched P0116.
+- The Windows build and Linux cross-build passed. Python runner tests passed
+  **5/5** (0.044s).
+
+See the [P0117 record](passes/P0117-adopt-borrowed-identity-append-assignments.md).
+
+---
+
+## Historical P0116 checkpoint
+
+**Date:** December 2, 2026 UTC
+
 **Pass:** P0116 - adopt borrowed identity append joins in scalar initializers
 
 **Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.

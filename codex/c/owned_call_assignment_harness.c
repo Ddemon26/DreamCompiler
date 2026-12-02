@@ -4,6 +4,7 @@
 static size_t copies, joins, releases, peak;
 static int identity_probe, join_assignment_probe, nested_join_assignment_probe;
 static int triple_join_assignment_probe, fourth_join_assignment_probe;
+static int borrowed_join_assignment_probe;
 static void *originals[128];
 static size_t live_count(void) { size_t n=0; for(DrRef *r=dr_head;r;r=r->next) { assert(r->refcount==1); n++; } return n; }
 static void record_allocation(char *ptr) {
@@ -22,7 +23,23 @@ static char *checked_copy(const char *s) {
     return p;
 }
 static char *checked_concat(const char *left, const char *right) {
+    if (borrowed_join_assignment_probe) {
+        const char *const backings[] = {originals[0], originals[3], NULL};
+        assert(joins < sizeof backings / sizeof backings[0] && "execute each borrowed RHS once");
+        if (backings[joins]) {
+            assert(right == backings[joins] && "read the current destination backing before release");
+            DrRef *ref = dr_head;
+            while (ref && (void *)(ref + 1) != right) ref = ref->next;
+            assert(ref && ref->refcount == 1);
+        } else {
+            assert(joins == 2 && right && right[0] == '\0');
+        }
+    }
     char *ptr = dream_concat(left, right);
+    if (borrowed_join_assignment_probe) {
+        static const char *const values[] = {"seed-old", "seed-new", "seed-"};
+        assert(strcmp(ptr, values[joins]) == 0);
+    }
     if (join_assignment_probe) {
         assert(joins < 2 && "execute each joined RHS once");
         assert(strcmp(ptr, joins == 0 ? "oldowned" : "newowned") == 0);
@@ -69,6 +86,14 @@ static void checked_release(void *p) {
         static const size_t order[] = {1, 2, 0, 3, 5, 6, 4, 7};
         assert(releases < sizeof order / sizeof order[0]);
         assert(i == order[releases] && "release the original join and post-RHS slot in order");
+    }
+    if (borrowed_join_assignment_probe) {
+        // The inner replacement frees the first join (2). The outer assignment
+        // frees the replacement (3) after borrowing it. Scope exit frees the
+        // null-input join (7) and the second original join (5).
+        static const size_t order[] = {1, 0, 2, 4, 3, 6, 7, 5};
+        assert(releases < sizeof order / sizeof order[0]);
+        assert(i == order[releases] && "release the original borrowed-operand join");
     }
     if (nested_join_assignment_probe) {
         // Release both pairs of append operands before the current target.
@@ -157,8 +182,16 @@ int main(void) {
         assert(dr_head == NULL);
     }
     fourth_join_assignment_probe = 0;
+    borrowed_join_assignment_probe = 1;
+    for (size_t i = 0; i < 10000; i++) {
+        copies = joins = releases = peak = 0;
+        assert(DREAM_BORROWED_JOIN_ASSIGNMENT_PROBE() == 3);
+        assert(copies == 5 && joins == 3 && releases == 8 && peak == 3);
+        assert(dr_head == NULL);
+    }
+    borrowed_join_assignment_probe = 0;
     copies = joins = releases = peak = 0;
     assert(dream_entry_main() == 0);
-    assert(dr_head == NULL && copies == 30 && joins == 7 && releases == 37);
+    assert(dr_head == NULL && copies == 32 && joins == 8 && releases == 40);
     return 0;
 }

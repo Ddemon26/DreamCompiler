@@ -1762,9 +1762,25 @@ parameter of `joined`. The restricted body leaves that parameter unchanged.
 The append reads the caller's backing before it releases the old destination.
 The declaration takes ownership of the new join and releases it at scope exit.
 Conditional initializers and bodies with extra statements keep their copies.
-This proof applies to direct scalar initializers. Other consumers and nested
-factory-append operands use the existing ownership rules.
+P0117 also uses this proof for complete assignments to owned scalar strings.
+Nested factory-append operands still require an owned operand at every level.
 
 See the [Dream fixture](../../tests/basics/memory/owned_call_initializer.dr),
 [checked harness](../../codex/c/owned_call_initializer_harness.c), and
 [P0116 pass record](../../tasks/passes/P0116-adopt-borrowed-identity-append-initializers.md).
+
+## Complete assignments that adopt a join from an identity call (P0117)
+
+In `target = joined(target);`, a complete assignment to an owned scalar
+string uses the [P0116 factory proof](#scalar-initializers-that-adopt-a-join-from-an-identity-call-p0116).
+The emitter saves the original join in a temporary, releases the current
+destination, and stores the join. The call can read the destination's old
+backing or use backing installed by an assignment within an argument. Both
+finish before the outer assignment releases the current value. Null backing
+contributes empty text. Cleanup releases the adopted join when the destination
+leaves scope or is replaced.
+
+Assignments in larger expressions and `for` updates keep their existing copy
+behavior. Borrowed destinations keep their existing assignment behavior.
+See the [assignment contract](owned-call-assignment.md#p0117-assignments-of-returned-identity-call-appends)
+and [P0117 pass record](../../tasks/passes/P0117-adopt-borrowed-identity-append-assignments.md).

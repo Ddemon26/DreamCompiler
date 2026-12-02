@@ -4,6 +4,8 @@
 // Expected: start-outer-inner-owned
 // Expected: start-third-outer-inner-owned
 // Expected: 1
+// Expected: seed-start
+// Expected: 1
 // Expected: global
 func string factory() { string result = "owned"; return result; }
 func string clone(string source) { const string result = source; return result; }
@@ -16,6 +18,11 @@ func string joined(string source) { string result = source; return (result += fa
 func string nested(string source) { string result = source; return (result += joined("-inner-")); }
 func string extended(string source) { string result = source; return (result += nested("-outer")); }
 func string fourth(string source, int callNumber) { string result = source; return (result += extended("-third")); }
+func string assignmentIdentity(string source) { return source; }
+func string borrowedJoin(string source, int callNumber) {
+    string result = "seed-";
+    return (result += assignmentIdentity(source));
+}
 func void joinAssignmentProbe() {
     string target = "old";
     target = joined(target);
@@ -36,6 +43,15 @@ func int fourthJoinAssignmentProbe() {
     int count = 0;
     target = fourth(target, count++);
     target = fourth(target = "new", count++);
+    return count;
+}
+func int borrowedJoinAssignmentProbe() {
+    string target = "old";
+    int count = 0;
+    target = borrowedJoin(target, count++);
+    target = borrowedJoin(target = "new", count++);
+    string missing;
+    missing = borrowedJoin(missing, count++);
     return count;
 }
 func void identityProbe() { string identity = "old"; for (int k=0; k<10; k++) identity = factory(); }
@@ -63,6 +79,11 @@ func void exercise() {
     fourthResult = fourth(fourthResult, fourthCount++);
     Console.WriteLine(fourthResult);
     Console.WriteLine(fourthCount);
+    string borrowedResult = "start";
+    int borrowedCount = 0;
+    borrowedResult = borrowedJoin(borrowedResult, borrowedCount++);
+    Console.WriteLine(borrowedResult);
+    Console.WriteLine(borrowedCount);
 }
 exercise();
 string global = "old"; global = clone("global"); Console.WriteLine(global);

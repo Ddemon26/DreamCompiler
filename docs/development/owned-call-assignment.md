@@ -177,3 +177,14 @@ The caller holds the original fourth join in a temporary, releases the current
 destination after argument evaluation, and adopts the join. Five-append calls,
 assignments in expressions, and `for` updates continue to copy the result.
 See [P0096](../../tasks/passes/P0096-assign-four-returned-appends.md).
+
+## P0117 assignments of returned identity-call appends
+
+Complete assignments to owned scalar strings also accept the
+[P0116 factory proof](string-ownership.md#scalar-initializers-that-adopt-a-join-from-an-identity-call-p0116).
+The existing assignment temporary protects the destination's backing until
+the RHS finishes. The checked fixture tracks the original joins and release
+order for both `target = joined(target)` and
+`target = joined(target = "new")`, and checks a null destination, once-only
+argument effects, and scope cleanup in ordinary and imported calls.
+See [P0117](../../tasks/passes/P0117-adopt-borrowed-identity-append-assignments.md).

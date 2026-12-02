@@ -68,6 +68,7 @@ P0113 releases an owned local borrowed by an identity-call branch after concaten
 P0114 releases other owned locals when an identity-call branch borrows caller storage.
 P0115 applies the same cleanup to direct identity calls that borrow caller storage.
 P0116 adopts a returned identity-call append in a direct scalar initializer.
+P0117 adopts the same join in a complete assignment to an owned scalar string.
 The real generated C, allocator and unchanged checked harness are used throughout.
 """
 
@@ -116,6 +117,27 @@ func string fourth() {
 
 
 CASES = [
+    {
+        "name": "identity_parameter_append_assignment",
+        "releases": 17, "live": 0,
+        "source": COMMON + '''
+func string join(string source) {
+    string text = "x";
+    return (text += borrowed(source));
+}
+func void exercise() {
+    string text = "seed";
+    for (int i = 0; i < 8; i++) {
+        text = join(text);
+        Console.WriteLine(text);
+    }
+}
+exercise();
+''',
+        "output": "".join("x" * i + "seed\n" for i in range(1, 9)),
+        "c": ["(char*)@entry@join(text);dr_release(text);text=__dream_owned_0;",
+              "return__dream_string_append(&text,@entry@borrowed(source));"],
+    },
     {
         "name": "identity_parameter_append_initializer",
         "releases": 18, "live": 0,
