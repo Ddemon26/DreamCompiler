@@ -117,8 +117,9 @@
 | [P0113](P0113-clean-up-conditional-identity-append-returns.md) | 2026-12-01 | Append conditional identity-call leaves and release their owned local backing after concatenation | `Pass-ID: P0113` |
 | [P0114](P0114-clean-up-conditional-identity-parameter-append-returns.md) | 2026-12-01 | Release owned locals when a conditional identity call borrows an unchanged parameter | `Pass-ID: P0114` |
 | [P0115](P0115-clean-up-identity-parameter-append-returns.md) | 2026-12-02 | Release owned locals when a directly appended identity call borrows an unchanged parameter | `Pass-ID: P0115` |
+| [P0116](P0116-adopt-borrowed-identity-append-initializers.md) | 2026-12-02 | Adopt a returned borrowed identity append join in a direct scalar initializer | `Pass-ID: P0116` |
 
-**Verify P0115 publication and native CI, then audit scalar initializer adoption of joins returned from directly appended identity calls.**
+**Verify P0116 publication and native CI, then audit complete assignment adoption of the same returned joins.**
 Verify current git history and delivery before allocating another ID.
 Allocate monotonically, never reuse a committed ID, and record a blocked attempt
 without presenting it as a delivered pass. A run that only reports a blocker need not

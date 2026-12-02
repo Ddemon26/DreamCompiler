@@ -66,6 +66,8 @@ P0111 extends conditional append cleanup to branches that select owned locals.
 P0112 allows branches to select unchanged borrowed parameters and keeps caller backing live.
 P0113 releases an owned local borrowed by an identity-call branch after concatenation.
 P0114 releases other owned locals when an identity-call branch borrows caller storage.
+P0115 applies the same cleanup to direct identity calls that borrow caller storage.
+P0116 adopts a returned identity-call append in a direct scalar initializer.
 The real generated C, allocator and unchanged checked harness are used throughout.
 """
 
@@ -114,6 +116,29 @@ func string fourth() {
 
 
 CASES = [
+    {
+        "name": "identity_parameter_append_initializer",
+        "releases": 18, "live": 0,
+        "source": COMMON + '''
+func string join(string prefix, string source) {
+    string text = prefix;
+    return (text += borrowed(source));
+}
+func void exercise() {
+    string prefix = "left-";
+    string backing = "seed";
+    for (int i = 0; i < 8; i++) {
+        { string snapshot = join(prefix, backing); Console.WriteLine(snapshot); }
+        Console.Write(prefix);
+        Console.WriteLine(backing);
+    }
+}
+exercise();
+''',
+        "output": "left-seed\nleft-seed\n" * 8,
+        "c": ["snapshot=@entry@join(prefix,backing);", "dr_release(snapshot);",
+              "return__dream_string_append(&text,@entry@borrowed(source));"],
+    },
     {
         "name": "identity_parameter_append_return_cleanup",
         "releases": 17, "live": 8,

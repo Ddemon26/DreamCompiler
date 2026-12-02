@@ -1742,7 +1742,29 @@ A synchronous direct return outside exception regions saves the concatenation,
 releases the other visible owned scalar string locals in reverse declaration
 order, and returns the saved join. The caller keeps its original backing, and
 null contributes an empty string. A rebound parameter keeps the conservative
-return cleanup. A caller's scalar initializer still copies this join.
+return cleanup. Direct scalar initializer adoption has a separate, narrower
+proof described below.
 
 See the [checked fixture](../../tests/basics/memory/identity_parameter_append_return_cleanup.dr)
 and [P0115 pass record](../../tasks/passes/P0115-clean-up-identity-parameter-append-returns.md).
+
+## Scalar initializers that adopt a join from an identity call (P0116)
+
+In `string snapshot = joined(source);`, the declaration can own the original
+concatenation when `joined` is a resolved synchronous free function with two
+statements. It declares one mutable owned scalar string `text` and directly
+returns `return (text += borrowed(source));`. The destination follows the
+existing factory rules for uninitialized declarations, string literals, and
+copies of scalar string parameters. `borrowed` must return its sole scalar
+string parameter directly. Its argument in the append must be a scalar string
+parameter of `joined`. The restricted body leaves that parameter unchanged.
+
+The append reads the caller's backing before it releases the old destination.
+The declaration takes ownership of the new join and releases it at scope exit.
+Conditional initializers and bodies with extra statements keep their copies.
+This proof applies to direct scalar initializers. Other consumers and nested
+factory-append operands use the existing ownership rules.
+
+See the [Dream fixture](../../tests/basics/memory/owned_call_initializer.dr),
+[checked harness](../../codex/c/owned_call_initializer_harness.c), and
+[P0116 pass record](../../tasks/passes/P0116-adopt-borrowed-identity-append-initializers.md).

@@ -766,9 +766,27 @@ static int copies_string_initializer(Node *init) {
                    (init->as.bin.op == TK_EQ || init->as.bin.op == TK_PLUSEQ)));
 }
 
+static int is_string_identity_function(const Node *fn) {
+  if (fn->as.func.param_len != 1) return 0;
+  Node *param = fn->as.func.params[0];
+  if (!param || param->kind != ND_VAR_DECL ||
+      param->as.var_decl.type != TK_KW_STRING || param->as.var_decl.is_pointer ||
+      param->as.var_decl.array_len || param->as.var_decl.is_static) return 0;
+
+  // A single return of the parameter leaves its backing with the caller and
+  // cannot pass the reference elsewhere before returning it.
+  Node *body = fn->as.func.body;
+  if (!body || body->kind != ND_BLOCK || body->as.block.len != 1) return 0;
+  Node *ret = body->as.block.items[0];
+  if (!ret || ret->kind != ND_RETURN || !ret->as.ret.expr ||
+      ret->as.ret.expr->kind != ND_IDENT) return 0;
+  Slice value = ret->as.ret.expr->as.ident, parameter = param->as.var_decl.name;
+  return value.len == parameter.len && !memcmp(value.start, parameter.start, value.len);
+}
+
 /* Return cleanup eligibility alone does not prove ownership. Only callers
  * with a qualified consumption path can opt in to the direct append proof. */
-static int string_factory_result(Node *fn, int append_depth) {
+static int string_factory_result(Node *fn, int append_depth, bool allow_borrowed_append) {
   Node *body = fn->as.func.body;
   if (!body || body->kind != ND_BLOCK || body->as.block.len != 2) return 0;
   Node *local = body->as.block.items[0], *ret = body->as.block.items[1];
@@ -779,11 +797,14 @@ static int string_factory_result(Node *fn, int append_depth) {
   Node *value = ret->as.ret.expr;
   Node *operand_fn = NULL;
   Slice operand_name = {0};
+  Node *borrowed_arg = NULL;
   if (append_depth > 0 && value->kind == ND_BINOP && value->as.bin.op == TK_PLUSEQ) {
     Node *operand = value->as.bin.rhs;
     operand_fn = cg_string_function_definition(operand);
     if (!operand_fn || local->as.var_decl.is_const) return 0;
     operand_name = operand->as.call.callee->as.ident;
+    if (allow_borrowed_append && is_string_identity_function(operand_fn))
+      borrowed_arg = operand->as.call.args[0];
     value = value->as.bin.lhs;
   }
   if (value->kind != ND_IDENT) return 0;
@@ -793,6 +814,7 @@ static int string_factory_result(Node *fn, int append_depth) {
       !memcmp(slot.start, operand_name.start, slot.len)) return 0;
   Node *init = local->as.var_decl.init;
   int source_is_parameter = 0;
+  int borrows_parameter = 0;
   for (size_t i = 0; i < fn->as.func.param_len; i++) {
     Node *p = fn->as.func.params[i];
     if (!p || p->kind != ND_VAR_DECL || p->as.var_decl.is_pointer ||
@@ -805,25 +827,36 @@ static int string_factory_result(Node *fn, int append_depth) {
         !memcmp(slot.start, parameter.start, slot.len)) return 0;
     if (operand_fn && parameter.len == operand_name.len &&
         !memcmp(parameter.start, operand_name.start, parameter.len)) return 0;
+    if (p->as.var_decl.type == TK_KW_STRING && borrowed_arg &&
+        borrowed_arg->kind == ND_IDENT && borrowed_arg->as.ident.len == parameter.len &&
+        !memcmp(borrowed_arg->as.ident.start, parameter.start, parameter.len))
+      borrows_parameter = 1;
     if (init && init->kind == ND_IDENT &&
         p->as.var_decl.type == TK_KW_STRING &&
         init->as.ident.len == parameter.len &&
         !memcmp(init->as.ident.start, parameter.start, parameter.len))
       source_is_parameter = 1;
   }
-  // Each operand must satisfy the same proof one level down. Decreasing
-  // the budget bounds the check even for recursive calls.
+  // The restricted initializer reads at most a parameter, so the identity
+  // operand reads unchanged caller storage and the append owns only its join.
+  // Nested factory appends still require an owned operand at every level.
   return (!init || init->kind == ND_STRING || init->kind == ND_NULL ||
           source_is_parameter) &&
-         (!operand_fn || string_factory_result(operand_fn, append_depth - 1));
+         (!operand_fn || borrows_parameter ||
+          string_factory_result(operand_fn, append_depth - 1, false));
 }
 
-static int adopts_string_call_result(CGCtx *ctx, Node *call, int append_depth) {
+static int proves_string_call_result(CGCtx *ctx, Node *call, int append_depth,
+                                     bool allow_borrowed_append) {
   Node *fn = cg_string_function_definition(call);
   if (!fn) return 0;
   Slice name = call->as.call.callee->as.ident;
   return !cgctx_has_var(ctx, name.start, name.len) &&
-         string_factory_result(fn, append_depth);
+         string_factory_result(fn, append_depth, allow_borrowed_append);
+}
+
+static int adopts_string_call_result(CGCtx *ctx, Node *call, int append_depth) {
+  return proves_string_call_result(ctx, call, append_depth, false);
 }
 
 static Node *owned_string_append_slot(CGCtx *ctx, Node *expr) {
@@ -846,26 +879,11 @@ static Node *owned_factory_append_slot(CGCtx *ctx, Node *expr, int append_depth)
 
 static int borrows_named_string_argument(CGCtx *ctx, Node *call) {
   Node *fn = cg_string_function_definition(call);
-  if (!fn || call->as.call.len != 1) return 0;
+  if (!fn || !is_string_identity_function(fn)) return 0;
   Slice name = call->as.call.callee->as.ident;
   if (cgctx_has_var(ctx, name.start, name.len)) return 0;
   Node *arg = call->as.call.args[0];
-  if (!owned_string_result(ctx, arg) && !borrowed_parameter_result(ctx, arg)) return 0;
-
-  Node *param = fn->as.func.params[0];
-  if (!param || param->kind != ND_VAR_DECL ||
-      param->as.var_decl.type != TK_KW_STRING || param->as.var_decl.is_pointer ||
-      param->as.var_decl.array_len || param->as.var_decl.is_static) return 0;
-
-  // A single return of the parameter leaves its backing with the caller and
-  // cannot pass the reference elsewhere before returning it.
-  Node *body = fn->as.func.body;
-  if (!body || body->kind != ND_BLOCK || body->as.block.len != 1) return 0;
-  Node *ret = body->as.block.items[0];
-  if (!ret || ret->kind != ND_RETURN || !ret->as.ret.expr ||
-      ret->as.ret.expr->kind != ND_IDENT) return 0;
-  Slice value = ret->as.ret.expr->as.ident, parameter = param->as.var_decl.name;
-  return value.len == parameter.len && !memcmp(value.start, parameter.start, value.len);
+  return owned_string_result(ctx, arg) || borrowed_parameter_result(ctx, arg);
 }
 
 static int is_scoped_string_append_operand(CGCtx *ctx, Node *expr) {
@@ -1043,12 +1061,12 @@ void cg_emit_stmt(CGCtx *ctx, COut *b, Node *n, const char *src_file) {
         // values may be borrowed, including conditional and assignment results.
         // Only a proven free-function factory transfers its original allocation.
         // A direct call initializer can adopt the final join of four proven
-        // appends because return emission can consume the first three.
+        // appends or a direct append borrowing an unchanged string parameter.
         // Give all other scalar declarations an independent copy for cleanup.
         int copy_string = n->as.var_decl.type == TK_KW_STRING &&
                           !n->as.var_decl.is_pointer &&
                           copies_string_initializer(n->as.var_decl.init) &&
-                          !adopts_string_call_result(ctx, n->as.var_decl.init, 4);
+                          !proves_string_call_result(ctx, n->as.var_decl.init, 4, true);
         Node *init = n->as.var_decl.init;
         Node *append_slot = copy_string ? owned_factory_append_slot(ctx, init, 4) : NULL;
         if (copy_string) c_out_write(b, "dream_string_copy(");

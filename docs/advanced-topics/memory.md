@@ -13,6 +13,8 @@ owned replacement and jump cleanup. Parameter, field and indexed assignment
 destinations retain their existing borrowed behavior. A direct scalar initializer
 can adopt a proven factory result with
 [up to four returned appends](../development/string-ownership.md#scalar-initializers-that-adopt-four-returned-appends-p0095).
+It can also adopt a [returned append of a borrowed string parameter](../development/string-ownership.md#scalar-initializers-that-adopt-a-join-from-an-identity-call-p0116)
+when the append reads the parameter through a proven identity function.
 A complete `=` assignment to an owned scalar string can adopt a proven factory result
 with [up to four returned appends](../development/string-ownership.md#complete-assignments-that-adopt-four-returned-appends-p0096).
 A [standalone call to a proven factory](../development/string-ownership.md#standalone-calls-that-discard-four-returned-appends-p0097)

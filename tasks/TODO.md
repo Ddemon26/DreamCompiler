@@ -978,11 +978,16 @@ P0115 extends the same cleanup proof to a directly appended identity call.
 Both modes check cleanup order, repeated use of caller backing, a null operand,
 and a rebound parameter control. See [P0115](passes/P0115-clean-up-identity-parameter-append-returns.md).
 
-Broader T011 remains open. Verify P0115 publication and native CI, then audit
-whether a scalar initializer can adopt the original join from a function that
-declares one owned destination and directly returns an identity-call append
-using an unchanged borrowed parameter. Check allocation identity and caller
-backing in ordinary and module-entry compilation.
+P0116 lets a direct scalar initializer adopt the original join from a function
+that declares one owned destination and returns an identity-call append using
+an unchanged borrowed parameter. Both modes check pointer identity, null input,
+caller backing, and conservative copies for unqualified bodies. See
+[P0116](passes/P0116-adopt-borrowed-identity-append-initializers.md).
+
+Broader T011 remains open. Verify P0116 publication and native CI, then audit a
+complete assignment to an owned scalar string from the same qualified function.
+Check original-pointer ownership and an argument backed by the assignment
+destination in ordinary and module-entry compilation.
 Static pointer/array shape emission, class-parameter syntax and
 local/struct/nested/base receivers remain separate.
 Keep general borrowed/member/index/call/compound result lifetime and other caller

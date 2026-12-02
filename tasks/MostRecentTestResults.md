@@ -2,6 +2,35 @@
 
 **Date:** December 2, 2026 UTC
 
+**Pass:** P0116 - adopt borrowed identity append joins in scalar initializers
+
+**Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.
+
+- [P0115 CI](https://github.com/Ddemon26/DreamCompiler/actions/runs/46793285377)
+  passed on Windows and Ubuntu at the verified parent SHA.
+- `zig build test` discovered **213** entries. **195 passed**, **18 skipped**,
+  and zero failed or errored (48.54s). Report
+  `test_results_20261202_011142_windows.json`. All 212 other entries matched
+  P0115's outcomes. The expanded fixture matched 17 lines of exact output.
+- The focused Go initializer group passed **86** subtests (5.059s, `-count=1`).
+  Each mode checked 10,000 joins against the exact original pointer, plus one
+  null input. The caller's backing stayed live through each call, and every
+  join was released at caller scope exit.
+- The Windows Go quick protocol passed all **43** groups (162.038s, `-count=1`).
+- All **152** allocation probes passed (128.088s). Both new probes released
+  18 allocations and had zero live at shutdown. The caller read both inputs
+  after each adopted join left scope. All 150 earlier measurements matched P0115.
+- The native Windows build and Linux cross-build passed **15/15** steps each.
+  Python runner tests passed **5/5** (0.041s).
+
+See the [P0116 record](passes/P0116-adopt-borrowed-identity-append-initializers.md).
+
+---
+
+## Historical P0115 checkpoint
+
+**Date:** December 2, 2026 UTC
+
 **Pass:** P0115 - clean up locals when a directly appended identity call borrows a parameter
 
 **Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.

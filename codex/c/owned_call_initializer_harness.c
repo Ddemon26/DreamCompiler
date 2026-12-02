@@ -7,6 +7,7 @@ static void *original;
 static int identity_probe;
 static const char *append_result;
 static char *join;
+static const char *same_text_destination;
 
 static char *checked_concat(const char *left, const char *right) {
     char *result = dream_concat(left, right);
@@ -14,6 +15,8 @@ static char *checked_concat(const char *left, const char *right) {
     if (append_result && strcmp(result, append_result) == 0) {
         assert(join == NULL && "the factory must create its final join once");
         join = result;
+        if (strcmp(left, result) == 0)
+            same_text_destination = left;
     }
     return result;
 }
@@ -41,7 +44,10 @@ static void checked_release(void *ptr) {
     assert(ref->refcount == 1 && "adoption preserves the original reference");
     if (identity_probe)
         assert(ptr == original && "caller releases the original factory allocation");
-    if (append_result && strcmp(ptr, append_result) == 0) {
+    if (ptr == same_text_destination) {
+        // An empty operand leaves the old destination and its join equal in text.
+        same_text_destination = NULL;
+    } else if (append_result && strcmp(ptr, append_result) == 0) {
         if (ptr != join)
             fprintf(stderr, "caller released a copy while the returned join was still live\n");
         assert(ptr == join && "caller must release the original join");
@@ -113,12 +119,27 @@ int main(void) {
         assert(join == NULL && dr_head == NULL);
         assert(copies == 5 * (i + 1) && joins == 4 * (i + 1) && releases == 9 * (i + 1));
     }
+    copies = joins = releases = peak = 0;
+    char *backing = checked_copy("backing");
+    append_result = "seed-backing";
+    for (size_t i = 0; i < 10000; i++) {
+        DREAM_BORROWED_APPEND_PROBE(backing);
+        assert(join == NULL && dr_head && dr_head->next == NULL);
+        assert((void *)(dr_head + 1) == backing && dr_head->refcount == 1);
+        assert(strcmp(backing, "backing") == 0);
+        assert(copies == i + 2 && joins == i + 1 && releases == 2 * (i + 1));
+    }
+    checked_release(backing);
+    append_result = "seed-";
+    DREAM_BORROWED_APPEND_PROBE(NULL);
+    assert(join == NULL && same_text_destination == NULL && dr_head == NULL);
+    assert(copies == 10002 && joins == 10001 && releases == 20003);
     append_result = NULL;
     copies = joins = releases = peak = 0;
     assert(dream_entry_main() == 0);
     assert(copies == DREAM_EXPECTED_COPIES);
-    // One join from joined(), three from tripleJoin(), four from fourthJoin().
-    assert(joins == 8 && releases == copies + joins - 1);
+    // One each from joined() and joinedBorrowed(), three from tripleJoin(), four from fourthJoin().
+    assert(joins == 9 && releases == copies + joins - 1);
     assert(dr_head == NULL);
     return 0;
 }
