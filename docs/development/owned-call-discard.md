@@ -131,3 +131,17 @@ P0086 extends it to
 [three qualifying returned appends](string-ownership.md#standalone-calls-that-discard-three-returned-appends-p0086).
 P0097 extends it to
 [four qualifying returned appends](string-ownership.md#standalone-calls-that-discard-four-returned-appends-p0097).
+
+## P0118 discards of returned identity-call appends
+
+The complete call statement also qualifies when the callee directly returns
+an append that uses an unchanged string parameter through a synchronous identity
+function. The callee follows the same two-statement factory proof as for scalar
+initializers. The outer `dr_release` receives the new join after the call returns.
+The caller's backing retains its original reference count and can be read again
+after the discard. Nested borrowed-append factories still fall outside the proof.
+
+The [Dream fixture](../../tests/basics/memory/owned_call_discard.dr) and
+[checked harness](../../codex/c/owned_call_discard_harness.c) cover a nonnull
+backing allocation and a null input, including a once-only argument effect for
+each call. The module-entry test calls an imported factory.

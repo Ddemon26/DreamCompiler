@@ -2,6 +2,35 @@
 
 **Date:** December 2, 2026 UTC
 
+**Pass:** P0118 - release borrowed identity append joins after standalone calls
+
+**Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.
+
+- [P0117 CI](https://github.com/Ddemon26/DreamCompiler/actions/runs/46899773149)
+  passed on Windows and Ubuntu at the verified parent SHA.
+- `zig build test` discovered **213** entries. **195 passed**, **18 skipped**,
+  and zero failed or errored (154.78s). Report
+  `test_results_20261202_131442_windows.json`. All 212 other outcomes matched
+  P0117. The expanded discard fixture matched nine lines of exact output.
+- The focused Go discard, assignment, and initializer groups passed **128**
+  subtests (35.207s, `-count=1`). Each mode repeated a nonnull call and a null
+  call 10,000 times, verifying immediate release of each original join, both
+  argument effects, and survival of the caller backing at reference count one.
+- The Windows Go quick protocol passed all **43** groups (519.380s, `-count=1`).
+- All **156** allocation probes passed (237.021s). Both new probes checked
+  17 releases and zero live references before shutdown. All 154 earlier
+  measurements matched P0117.
+- The Windows build and Linux cross-build passed **15/15** steps each.
+  Python runner tests passed **5/5** (0.147s).
+
+See the [P0118 record](passes/P0118-discard-borrowed-identity-appends.md).
+
+---
+
+## Historical P0117 checkpoint
+
+**Date:** December 2, 2026 UTC
+
 **Pass:** P0117 - adopt borrowed identity append joins in complete assignments
 
 **Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.

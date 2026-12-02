@@ -989,9 +989,14 @@ original join. Both modes check self-borrowing, backing replaced during argument
 evaluation, null, once-only argument effects, and exact release order. See
 [P0117](passes/P0117-adopt-borrowed-identity-append-assignments.md).
 
-Broader T011 remains open. Verify P0117 publication and native CI, then audit a
-standalone call to the same qualified function. Check release of the original
-join and preservation of caller backing in ordinary and module-entry compilation.
+P0118 releases the same original join immediately after a standalone call.
+Both modes check the original allocation, null input, once-only argument effects,
+and preservation of caller backing. See [P0118](passes/P0118-discard-borrowed-identity-appends.md).
+
+Broader T011 remains open. Verify P0118 publication and native CI, then audit
+direct `Console.Write` and `Console.WriteLine` of the same qualified result.
+Check output, release after printing, and preservation of caller backing in
+ordinary and module-entry compilation.
 Static pointer/array shape emission, class-parameter syntax and
 local/struct/nested/base receivers remain separate.
 Keep general borrowed/member/index/call/compound result lifetime and other caller

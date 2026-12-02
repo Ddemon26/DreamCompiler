@@ -306,7 +306,7 @@ string conditionalBorrowed = true ? joinedBorrowed("source") : "literal";`, modu
 				"conditionalExtended=dream_string_copy((1?" + prefix + `extended():"literal"));`,
 				"adopted=" + borrowedCall + ";",
 				"(char*)" + borrowedCall + ";dr_release(target);target=__dream_owned_0;",
-				"*/" + borrowedCall + ";",
+				"*/dr_release((void*)" + borrowedCall + ");",
 				"dr_console_writeln(" + borrowedCall + ");",
 				"conditionalBorrowed=dream_string_copy((1?" + borrowedCall + `:"literal"));`,
 			} {
@@ -314,8 +314,8 @@ string conditionalBorrowed = true ? joinedBorrowed("source") : "literal";`, modu
 					t.Fatalf("other consumer changed: missing %q", want)
 				}
 			}
-			if strings.Contains(c, "dr_release((void*)"+borrowedCall) {
-				t.Fatal("a standalone call must stay outside initializer and assignment adoption")
+			if got := strings.Count(c, "dr_release((void*)"+borrowedCall+");"); got != 1 {
+				t.Fatalf("standalone borrowed append releases: %d, want 1", got)
 			}
 		})
 		t.Run(fmt.Sprintf("primitive_params/modules=%v", modules), func(t *testing.T) {

@@ -1784,3 +1784,16 @@ Assignments in larger expressions and `for` updates keep their existing copy
 behavior. Borrowed destinations keep their existing assignment behavior.
 See the [assignment contract](owned-call-assignment.md#p0117-assignments-of-returned-identity-call-appends)
 and [P0117 pass record](../../tasks/passes/P0117-adopt-borrowed-identity-append-assignments.md).
+
+## Standalone calls that discard a join from an identity call (P0118)
+
+A complete `joined(source);` statement uses the
+[P0116 factory proof](#scalar-initializers-that-adopt-a-join-from-an-identity-call-p0116).
+The caller evaluates the call and its arguments once and releases the original
+join immediately after return. The join is independent of the borrowed backing,
+which stays live. A null string argument contributes empty text to the join.
+
+This proof applies to the complete call statement. Console output, nested
+arguments, `for` headers, and nested borrowed-append factories remain outside
+this slice. See the [discard contract](owned-call-discard.md#p0118-discards-of-returned-identity-call-appends)
+and [P0118 pass record](../../tasks/passes/P0118-discard-borrowed-identity-appends.md).

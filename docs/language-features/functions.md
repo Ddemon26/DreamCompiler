@@ -346,6 +346,11 @@ returns when up to four returned appends meet the factory proof.
 The call evaluates its arguments once. See the
 [discard rule](../development/string-ownership.md#standalone-calls-that-discard-four-returned-appends-p0097).
 
+A standalone call also releases the join when the function declares one owned
+scalar string and directly returns an append of an identity call borrowing
+one of its unchanged string parameters. The caller can keep using the argument
+after the call. See the [identity-call discard rule](../development/string-ownership.md#standalone-calls-that-discard-a-join-from-an-identity-call-p0118).
+
 Complete `Console.Write(fourth());` and `Console.WriteLine(fourth());`
 statements release the original final join after printing when up to four
 returned appends meet the factory proof. See the
