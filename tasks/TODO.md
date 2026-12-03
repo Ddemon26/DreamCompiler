@@ -998,10 +998,15 @@ P0119 releases the same original join after a complete `Console.Write` or
 release order, null input, once-only argument effects, and caller backing. See
 [P0119](passes/P0119-print-borrowed-identity-appends.md).
 
-Broader T011 remains open. Verify P0119 publication and native CI, then audit
-complete calls that pass the same qualified result to proven synchronous
-`Console.Write` and `Console.WriteLine` wrappers. Check release after the wrapper
-returns, argument effects, and caller backing in ordinary and module-entry compilation.
+P0120 releases the same original join after a proven synchronous wrapper for
+either Console writer returns. Both modes check original pointer identity,
+release order, null input, once-only argument effects, and caller backing. See
+[P0120](passes/P0120-release-borrowed-identity-append-wrappers.md).
+
+Broader T011 remains open. Verify P0120 publication and native CI, then audit a
+complete scalar append statement `target += joined(source);`. Check the append
+reads both operands before cleanup, installs its own join, releases the factory
+join, and preserves independent caller backing in both compilation modes.
 Static pointer/array shape emission, class-parameter syntax and
 local/struct/nested/base receivers remain separate.
 Keep general borrowed/member/index/call/compound result lifetime and other caller

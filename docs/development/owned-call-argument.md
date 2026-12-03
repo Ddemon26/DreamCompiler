@@ -110,3 +110,8 @@ P0078 qualified factories with up to two returned appends as the complete
 argument to this wrapper shape. P0088 raised the limit to three and P0099
 raises it to four. See
 [Console wrappers for four returned appends](string-ownership.md#console-wrappers-for-four-returned-appends-p0099).
+
+P0120 also qualifies a complete wrapper argument from a factory that appends
+the result of an identity call on an unchanged scalar string parameter. The
+wrapper proof is the same and the release follows the wrapper call. See
+[Console wrappers for borrowed identity appends](string-ownership.md#console-wrappers-for-a-join-from-an-identity-call-p0120).

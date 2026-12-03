@@ -36,9 +36,9 @@ static char *checked_copy(const char *source) {
 static char *checked_concat(const char *left, const char *right) {
     char *ptr = dream_concat(left, right);
     if (borrowed_backing) {
-        assert(ptr && left == borrowed_slot && !original && !observed && joins < 2);
+        assert(ptr && left == borrowed_slot && !original && !observed && joins < 4);
         assert(dr_head && (void *)(dr_head + 1) == ptr && dr_head->refcount == 1);
-        if (joins == 0) {
+        if (joins % 2 == 0) {
             assert(right == borrowed_backing && strcmp(ptr, "left-backing") == 0);
         } else {
             assert(right && !right[0] && strcmp(ptr, "left-") == 0);
@@ -84,7 +84,7 @@ static void checked_write(const char *ptr) {
         dr_console_write(ptr);
         return;
     }
-    if (borrowed_backing) assert(joins == 1);
+    if (borrowed_backing) assert(joins == 2 * writes + 1);
     observe_original(ptr);
     writes++;
 }
@@ -94,16 +94,16 @@ static void checked_writeln(const char *ptr) {
         dr_console_writeln(ptr);
         return;
     }
-    if (borrowed_backing) assert(joins == 2);
+    if (borrowed_backing) assert(joins == 2 * lines + 2);
     observe_original(ptr);
     lines++;
 }
 
 static void checked_release(void *ptr) {
     if (!ptr) {
-        // Scope cleanup of the uninitialized string is a no-op after both writers.
+        // Scope cleanup of the uninitialized string is a no-op after all four calls.
         assert(!original && !borrowed_slot && !observed);
-        if (borrowed_backing) assert(joins == 2 && writes == 1 && lines == 1);
+        if (borrowed_backing) assert(joins == 4 && writes == 2 && lines == 2);
         null_releases++;
         dr_release(ptr);
         return;
@@ -196,9 +196,9 @@ int main(void) {
     borrowed_backing = backing;
     for (size_t i = 0; i < 10000; i++) {
         copies = joins = releases = null_releases = writes = lines = 0;
-        assert(DREAM_BORROWED_OUTPUT_PROBE(backing) == 2);
-        assert(copies == 2 && joins == 2 && releases == 4 && null_releases == 1);
-        assert(writes == 1 && lines == 1 && !borrowed_slot && !original && !observed);
+        assert(DREAM_BORROWED_OUTPUT_PROBE(backing) == 4);
+        assert(copies == 4 && joins == 4 && releases == 8 && null_releases == 1);
+        assert(writes == 2 && lines == 2 && !borrowed_slot && !original && !observed);
         assert(dr_head && (void *)(dr_head + 1) == backing && !dr_head->next &&
                dr_head->refcount == 1 && strcmp(backing, "backing") == 0);
     }
@@ -207,6 +207,6 @@ int main(void) {
     assert(!dr_head);
     copies = releases = null_releases = 0;
     assert(dream_entry_main() == 0);
-    assert(copies == 66 && releases == 108 && null_releases == 1 && !dr_head);
+    assert(copies == 68 && releases == 112 && null_releases == 1 && !dr_head);
     return 0;
 }

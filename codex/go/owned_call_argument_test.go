@@ -54,6 +54,8 @@ func TestCompiler_OwnedCallArgument(t *testing.T) {
 				program = strings.ReplaceAll(program, "deeper(count++)", "labels.deeper(count++)")
 				program = strings.ReplaceAll(program, "fourth(count++)", "labels.fourth(count++)")
 				program = strings.ReplaceAll(program, "joinedBorrowed(++count", "labels.joinedBorrowed(++count")
+				program = strings.Replace(program, "view(labels.joinedBorrowed(++count", "labels.view(labels.joinedBorrowed(++count", 1)
+				program = strings.Replace(program, "line(labels.joinedBorrowed(++count", "labels.viewLine(labels.joinedBorrowed(++count", 1)
 				program = strings.Replace(program, "view(labels.joined(count++));", "labels.view(labels.joined(count++));", 1)
 				program = strings.Replace(program, "view(labels.nested(count++));", "labels.view(labels.nested(count++));", 1)
 				program = strings.Replace(program, "line(labels.nested(count++));", "labels.viewLine(labels.nested(count++));", 1)
@@ -133,14 +135,16 @@ export func void line(string source) { Console.WriteLine(source); Console.WriteL
 				ownedArgumentBlock(fourth+"((count++))", lineWrapper, temp0),
 				"if(1)" + ownedArgumentBlock(borrowedJoin+"((((++count)==1)?source:absent))", "dr_console_write", temp0),
 				ownedArgumentBlock(borrowedJoin+"((((++count)==2)?absent:source))", "dr_console_writeln", temp0),
+				"if(1)" + ownedArgumentBlock(borrowedJoin+"((((++count)==3)?source:absent))", wrapper, temp0),
+				ownedArgumentBlock(borrowedJoin+"((((++count)==4)?absent:source))", lineWrapper, temp0),
 			} {
 				if got := strings.Count(c, want); got != 1 {
 					t.Errorf("expected one %q, got %d", want, got)
 				}
 			}
-			if strings.Count(c, "dr_release((void*)dreamOwnedArgument") != 28 ||
+			if strings.Count(c, "dr_release((void*)dreamOwnedArgument") != 30 ||
 				strings.Contains(c, "dr_retain(") {
-				t.Error("expected fourteen wrapper and fourteen direct Console release sites without any retains")
+				t.Error("expected sixteen wrapper and fourteen direct Console release sites without any retains")
 			}
 			if modules && (!strings.Contains(c, entry+"view("+entry+"factory());") ||
 				!strings.Contains(c, "__dream_module_1_line("+entry+"factory());")) {
@@ -178,7 +182,7 @@ export func void line(string source) { Console.WriteLine(source); Console.WriteL
 				"third-outer-startownedthird-outer-startowned\nthird-outer-startownedthird-outer-startowned\n4\n" +
 				"fourth-third-outer-startownedfourth-third-outer-startowned\n" +
 				"fourth-third-outer-startownedfourth-third-outer-startowned\n4\n" +
-				"left-backingleft-\n2\nbacking\n"
+				"left-backingleft-\nleft-backingleft-\n4\nbacking\n"
 			command(tr.compilerPath, append(options, source)...)
 			if got := command(filepath.Join(tr.projectRoot, "dream"+suffix)); got != want {
 				t.Fatalf("linked output: %q, want %q", got, want)
@@ -221,6 +225,8 @@ func void probe(string* values) {
     Console.Write(absent());
     Console.Write(borrowed("source"));
     line(joinedBorrowed("source"));
+    forward(joinedBorrowed("source"));
+    line(true ? joinedBorrowed("source") : "fallback");
     Console.Write(true ? joinedBorrowed("source") : "fallback");
     Console.WriteLine(joinedBorrowed("source") + "!");
     Console.WriteLine("literal");
@@ -271,7 +277,9 @@ func void probe(string* values) {
 				ownedArgumentBlock(factory, "dr_console_writeln", "dreamOwnedArgument0"),
 				ownedArgumentBlock(entry+"absent()", "dr_console_write", "dreamOwnedArgument0"),
 				"dr_console_write(" + entry + "borrowed(\"source\"));",
-				wrapper + "(" + entry + "joinedBorrowed(\"source\"));",
+				ownedArgumentBlock(entry+"joinedBorrowed(\"source\")", wrapper, "dreamOwnedArgument0"),
+				entry + "forward(" + entry + "joinedBorrowed(\"source\"));",
+				wrapper + "((1?" + entry + "joinedBorrowed(\"source\"):\"fallback\"));",
 				"(1?" + entry + "joinedBorrowed(\"source\"):\"fallback\")",
 				"dr_console_writeln((dream_concat(" + entry + "joinedBorrowed(\"source\"),\"!\")));",
 				"dr_console_writeln(\"literal\");",
@@ -311,8 +319,8 @@ func void probe(string* values) {
 					t.Errorf("missing context %q", want)
 				}
 			}
-			if strings.Count(c, "dr_release((void*)dreamOwnedArgument") != 9 {
-				t.Error("expected nine standalone argument release blocks")
+			if strings.Count(c, "dr_release((void*)dreamOwnedArgument") != 10 {
+				t.Error("expected ten standalone argument release blocks")
 			}
 		})
 	}

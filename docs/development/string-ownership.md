@@ -1808,9 +1808,27 @@ returns. The caller keeps its original backing. Null backing contributes empty
 text to the join.
 
 The proof applies when the qualifying call is the writer's entire operand.
-Conditional and concatenated operands, wrapper calls, and factories that append
-another factory's join from an identity call remain open.
+Conditional and concatenated operands and factories that append another
+factory's join from an identity call remain open.
 The [Dream fixture](../../tests/basics/memory/owned_call_argument.dr) and
 [checked harness](../../codex/c/owned_call_argument_harness.c) cover both writers
 in ordinary and module-entry compilation. The module-entry test imports the
 factory. See the [P0119 pass record](../../tasks/passes/P0119-print-borrowed-identity-appends.md).
+
+## Console wrappers for a join from an identity call (P0120)
+
+A complete `view(joined(source));` statement can use the
+[P0116 factory proof](#scalar-initializers-that-adopt-a-join-from-an-identity-call-p0116)
+when `view` passes the existing [wrapper proof](owned-call-argument.md#p0056-implementation-boundary).
+The wrapper is a resolved synchronous `void` free function. Its single
+statement prints its sole scalar string parameter directly with `Console.Write`
+or `Console.WriteLine`. The caller evaluates the factory and its arguments
+once, passes the original join, and releases it after the wrapper returns.
+The caller's backing stays live, and a null backing contributes empty text.
+
+The [Dream fixture](../../tests/basics/memory/owned_call_argument.dr) and
+[checked harness](../../codex/c/owned_call_argument_harness.c) test both writers
+in ordinary and module-entry compilation. The module-entry case imports the
+factory and the two wrappers. Forwarding wrappers, conditional arguments, and
+append expressions that use the returned join require separate ownership
+proofs. See the [P0120 pass record](../../tasks/passes/P0120-release-borrowed-identity-append-wrappers.md).
