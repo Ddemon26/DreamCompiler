@@ -3,19 +3,28 @@
 #include "../../src/runtime/extensions/custom.h"
 #include "../../src/runtime/io/console.h"
 
-static size_t copies, joins, releases, writes, lines;
+static size_t copies, joins, releases, null_releases, writes, lines;
 static int checking_identity, observed;
 static size_t expected_joins;
 static char *original, *intermediate;
+static const char *borrowed_backing;
+static char *borrowed_slot;
 static const char *const join_text[] = {
     "startowned", "outer-startowned", "third-outer-startowned",
     "fourth-third-outer-startowned",
 };
 
 static char *checked_copy(const char *source) {
+    if (borrowed_backing) {
+        assert(!borrowed_slot && !original && !observed &&
+               "release the printed original join before the next call");
+        assert(dr_head && (void *)(dr_head + 1) == borrowed_backing &&
+               !dr_head->next && dr_head->refcount == 1);
+    }
     char *ptr = dream_string_copy(source);
     assert(ptr);
     copies++;
+    if (borrowed_backing) borrowed_slot = ptr;
     if (checking_identity) {
         assert(!original && !observed && dr_head && !dr_head->next);
         assert((void *)(dr_head + 1) == ptr);
@@ -26,7 +35,17 @@ static char *checked_copy(const char *source) {
 
 static char *checked_concat(const char *left, const char *right) {
     char *ptr = dream_concat(left, right);
-    if (expected_joins) {
+    if (borrowed_backing) {
+        assert(ptr && left == borrowed_slot && !original && !observed && joins < 2);
+        assert(dr_head && (void *)(dr_head + 1) == ptr && dr_head->refcount == 1);
+        if (joins == 0) {
+            assert(right == borrowed_backing && strcmp(ptr, "left-backing") == 0);
+        } else {
+            assert(right && !right[0] && strcmp(ptr, "left-") == 0);
+        }
+        original = ptr;
+        joins++;
+    } else if (expected_joins) {
         size_t index = joins % expected_joins;
         assert(ptr && !intermediate && !observed);
         assert(dr_head && (void *)(dr_head + 1) == ptr && dr_head->refcount == 1);
@@ -44,8 +63,16 @@ static char *checked_concat(const char *left, const char *right) {
 }
 
 static void observe_original(const char *ptr) {
-    assert(ptr == original && !intermediate && !observed);
-    assert(dr_head && !dr_head->next && dr_head->refcount == 1);
+    assert(ptr && ptr == original && !intermediate && !observed);
+    assert(dr_head && (void *)(dr_head + 1) == ptr && dr_head->refcount == 1);
+    if (borrowed_backing) {
+        DrRef *backing = dr_head->next;
+        assert(!borrowed_slot && backing && (void *)(backing + 1) == borrowed_backing);
+        assert(backing->refcount == 1 && !backing->next);
+        observed = 1;
+        return;
+    }
+    assert(!dr_head->next);
     assert(!expected_joins || joins % expected_joins == 0);
     const char *expected = expected_joins ? join_text[expected_joins - 1] : "owned";
     assert(strcmp(ptr, expected) == 0);
@@ -53,25 +80,34 @@ static void observe_original(const char *ptr) {
 }
 
 static void checked_write(const char *ptr) {
-    if (!checking_identity && !expected_joins) {
+    if (!checking_identity && !expected_joins && !borrowed_backing) {
         dr_console_write(ptr);
         return;
     }
+    if (borrowed_backing) assert(joins == 1);
     observe_original(ptr);
     writes++;
 }
 
 static void checked_writeln(const char *ptr) {
-    if (!checking_identity && !expected_joins) {
+    if (!checking_identity && !expected_joins && !borrowed_backing) {
         dr_console_writeln(ptr);
         return;
     }
+    if (borrowed_backing) assert(joins == 2);
     observe_original(ptr);
     lines++;
 }
 
 static void checked_release(void *ptr) {
-    assert(ptr);
+    if (!ptr) {
+        // Scope cleanup of the uninitialized string is a no-op after both writers.
+        assert(!original && !borrowed_slot && !observed);
+        if (borrowed_backing) assert(joins == 2 && writes == 1 && lines == 1);
+        null_releases++;
+        dr_release(ptr);
+        return;
+    }
     DrRef *ref = dr_head;
     while (ref && (void *)(ref + 1) != ptr) ref = ref->next;
     assert(ref && ref->refcount == 1);
@@ -79,7 +115,10 @@ static void checked_release(void *ptr) {
         assert(original && !observed);
         intermediate = NULL;
     }
-    if (checking_identity || (expected_joins && ptr == original)) {
+    if (borrowed_backing && borrowed_slot) {
+        assert(ptr == borrowed_slot && original && !observed);
+        borrowed_slot = NULL;
+    } else if (borrowed_backing || checking_identity || (expected_joins && ptr == original)) {
         assert(ptr == original && observed);
         original = NULL;
         observed = 0;
@@ -151,8 +190,23 @@ int main(void) {
         assert(writes == 2 * i && lines == 2 * i);
     }
     expected_joins = 0;
-    copies = releases = 0;
+    assert(null_releases == 0);
+    char *backing = dream_string_copy("backing");
+    assert(backing);
+    borrowed_backing = backing;
+    for (size_t i = 0; i < 10000; i++) {
+        copies = joins = releases = null_releases = writes = lines = 0;
+        assert(DREAM_BORROWED_OUTPUT_PROBE(backing) == 2);
+        assert(copies == 2 && joins == 2 && releases == 4 && null_releases == 1);
+        assert(writes == 1 && lines == 1 && !borrowed_slot && !original && !observed);
+        assert(dr_head && (void *)(dr_head + 1) == backing && !dr_head->next &&
+               dr_head->refcount == 1 && strcmp(backing, "backing") == 0);
+    }
+    borrowed_backing = NULL;
+    dr_release(backing);
+    assert(!dr_head);
+    copies = releases = null_releases = 0;
     assert(dream_entry_main() == 0);
-    assert(copies == 63 && releases == 103 && !dr_head);
+    assert(copies == 66 && releases == 108 && null_releases == 1 && !dr_head);
     return 0;
 }

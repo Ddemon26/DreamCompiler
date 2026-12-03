@@ -307,7 +307,7 @@ string conditionalBorrowed = true ? joinedBorrowed("source") : "literal";`, modu
 				"adopted=" + borrowedCall + ";",
 				"(char*)" + borrowedCall + ";dr_release(target);target=__dream_owned_0;",
 				"*/dr_release((void*)" + borrowedCall + ");",
-				"dr_console_writeln(" + borrowedCall + ");",
+				ownedArgumentBlock(borrowedCall, "dr_console_writeln", "dreamOwnedArgument0"),
 				"conditionalBorrowed=dream_string_copy((1?" + borrowedCall + `:"literal"));`,
 			} {
 				if !strings.Contains(c, want) {

@@ -1793,7 +1793,24 @@ The caller evaluates the call and its arguments once and releases the original
 join immediately after return. The join is independent of the borrowed backing,
 which stays live. A null string argument contributes empty text to the join.
 
-This proof applies to the complete call statement. Console output, nested
-arguments, `for` headers, and nested borrowed-append factories remain outside
-this slice. See the [discard contract](owned-call-discard.md#p0118-discards-of-returned-identity-call-appends)
+The discard rule covers complete call statements. Calls in `for` headers
+and nested arguments use ordinary expression emission. See the
+[discard contract](owned-call-discard.md#p0118-discards-of-returned-identity-call-appends)
 and [P0118 pass record](../../tasks/passes/P0118-discard-borrowed-identity-appends.md).
+
+## Direct Console output of a join from an identity call (P0119)
+
+Complete `Console.Write(joined(source));` and `Console.WriteLine(joined(source));`
+statements use the [P0116 factory proof](#scalar-initializers-that-adopt-a-join-from-an-identity-call-p0116).
+The caller evaluates the factory and its arguments once, saves the original
+join, passes it to the synchronous writer, and releases it after the writer
+returns. The caller keeps its original backing. Null backing contributes empty
+text to the join.
+
+The proof applies when the qualifying call is the writer's entire operand.
+Conditional and concatenated operands, wrapper calls, and factories that append
+another factory's join from an identity call remain open.
+The [Dream fixture](../../tests/basics/memory/owned_call_argument.dr) and
+[checked harness](../../codex/c/owned_call_argument_harness.c) cover both writers
+in ordinary and module-entry compilation. The module-entry test imports the
+factory. See the [P0119 pass record](../../tasks/passes/P0119-print-borrowed-identity-appends.md).

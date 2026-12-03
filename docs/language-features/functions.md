@@ -356,6 +356,12 @@ statements release the original final join after printing when up to four
 returned appends meet the factory proof. See the
 [Console output rule](../development/string-ownership.md#direct-console-output-of-four-returned-appends-p0098).
 
+`Console.Write(joined(source));` and `Console.WriteLine(joined(source));`
+also release the original join after printing when `joined` directly returns
+an append of an identity call on its unchanged string parameter. The caller
+can keep using `source`. See the
+[identity-call Console output rule](../development/string-ownership.md#direct-console-output-of-a-join-from-an-identity-call-p0119).
+
 In a complete `show(getText());` statement, the caller passes the original
 result and releases it after `show` returns if `show` is a synchronous void
 free function with one scalar string parameter and its entire body is one
@@ -387,9 +393,8 @@ keeps the concatenation after the wrapper returns. See the
 [wrapper append rule](../development/string-ownership.md#console-wrapper-append-arguments-with-four-returned-appends-p0103).
 
 Scalar string declarations initialized by other calls copy the readable result into
-independent managed storage. Borrowed calls and results used in contexts such as
-general arguments, append, or direct Console output keep their existing lifetime rules.
-See the [string ownership checkpoint](../development/string-ownership.md).
+independent managed storage. Other call and expression contexts follow the
+lifetime rules in the [string ownership checkpoint](../development/string-ownership.md).
 
 ### Single Parameters
 ```dream

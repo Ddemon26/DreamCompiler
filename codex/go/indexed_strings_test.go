@@ -378,22 +378,23 @@ func TestCompiler_AppendedStrings(t *testing.T) {
 
 	t.Run("returned_join_return", func(t *testing.T) {
 		// Each nested call releases two initial strings, two append operands,
-		// and the adopted outer join. Only the unproven returns stay registered.
-		checkStorageOwnershipWithLiveCount(t, "owned_returned_join_append_return.dr", 49, []string{
+		// and the adopted outer join. The original updated result stays registered.
+		checkStorageOwnershipWithLiveCount(t, "owned_returned_join_append_return.dr", 50, []string{
 			`return__dream_string_append_owned(&result,@entry@owned());`,
 			`return__dream_string_append_owned(&text,@entry@joined("inner-",0));`,
 			`return__dream_string_append_owned(&text,@entry@joined(__dream_string_assign(&text,"new"),@entry@announce()));`,
 			`snapshot=@entry@nested();`,
 			`changed=dream_string_copy(@entry@updated(1));`,
 			`return__dream_string_append(&text,@entry@borrowed(source));`,
-		}, strings.Repeat("outer-inner-value\n", 8)+"once\nnewnewvalue!\nleftright\nright\n", 2)
+			ownedArgumentBlock("@entry@borrowedJoin(backing)", "dr_console_writeln", "dreamOwnedArgument0"),
+		}, strings.Repeat("outer-inner-value\n", 8)+"once\nnewnewvalue!\nleftright\nright\n", 1)
 	})
 
 	t.Run("nested_join_return", func(t *testing.T) {
 		// Scope cleanup releases extended's adopted join. Console releases
-		// beyond's fourth join after printing. The original updated result and
-		// the join with a borrowed operand remain live before shutdown.
-		checkStorageOwnershipWithLiveCount(t, "owned_nested_join_append_return.dr", 27, []string{
+		// beyond's fourth join and borrowedJoin's join. The original updated
+		// result remains live before shutdown.
+		checkStorageOwnershipWithLiveCount(t, "owned_nested_join_append_return.dr", 28, []string{
 			`return__dream_string_append_owned(&inner,@entry@owned());`,
 			`return__dream_string_append_owned(&outer,@entry@joined());`,
 			`return__dream_string_append_owned(&text,@entry@nested("outer-",0));`,
@@ -402,22 +403,23 @@ func TestCompiler_AppendedStrings(t *testing.T) {
 			`changed=dream_string_copy(@entry@updated(1));`,
 			`return__dream_string_append(&text,@entry@borrowed(source));`,
 			`return__dream_string_append_owned(&text,@entry@extended());`,
-			`dr_console_writeln(@entry@borrowedJoin(backing));`,
+			ownedArgumentBlock("@entry@borrowedJoin(backing)", "dr_console_writeln", "dreamOwnedArgument0"),
 			ownedArgumentBlock("@entry@beyond()", "dr_console_writeln", "dreamOwnedArgument0"),
-		}, "start-outer-inner-B\nonce\nnewnewinner-B!\nleftright\nright\nlimit-start-outer-inner-B\n", 2)
+		}, "start-outer-inner-B\nonce\nnewnewinner-B!\nleftright\nright\nlimit-start-outer-inner-B\n", 1)
 	})
 
 	t.Run("triple_join_return", func(t *testing.T) {
-		// Both updated results, borrowedJoin's result, and beyond's fifth
-		// join remain live. The append in beyond consumes the fourth join.
-		checkStorageOwnershipWithLiveCount(t, "owned_triple_join_append_return.dr", 33, []string{
+		// Both updated results and beyond's fifth join remain live. The append
+		// in beyond consumes the fourth join, and Console releases borrowedJoin.
+		checkStorageOwnershipWithLiveCount(t, "owned_triple_join_append_return.dr", 34, []string{
 			`return__dream_string_append_owned(&third,@entry@nested());`,
 			`return__dream_string_append_owned(&text,@entry@extended("third-",0));`,
 			`return__dream_string_append_owned(&text,@entry@extended(__dream_string_assign(&text,"new"),@entry@announce((count++))));`,
 			`snapshot=@entry@fourth();`,
 			`return__dream_string_append(&text,@entry@borrowed(source));`,
+			ownedArgumentBlock("@entry@borrowedJoin(backing)", "dr_console_writeln", "dreamOwnedArgument0"),
 			`return__dream_string_append_owned(&text,@entry@fourth());`,
-		}, "start-third-outer-inner-B!\n7\nnewnewouter-inner-B\nold\nleftright\nright\nlimit-start-third-outer-inner-B\n", 4)
+		}, "start-third-outer-inner-B!\n7\nnewnewouter-inner-B\nold\nleftright\nright\nlimit-start-third-outer-inner-B\n", 3)
 	})
 
 	withFourthReturnImports := func(program string) (string, string) {
@@ -428,16 +430,17 @@ func TestCompiler_AppendedStrings(t *testing.T) {
 		return "import labels;\nfunc int announce(" + rest, "module labels;\n" + exports
 	}
 	t.Run("fourth_join_return", func(t *testing.T) {
-		// Each updated call leaves a result live, as does borrowedJoin. The
-		// unsupported operand in beyond leaves both the fifth and sixth joins live.
-		checkStorageOwnershipWithModule(t, "owned_fourth_join_append_return.dr", 26, []string{
+		// Each updated call leaves a result live. The unsupported operand in
+		// beyond leaves both the fifth and sixth joins live.
+		checkStorageOwnershipWithModule(t, "owned_fourth_join_append_return.dr", 27, []string{
 			`return__dream_string_append_owned(&last,@module@extended());`,
 			`return__dream_string_append_owned(&text,@module@fourth(__dream_string_assign(&text,"new"),@entry@announce((count++))));`,
 			`result=dream_string_copy(@entry@updated(1));`,
 			`return__dream_string_append(&text,@module@borrowed(source));`,
+			ownedArgumentBlock("@entry@borrowedJoin(backing)", "dr_console_writeln", "dreamOwnedArgument0"),
 			`return__dream_string_append_owned(&text,@module@fourth("fourth-",0));`,
 			`return__dream_string_append(&text,@entry@fifth());`,
-		}, "7\nnewnewthird-outer-inner-B!\nold\nleftright\nright\nlimit-fifth-fourth-third-outer-inner-B\n", 5, withFourthReturnImports)
+		}, "7\nnewnewthird-outer-inner-B!\nold\nleftright\nright\nlimit-fifth-fourth-third-outer-inner-B\n", 4, withFourthReturnImports)
 	})
 
 	t.Run("append_return_local_cleanup", func(t *testing.T) {
@@ -637,10 +640,9 @@ func TestCompiler_AppendedStrings(t *testing.T) {
 	})
 
 	t.Run("owned_factory_return", func(t *testing.T) {
-		// The two proven direct Console calls now release their original joins.
-		// The eight joins from join(true), the result from join(false) and the
-		// unproven borrowedJoin result still reach shutdown.
-		checkStorageOwnershipWithLiveCount(t, "owned_call_append_return.dr", 31, []string{
+		// Three direct Console calls release their original joins. The eight
+		// joins from join(true) and the result from join(false) reach shutdown.
+		checkStorageOwnershipWithLiveCount(t, "owned_call_append_return.dr", 32, []string{
 			`char*joined=__dream_string_append(slot,text);dr_release((void*)text);returnjoined;`,
 			`return__dream_string_append_owned(&text,@entry@owned());`,
 			`return__dream_string_append_owned(&text,@entry@clone(__dream_string_assign(&text,"new"),@entry@announce()));`,
@@ -650,8 +652,8 @@ func TestCompiler_AppendedStrings(t *testing.T) {
 			ownedArgumentBlock("@entry@updated()", "dr_console_writeln", "dreamOwnedArgument0"),
 			ownedArgumentBlock("@entry@emptyJoin()", "dr_console_write", "dreamOwnedArgument0"),
 			`dr_console_writeln(@entry@join(0));`,
-			`dr_console_writeln(@entry@borrowedJoin(backing));`,
-		}, strings.Repeat("startowned\n", 8)+"start\nonce\nnewnew\n[]\nleftright\nright\n", 10)
+			ownedArgumentBlock("@entry@borrowedJoin(backing)", "dr_console_writeln", "dreamOwnedArgument0"),
+		}, strings.Repeat("startowned\n", 8)+"start\nonce\nnewnew\n[]\nleftright\nright\n", 9)
 	})
 
 	t.Run("owned_factory_initializer", func(t *testing.T) {

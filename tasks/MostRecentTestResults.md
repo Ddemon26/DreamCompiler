@@ -1,5 +1,37 @@
 # Most Recent Test Results - DreamCompiler
 
+**Date:** December 3, 2026 UTC
+
+**Pass:** P0119 - release borrowed identity append joins after direct Console output
+
+**Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.
+
+- [P0118 CI](https://github.com/Ddemon26/DreamCompiler/actions/runs/46963656232)
+  passed on Windows and Ubuntu at the verified parent SHA.
+- `zig build test` discovered **213** entries. **195 passed**, **18 skipped**,
+  and zero failed or errored (84.87s). Report
+  `test_results_20261202_191314_windows.json`. All 212 other outcomes matched
+  P0118. The expanded Console fixture matched 22 lines of exact output.
+- Focused Go argument, discard, assignment, and initializer groups passed
+  **133** subtests (19.285s, `-count=1`). In each mode, 10,000 repetitions
+  verified both writers read and release the original joins, evaluate each
+  argument once, and preserve the caller's backing at reference count one.
+- The five append-return fixtures affected by the earlier release passed in
+  both modes (18.055s, `-count=1`). Each checks one more real release and one
+  fewer live allocation before shutdown.
+- The Windows Go quick protocol passed all **43** groups (267.352s, `-count=1`).
+- All **158** allocation probes passed (207.698s). Both new probes checked 17
+  releases and zero live allocations before shutdown. All 156 earlier
+  measurements matched P0118.
+- The Windows build and Linux cross-build passed **15/15** steps each.
+  Python runner tests passed **5/5** (0.048s).
+
+See the [P0119 record](passes/P0119-print-borrowed-identity-appends.md).
+
+---
+
+## Historical P0118 checkpoint
+
 **Date:** December 2, 2026 UTC
 
 **Pass:** P0118 - release borrowed identity append joins after standalone calls

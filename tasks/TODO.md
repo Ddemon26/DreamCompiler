@@ -993,10 +993,15 @@ P0118 releases the same original join immediately after a standalone call.
 Both modes check the original allocation, null input, once-only argument effects,
 and preservation of caller backing. See [P0118](passes/P0118-discard-borrowed-identity-appends.md).
 
-Broader T011 remains open. Verify P0118 publication and native CI, then audit
-direct `Console.Write` and `Console.WriteLine` of the same qualified result.
-Check output, release after printing, and preservation of caller backing in
-ordinary and module-entry compilation.
+P0119 releases the same original join after a complete `Console.Write` or
+`Console.WriteLine` statement prints it. Both modes check the original pointer,
+release order, null input, once-only argument effects, and caller backing. See
+[P0119](passes/P0119-print-borrowed-identity-appends.md).
+
+Broader T011 remains open. Verify P0119 publication and native CI, then audit
+complete calls that pass the same qualified result to proven synchronous
+`Console.Write` and `Console.WriteLine` wrappers. Check release after the wrapper
+returns, argument effects, and caller backing in ordinary and module-entry compilation.
 Static pointer/array shape emission, class-parameter syntax and
 local/struct/nested/base receivers remain separate.
 Keep general borrowed/member/index/call/compound result lifetime and other caller
