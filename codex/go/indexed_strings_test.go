@@ -604,6 +604,25 @@ func TestCompiler_AppendedStrings(t *testing.T) {
 		}, "A+B\nnewnewB\n1\nnewnewBnewnewB\n", true)
 	})
 
+	t.Run("borrowed_identity_join_operand", func(t *testing.T) {
+		withImports := func(program string) (string, string) {
+			factories, exercise, _ := strings.Cut(program, "func void exercise()")
+			exercise = strings.NewReplacer("joined(", "labels.joined(",
+				"borrowed(", "labels.borrowed(").Replace(exercise)
+			return "import labels;\nfunc void exercise()" + exercise,
+				"module labels;\n" + strings.ReplaceAll(factories, "\nfunc string ", "\nexport func string ")
+		}
+		// Four releases per repeated append, one for backing, six for changed
+		// (including its argument replacement and self-append), and three for empty.
+		checkStorageOwnershipWithModule(t, "owned_identity_parameter_append.dr", 40010, []string{
+			`return__dream_string_append(&result,@module@borrowed(source));`,
+			`{constchar*dreamOwnedArgument0=@module@joined(backing,0);__dream_string_append(&text,dreamOwnedArgument0);dr_release((void*)dreamOwnedArgument0);}`,
+			`{constchar*dreamOwnedArgument0=@module@joined(__dream_string_assign(&changed,"new"),(count++));__dream_string_append(&changed,dreamOwnedArgument0);dr_release((void*)dreamOwnedArgument0);}`,
+			`__dream_string_append(&changed,@module@borrowed(changed));`,
+			`{constchar*dreamOwnedArgument0=@module@joined(absent,0);__dream_string_append(&empty,dreamOwnedArgument0);dr_release((void*)dreamOwnedArgument0);}`,
+		}, "start-left-seed\nnewleft-new\n1\nnewleft-newnewleft-new\nleft-\nseed\n", 0, withImports)
+	})
+
 	t.Run("nested_join_operand", func(t *testing.T) {
 		// Seven releases per append, plus one for the argument's replacement
 		// and one for the borrowed self-append.

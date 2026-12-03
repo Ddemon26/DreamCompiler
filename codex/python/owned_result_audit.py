@@ -72,6 +72,7 @@ P0117 adopts the same join in a complete assignment to an owned scalar string.
 P0118 releases the same join immediately after a standalone call.
 P0119 releases the same join after either direct Console writer returns.
 P0120 releases the same join after either proven Console wrapper returns.
+P0121 releases the same join after a complete append statement consumes it.
 The real generated C, allocator and unchanged checked harness are used throughout.
 """
 
@@ -120,6 +121,29 @@ func string fourth() {
 
 
 CASES = [
+    {
+        "name": "identity_parameter_append_operand",
+        "releases": 33, "live": 0,
+        "source": COMMON + '''
+func string join(string source) {
+    string result = "left-";
+    return (result += borrowed(source));
+}
+func void exercise() {
+    string backing = "seed";
+    for (int i = 0; i < 8; i++) {
+        string text = "start-";
+        text += join(backing);
+        Console.WriteLine(text);
+    }
+    Console.WriteLine(backing);
+}
+exercise();
+''',
+        "output": "start-left-seed\n" * 8 + "seed\n",
+        "c": [argument_release("__dream_string_append", "&text,", "@entry@join(backing)"),
+              "return__dream_string_append(&result,@entry@borrowed(source));"],
+    },
     {
         "name": "identity_parameter_append_wrapper",
         "releases": 17, "live": 0,

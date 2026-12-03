@@ -311,6 +311,13 @@ return outside exception regions releases its other visible owned scalar
 string locals after concatenation, preserving the caller's argument. See the
 [direct identity append rule](../development/string-ownership.md#direct-identity-append-of-a-borrowed-parameter-p0115).
 
+If `joined(source)` declares one owned scalar string local and returns such an
+append, a complete `target += joined(source);` statement can consume its result.
+The target must be an owned scalar string. The append uses the target value
+after the call's arguments finish, installs the concatenation, and releases the
+factory result. The original borrowed backing stays live. See the
+[complete append rule](../development/string-ownership.md#complete-appends-with-a-join-from-an-identity-call-p0121).
+
 In `return (text += source);`, a synchronous string function outside exception
 regions can append an unchanged borrowed string parameter to an owned scalar
 string local. It releases the other visible owned scalar string locals after

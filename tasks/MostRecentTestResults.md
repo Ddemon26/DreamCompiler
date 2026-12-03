@@ -2,6 +2,36 @@
 
 **Date:** December 3, 2026 UTC
 
+**Pass:** P0121 - release borrowed identity joins after complete appends
+
+**Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.
+
+- [P0120 CI](https://github.com/Ddemon26/DreamCompiler/actions/runs/47064780292)
+  passed on Windows and Ubuntu at the verified parent SHA.
+- `zig build test` discovered **214** entries. **196 passed**, **18 skipped**,
+  and zero failed or errored (60.07s). Report
+  `test_results_20261203_070718_windows.json`. The new append fixture matched
+  six lines of exact output. All 213 previous outcomes matched P0120.
+- The focused Go append group passed **113** subtests (77.866s, `-count=1`).
+  In ordinary and imported module-entry compilation, the new case checked
+  **40,010** releases and an empty allocation registry before shutdown. It
+  exercised destination replacement, a once-only side effect, null operands,
+  independent caller backing, and a borrowed self-append.
+- The Windows Go quick protocol passed all **43** groups (172.907s, `-count=1`).
+- All **162** allocation probes passed (155.202s). The new probes measured 33
+  releases and zero live allocations per mode. All 160 earlier measurements
+  matched P0120.
+- The Windows build and Linux cross-build passed **15/15** steps each.
+  Python runner tests passed **5/5** (0.042s).
+
+See the [P0121 record](passes/P0121-release-borrowed-identity-append-operands.md).
+
+---
+
+## Historical P0120 checkpoint
+
+**Date:** December 3, 2026 UTC
+
 **Pass:** P0120 - release borrowed identity append joins after Console wrapper calls
 
 **Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.

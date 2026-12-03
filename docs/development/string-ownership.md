@@ -1832,3 +1832,21 @@ in ordinary and module-entry compilation. The module-entry case imports the
 factory and the two wrappers. Forwarding wrappers, conditional arguments, and
 append expressions that use the returned join require separate ownership
 proofs. See the [P0120 pass record](../../tasks/passes/P0120-release-borrowed-identity-append-wrappers.md).
+
+## Complete appends with a join from an identity call (P0121)
+
+A complete `target += joined(source);` statement on an owned scalar string
+uses the [P0116 factory proof](#scalar-initializers-that-adopt-a-join-from-an-identity-call-p0116).
+The call and its arguments evaluate once. The append reads the current target
+after argument evaluation, joins it with the original factory result, and
+installs the new value. The statement then releases the original factory join.
+Independent caller backing remains live. A null target or borrowed argument
+contributes empty text.
+
+The [Dream fixture](../../tests/basics/memory/owned_identity_parameter_append.dr)
+and [Go checks](../../codex/go/indexed_strings_test.go) exercise ordinary and
+module-entry compilation, including an imported factory, an argument that
+replaces the target, and a direct identity call that borrows the target itself.
+Append expressions inside initializers, Console arguments, or returns still
+need their own proof for this factory shape. See the
+[P0121 pass record](../../tasks/passes/P0121-release-borrowed-identity-append-operands.md).

@@ -1003,10 +1003,16 @@ either Console writer returns. Both modes check original pointer identity,
 release order, null input, once-only argument effects, and caller backing. See
 [P0120](passes/P0120-release-borrowed-identity-append-wrappers.md).
 
-Broader T011 remains open. Verify P0120 publication and native CI, then audit a
-complete scalar append statement `target += joined(source);`. Check the append
-reads both operands before cleanup, installs its own join, releases the factory
-join, and preserves independent caller backing in both compilation modes.
+P0121 releases the original factory join after `target += joined(source);`
+installs the concatenation in an owned scalar string. Both compilation modes
+check the post-argument target, once-only side effects, null operands, and
+independent caller backing. See
+[P0121](passes/P0121-release-borrowed-identity-append-operands.md).
+
+Broader T011 remains open. Verify P0121 publication and native CI, then audit
+`string snapshot = (target += joined(source));`. Check the post-argument
+target, release of the factory join, and independence of the snapshot and
+target in both compilation modes.
 Static pointer/array shape emission, class-parameter syntax and
 local/struct/nested/base receivers remain separate.
 Keep general borrowed/member/index/call/compound result lifetime and other caller
