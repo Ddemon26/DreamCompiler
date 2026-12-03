@@ -123,8 +123,9 @@
 | [P0119](P0119-print-borrowed-identity-appends.md) | 2026-12-03 | Release a borrowed identity append join after direct Console output | `Pass-ID: P0119` |
 | [P0120](P0120-release-borrowed-identity-append-wrappers.md) | 2026-12-03 | Release a borrowed identity append join after a proven Console wrapper returns | `Pass-ID: P0120` |
 | [P0121](P0121-release-borrowed-identity-append-operands.md) | 2026-12-03 | Release a borrowed identity append join after a complete scalar append statement | `Pass-ID: P0121` |
+| [P0122](P0122-release-borrowed-identity-snapshot-operands.md) | 2026-12-03 | Release a borrowed identity append join when an append initializes a scalar snapshot | `Pass-ID: P0122` |
 
-**Verify P0121 publication and native CI, then audit append expressions that consume the same returned joins and initialize a scalar snapshot.**
+**Verify P0122 publication and native CI, then audit direct Console output of append expressions that consume the same returned joins.**
 Verify current git history and delivery before allocating another ID.
 Allocate monotonically, never reuse a committed ID, and record a blocked attempt
 without presenting it as a delivered pass. A run that only reports a blocker need not

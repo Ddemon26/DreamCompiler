@@ -1847,6 +1847,22 @@ The [Dream fixture](../../tests/basics/memory/owned_identity_parameter_append.dr
 and [Go checks](../../codex/go/indexed_strings_test.go) exercise ordinary and
 module-entry compilation, including an imported factory, an argument that
 replaces the target, and a direct identity call that borrows the target itself.
-Append expressions inside initializers, Console arguments, or returns still
-need their own proof for this factory shape. See the
-[P0121 pass record](../../tasks/passes/P0121-release-borrowed-identity-append-operands.md).
+See the [P0121 pass record](../../tasks/passes/P0121-release-borrowed-identity-append-operands.md).
+
+## Snapshot initializers with a join from an identity call (P0122)
+
+In `string snapshot = (target += joined(source));`, the append can consume the
+original join under the [P0116 factory proof](#scalar-initializers-that-adopt-a-join-from-an-identity-call-p0116).
+The factory and its arguments evaluate once. The append reads the current target
+after argument evaluation, installs the concatenation, and releases the factory
+join. The initializer copies the new target into independently owned storage.
+Const scalar declarations and `for` header declarations use the same rule.
+
+The [Dream fixture](../../tests/basics/memory/owned_identity_parameter_append_initializer.dr)
+checks snapshot output after changing the target and target output after
+snapshot cleanup. The [Go checks](../../codex/go/indexed_strings_test.go) cover
+ordinary and imported calls, a null target and backing, and an argument that
+replaces the target. A direct identity operand can still borrow from the target.
+Console arguments, return expressions, and nested factory joins of this shape
+need separate ownership proofs. See the
+[P0122 pass record](../../tasks/passes/P0122-release-borrowed-identity-snapshot-operands.md).

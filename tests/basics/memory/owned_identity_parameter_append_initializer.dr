@@ -1,0 +1,54 @@
+// Expected: start-left-seed
+// Expected: start-left-seed!
+// Expected: newleft-new
+// Expected: 1
+// Expected: newleft-new
+// Expected: samesame
+// Expected: samesameleft-seed
+// Expected: left-
+// Expected: seed
+
+func string borrowed(string source) { return source; }
+
+func string joined(string source, int effect) {
+    string result = "left-";
+    return (result += borrowed(source));
+}
+
+func void exercise() {
+    string backing = "seed";
+    for (int i = 0; i < 10000; i++) {
+        string text = "start-";
+        {
+            string snapshot = (text += joined(backing, 0));
+            text += "!";
+            if (i == 9999) Console.WriteLine(snapshot);
+        }
+        if (i == 9999) Console.WriteLine(text);
+    }
+
+    string changed = "old";
+    int count = 0;
+    {
+        const string snapshot = (changed += joined((changed = "new"), count++));
+        Console.WriteLine(snapshot);
+        Console.WriteLine(count);
+    }
+    Console.WriteLine(changed);
+
+    string alias = "same";
+    string borrowedCopy = (alias += borrowed(alias));
+    for (string header = (alias += joined(backing, 0)); false; ) {
+        Console.WriteLine("unexpected");
+    }
+    Console.WriteLine(borrowedCopy);
+    Console.WriteLine(alias);
+
+    string empty;
+    string absent;
+    string fromNull = (empty += joined(absent, 0));
+    Console.WriteLine(fromNull);
+    Console.WriteLine(backing);
+}
+
+exercise();

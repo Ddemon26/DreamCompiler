@@ -1009,10 +1009,16 @@ check the post-argument target, once-only side effects, null operands, and
 independent caller backing. See
 [P0121](passes/P0121-release-borrowed-identity-append-operands.md).
 
-Broader T011 remains open. Verify P0121 publication and native CI, then audit
-`string snapshot = (target += joined(source));`. Check the post-argument
-target, release of the factory join, and independence of the snapshot and
-target in both compilation modes.
+P0122 releases the original factory join in
+`string snapshot = (target += joined(source));`. Checks exercise replacement
+during argument evaluation, const and loop-header declarations, and independent
+snapshot and target storage in ordinary and imported calls. See
+[P0122](passes/P0122-release-borrowed-identity-snapshot-operands.md).
+
+Broader T011 remains open. Verify P0122 publication and native CI, then audit
+`Console.Write(target += joined(source));` and `Console.WriteLine` with the same
+operand. Check the factory join's release, once-only argument evaluation, and
+continued use of the updated target in both modes.
 Static pointer/array shape emission, class-parameter syntax and
 local/struct/nested/base receivers remain separate.
 Keep general borrowed/member/index/call/compound result lifetime and other caller

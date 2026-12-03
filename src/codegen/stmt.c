@@ -1070,7 +1070,8 @@ void cg_emit_stmt(CGCtx *ctx, COut *b, Node *n, const char *src_file) {
                           copies_string_initializer(n->as.var_decl.init) &&
                           !proves_string_call_result(ctx, n->as.var_decl.init, 4, true);
         Node *init = n->as.var_decl.init;
-        Node *append_slot = copy_string ? owned_factory_append_slot(ctx, init, 4, false) : NULL;
+        // Release a proven factory's append operand while keeping a separate snapshot.
+        Node *append_slot = copy_string ? owned_factory_append_slot(ctx, init, 4, true) : NULL;
         if (copy_string) c_out_write(b, "dream_string_copy(");
         if (append_slot) {
           emit_owned_factory_append(ctx, b, append_slot, init->as.bin.rhs);

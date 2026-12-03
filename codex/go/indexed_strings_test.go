@@ -604,14 +604,15 @@ func TestCompiler_AppendedStrings(t *testing.T) {
 		}, "A+B\nnewnewB\n1\nnewnewBnewnewB\n", true)
 	})
 
+	withIdentityJoinImports := func(program string) (string, string) {
+		factories, exercise, _ := strings.Cut(program, "func void exercise()")
+		exercise = strings.NewReplacer("joined(", "labels.joined(",
+			"borrowed(", "labels.borrowed(").Replace(exercise)
+		return "import labels;\nfunc void exercise()" + exercise,
+			"module labels;\n" + strings.ReplaceAll(factories, "\nfunc string ", "\nexport func string ")
+	}
+
 	t.Run("borrowed_identity_join_operand", func(t *testing.T) {
-		withImports := func(program string) (string, string) {
-			factories, exercise, _ := strings.Cut(program, "func void exercise()")
-			exercise = strings.NewReplacer("joined(", "labels.joined(",
-				"borrowed(", "labels.borrowed(").Replace(exercise)
-			return "import labels;\nfunc void exercise()" + exercise,
-				"module labels;\n" + strings.ReplaceAll(factories, "\nfunc string ", "\nexport func string ")
-		}
 		// Four releases per repeated append, one for backing, six for changed
 		// (including its argument replacement and self-append), and three for empty.
 		checkStorageOwnershipWithModule(t, "owned_identity_parameter_append.dr", 40010, []string{
@@ -620,7 +621,23 @@ func TestCompiler_AppendedStrings(t *testing.T) {
 			`{constchar*dreamOwnedArgument0=@module@joined(__dream_string_assign(&changed,"new"),(count++));__dream_string_append(&changed,dreamOwnedArgument0);dr_release((void*)dreamOwnedArgument0);}`,
 			`__dream_string_append(&changed,@module@borrowed(changed));`,
 			`{constchar*dreamOwnedArgument0=@module@joined(absent,0);__dream_string_append(&empty,dreamOwnedArgument0);dr_release((void*)dreamOwnedArgument0);}`,
-		}, "start-left-seed\nnewleft-new\n1\nnewleft-newnewleft-new\nleft-\nseed\n", 0, withImports)
+		}, "start-left-seed\nnewleft-new\n1\nnewleft-newnewleft-new\nleft-\nseed\n", 0, withIdentityJoinImports)
+	})
+
+	t.Run("borrowed_identity_join_initializer", func(t *testing.T) {
+		// Six releases per repeated initializer and target update, six for
+		// changed, seven for alias and the header, four for empty and fromNull,
+		// and one for backing.
+		checkStorageOwnershipWithModule(t, "owned_identity_parameter_append_initializer.dr", 60018, []string{
+			`return__dream_string_append(&result,@module@borrowed(source));`,
+			`snapshot=dream_string_copy(__dream_string_append_owned(&text,@module@joined(backing,0)));`,
+			`__dream_string_append(&text,"!");`, `dr_release(snapshot);}`,
+			`constchar*snapshot=dream_string_copy(__dream_string_append_owned(&changed,@module@joined(__dream_string_assign(&changed,"new"),(count++))));`,
+			`borrowedCopy=dream_string_copy(__dream_string_append(&alias,@module@borrowed(alias)));`,
+			`header=dream_string_copy(__dream_string_append_owned(&alias,@module@joined(backing,0)));`,
+			`}dr_release(header);}`,
+			`fromNull=dream_string_copy(__dream_string_append_owned(&empty,@module@joined(absent,0)));`,
+		}, "start-left-seed\nstart-left-seed!\nnewleft-new\n1\nnewleft-new\nsamesame\nsamesameleft-seed\nleft-\nseed\n", 0, withIdentityJoinImports)
 	})
 
 	t.Run("nested_join_operand", func(t *testing.T) {
