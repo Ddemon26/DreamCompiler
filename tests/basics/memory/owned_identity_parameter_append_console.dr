@@ -1,0 +1,49 @@
+// Expected: prefix-seed|
+// Expected: prefix-seed!
+// Expected: newnew
+// Expected: 1
+// Expected: newnew
+// Expected: []
+// Expected: samesame
+// Expected: samesame
+// Expected: seed
+
+func string borrowed(string source) { return source; }
+
+func string joined(string source, int effect) {
+    string result = "";
+    return (result += borrowed(source));
+}
+
+func void exercise() {
+    string backing = "seed";
+    for (int i = 0; i < 10000; i++) {
+        string text = "";
+        Console.Write(text += joined("", 0));
+    }
+
+    string target = "prefix-";
+    Console.Write(target += joined(backing, 0));
+    Console.WriteLine("|");
+    target += "!";
+    Console.WriteLine(target);
+
+    string changed = "old";
+    int count = 0;
+    if (true) Console.WriteLine(changed += joined((changed = "new"), count++));
+    Console.WriteLine(count);
+    Console.WriteLine(changed);
+
+    string empty;
+    string absent;
+    Console.Write("[");
+    Console.Write(empty += joined(absent, 0));
+    Console.WriteLine("]");
+
+    string alias = "same";
+    Console.WriteLine(alias += borrowed(alias));
+    Console.WriteLine(alias);
+    Console.WriteLine(backing);
+}
+
+exercise();

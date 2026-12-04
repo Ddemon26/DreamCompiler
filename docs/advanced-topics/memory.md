@@ -44,7 +44,9 @@ An append that directly initializes a scalar string can also release an eligible
 operand with [up to four returned appends](../development/string-ownership.md#append-initializers-with-four-returned-appends-p0101).
 An append printed directly by either Console writer releases an eligible final
 join from [up to four returned appends](../development/string-ownership.md#console-output-of-appends-with-four-returned-appends-p0102)
-before the writer reads the new value.
+before the writer reads the new value. This also covers a [factory that appends
+an identity call on its borrowed string parameter](../development/string-ownership.md#console-output-of-appends-with-a-join-from-an-identity-call-p0123).
+The destination keeps the printed value.
 An append that supplies the argument to a proven Console wrapper can release
 an eligible final join from [up to four returned appends](../development/string-ownership.md#console-wrapper-append-arguments-with-four-returned-appends-p0103)
 before the wrapper runs. The destination keeps the concatenation.

@@ -1,5 +1,34 @@
 # Most Recent Test Results - DreamCompiler
 
+**Date:** December 4, 2026 UTC
+
+**Pass:** P0123 - release borrowed identity joins in appends printed by Console
+
+**Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.
+
+- [P0122 CI](https://github.com/Ddemon26/DreamCompiler/actions/runs/47193088488)
+  passed on Windows and Ubuntu at the verified parent SHA.
+- `zig build test` discovered **216** entries. **198 passed**, **18 skipped**,
+  and zero failed or errored (84.07s). Report
+  `test_results_20261203_190603_windows.json`. The new Console fixture matched
+  nine output lines. All 215 earlier outcomes matched P0122.
+- Four focused Go append cases passed in both compilation modes (13.273s,
+  `-count=1`). The new case checked **40,016** releases and an empty registry
+  before shutdown in each mode. Tests covered both writers, target replacement
+  during once-only argument evaluation, and the target's continued use.
+- The Windows Go quick protocol passed all **43** groups (286.373s, `-count=1`).
+- All **166** allocation probes passed (228.166s). After 16 appends per mode,
+  the new probes measured 57 releases and zero live allocations. All 164 prior
+  measurements matched P0122.
+- The Windows build and Linux cross-build passed **15/15** steps each.
+  Python runner tests passed **5/5** (0.071s).
+
+See the [P0123 record](passes/P0123-print-appends-with-borrowed-identity-joins.md).
+
+---
+
+## Historical P0122 checkpoint
+
 **Date:** December 3, 2026 UTC
 
 **Pass:** P0122 - release borrowed identity joins in snapshot initializers

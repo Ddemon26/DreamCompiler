@@ -640,6 +640,21 @@ func TestCompiler_AppendedStrings(t *testing.T) {
 		}, "start-left-seed\nstart-left-seed!\nnewleft-new\n1\nnewleft-new\nsamesame\nsamesameleft-seed\nleft-\nseed\n", 0, withIdentityJoinImports)
 	})
 
+	t.Run("borrowed_identity_join_console", func(t *testing.T) {
+		// Four releases per repeated append, five each for target and changed,
+		// three for empty, two for alias, and one for backing.
+		checkStorageOwnershipWithModule(t, "owned_identity_parameter_append_console.dr", 40016, []string{
+			`char*joined=__dream_string_append(slot,text);dr_release((void*)text);returnjoined;`,
+			`return__dream_string_append(&result,@module@borrowed(source));`,
+			`dr_console_write(__dream_string_append_owned(&text,@module@joined("",0)));`,
+			`dr_console_write(__dream_string_append_owned(&target,@module@joined(backing,0)));`,
+			`__dream_string_append(&target,"!");`, `dr_console_writeln(target);`,
+			`dr_console_writeln(__dream_string_append_owned(&changed,@module@joined(__dream_string_assign(&changed,"new"),(count++))));`,
+			`dr_console_write(__dream_string_append_owned(&empty,@module@joined(absent,0)));`,
+			`dr_console_writeln(__dream_string_append(&alias,@module@borrowed(alias)));`,
+		}, "prefix-seed|\nprefix-seed!\nnewnew\n1\nnewnew\n[]\nsamesame\nsamesame\nseed\n", 0, withIdentityJoinImports)
+	})
+
 	t.Run("nested_join_operand", func(t *testing.T) {
 		// Seven releases per append, plus one for the argument's replacement
 		// and one for the borrowed self-append.

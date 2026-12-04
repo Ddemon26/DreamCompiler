@@ -1863,6 +1863,23 @@ checks snapshot output after changing the target and target output after
 snapshot cleanup. The [Go checks](../../codex/go/indexed_strings_test.go) cover
 ordinary and imported calls, a null target and backing, and an argument that
 replaces the target. A direct identity operand can still borrow from the target.
-Console arguments, return expressions, and nested factory joins of this shape
+Wrapper arguments, return expressions, and nested factory joins of this shape
 need separate ownership proofs. See the
 [P0122 pass record](../../tasks/passes/P0122-release-borrowed-identity-snapshot-operands.md).
+
+## Console output of appends with a join from an identity call (P0123)
+
+In a complete `Console.Write(target += joined(source));` or
+`Console.WriteLine(target += joined(source));` statement, the append uses the
+[P0116 factory proof](#scalar-initializers-that-adopt-a-join-from-an-identity-call-p0116)
+when `target` is an owned scalar string. The append evaluates the factory and its
+arguments once, reads the current target, installs the concatenation, and releases
+the original factory join before the writer reads the new value. The target owns
+the printed value and can be read or updated after the writer returns.
+
+The [Dream fixture](../../tests/basics/memory/owned_identity_parameter_append_console.dr)
+and [Go checks](../../codex/go/indexed_strings_test.go) cover both writers in
+ordinary and module-entry compilation, including an imported factory, an argument
+that replaces the target, a null target and backing, and a direct identity operand
+that borrows from the target. See the
+[P0123 pass record](../../tasks/passes/P0123-print-appends-with-borrowed-identity-joins.md).

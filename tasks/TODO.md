@@ -1015,10 +1015,15 @@ during argument evaluation, const and loop-header declarations, and independent
 snapshot and target storage in ordinary and imported calls. See
 [P0122](passes/P0122-release-borrowed-identity-snapshot-operands.md).
 
-Broader T011 remains open. Verify P0122 publication and native CI, then audit
-`Console.Write(target += joined(source));` and `Console.WriteLine` with the same
-operand. Check the factory join's release, once-only argument evaluation, and
-continued use of the updated target in both modes.
+P0123 releases the original factory join before either direct Console writer
+prints `target += joined(source)`. Checks cover once-only argument evaluation,
+continued target use, null inputs, and imported factories. See
+[P0123](passes/P0123-print-appends-with-borrowed-identity-joins.md).
+
+Broader T011 remains open. Verify P0123 publication and native CI, then audit
+`view(target += joined(source));` for proven wrappers for `Console.Write` and
+`Console.WriteLine`. Check the same original join's release, once-only argument
+evaluation, and continued use of the updated target in both modes.
 Static pointer/array shape emission, class-parameter syntax and
 local/struct/nested/base receivers remain separate.
 Keep general borrowed/member/index/call/compound result lifetime and other caller

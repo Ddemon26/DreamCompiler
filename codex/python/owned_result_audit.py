@@ -74,6 +74,7 @@ P0119 releases the same join after either direct Console writer returns.
 P0120 releases the same join after either proven Console wrapper returns.
 P0121 releases the same join after a complete append statement consumes it.
 P0122 releases the same join when the append initializes a scalar snapshot.
+P0123 releases the same join when either direct Console writer prints the append.
 The real generated C, allocator and unchanged checked harness are used throughout.
 """
 
@@ -122,6 +123,32 @@ func string fourth() {
 
 
 CASES = [
+    {
+        "name": "identity_parameter_join_append_console",
+        "releases": 57, "live": 0,
+        "source": COMMON + '''
+func string join(string source) {
+    string result = "left-";
+    return (result += borrowed(source));
+}
+func void exercise() {
+    string backing = "seed";
+    for (int i = 0; i < 8; i++) {
+        string text = "start-";
+        Console.Write(text += join(backing));
+        Console.Write("|");
+        Console.WriteLine(text += join(backing));
+        Console.WriteLine(text);
+    }
+    Console.WriteLine(backing);
+}
+exercise();
+''',
+        "output": ("start-left-seed|start-left-seedleft-seed\nstart-left-seedleft-seed\n" * 8) + "seed\n",
+        "c": ["dr_console_write(__dream_string_append_owned(&text,@entry@join(backing)));",
+              "dr_console_writeln(__dream_string_append_owned(&text,@entry@join(backing)));",
+              "return__dream_string_append(&result,@entry@borrowed(source));"],
+    },
     {
         "name": "identity_parameter_join_snapshot",
         "releases": 49, "live": 0,
