@@ -855,10 +855,6 @@ static int proves_string_call_result(CGCtx *ctx, Node *call, int append_depth,
          string_factory_result(fn, append_depth, allow_borrowed_append);
 }
 
-static int adopts_string_call_result(CGCtx *ctx, Node *call, int append_depth) {
-  return proves_string_call_result(ctx, call, append_depth, false);
-}
-
 static Node *owned_string_append_slot(CGCtx *ctx, Node *expr) {
   if (!expr || expr->kind != ND_BINOP || expr->as.bin.op != TK_PLUSEQ ||
       expr->as.bin.lhs->kind != ND_IDENT) return NULL;
@@ -1197,7 +1193,7 @@ void cg_emit_stmt(CGCtx *ctx, COut *b, Node *n, const char *src_file) {
       const VarBinding *destination = owned_string_result(ctx, slot);
       if (destination) {
         Node *operand = expr->as.bin.rhs;
-        if (adopts_string_call_result(ctx, operand, 4)) {
+        if (proves_string_call_result(ctx, operand, 4, true)) {
           consuming_slot = slot;
           append_result = destination;
         } else if (is_scoped_string_append_operand(ctx, operand)) {

@@ -673,6 +673,26 @@ func TestCompiler_AppendedStrings(t *testing.T) {
 		}, "start-seed|\nstart-seed!\nnewnew\n1\nnewnew\n[]\nsamesame\nsamesame\nkeep-seed\nextra\nkeep-seed\nseed\n", 1, withIdentityJoinImports)
 	})
 
+	t.Run("borrowed_identity_join_return", func(t *testing.T) {
+		withReturnImports := func(program string) (string, string) {
+			entry, module := withIdentityJoinImports(program)
+			entry = strings.NewReplacer("combine(", "labels.combine(",
+				"combineEmpty(", "labels.combineEmpty(").Replace(entry)
+			return entry, module
+		}
+		// The three returns release four, five, and two allocations.
+		// Caller cleanup and replacement release three more. The outer joins
+		// remain live under the existing caller policy.
+		checkStorageOwnershipWithModule(t, "owned_identity_parameter_append_return.dr", 14, []string{
+			`return__dream_string_append(&result,@module@borrowed(source));`,
+			`{constchar*__dream_return_0=__dream_string_append_owned(&target,@module@joined(__dream_string_assign(&target,"new"),@module@mark()));dr_release(spare);return__dream_return_0;}`,
+			`{constchar*__dream_return_0=__dream_string_append_owned(&target,@module@joined(spare,0));dr_release(spare);return__dream_return_0;}`,
+			`return__dream_string_append_owned(&target,@module@joined(suffix,0));`,
+			`snapshot=dream_string_copy(@module@combine(backing,0));`,
+			`dr_console_writeln(@module@combine(backing,1));`,
+		}, "start-seed\nstart-seed!\nonce\nnewnew\n[]\nseed\n", 3, withReturnImports, `dr_release(suffix);`)
+	})
+
 	t.Run("nested_join_operand", func(t *testing.T) {
 		// Seven releases per append, plus one for the argument's replacement
 		// and one for the borrowed self-append.

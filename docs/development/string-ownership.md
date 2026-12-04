@@ -1902,3 +1902,21 @@ direct identity operand that borrows the target. The module-entry test imports
 the factory and wrappers. A wrapper with a second statement keeps the fallback
 append path. See the
 [P0124 pass record](../../tasks/passes/P0124-release-borrowed-identity-joins-in-wrapper-appends.md).
+
+## Direct append returns with a join from an identity call (P0125)
+
+In a synchronous string function, `return (target += joined(source));`
+uses the [P0116 factory proof](#scalar-initializers-that-adopt-a-join-from-an-identity-call-p0116)
+when `target` is an owned scalar local and the return is outside an active
+exception scope. The factory and its arguments evaluate once. The append
+reads the current target, installs the concatenation, and releases the
+original factory join. The return then releases other eligible locals and
+preserves the concatenation for the caller.
+
+The [Dream fixture](../../tests/basics/memory/owned_identity_parameter_append_return.dr)
+and [Go checks](../../codex/go/indexed_strings_test.go) cover target replacement
+during argument evaluation, a null target and source, and caller use of the
+returned value after cleanup. The module-entry test imports the returning
+functions and their helpers. Callers of a factory that returns this second
+join still use the existing consumption paths. See the
+[P0125 pass record](../../tasks/passes/P0125-release-borrowed-identity-joins-in-append-returns.md).

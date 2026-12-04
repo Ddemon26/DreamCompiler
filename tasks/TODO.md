@@ -1026,10 +1026,16 @@ arguments, continued target use, imported wrappers and factories, and the
 fallback path for a wrapper with a second statement. See
 [P0124](passes/P0124-release-borrowed-identity-joins-in-wrapper-appends.md).
 
-Broader T011 remains open. Verify P0124 publication and native CI, then audit
-`return (target += joined(source));` in a synchronous string function with an
-owned local `target`. Check release of the original operand, once-only argument
-evaluation, and continued caller use of the returned concatenation in both
+P0125 releases the original factory join in `return (target += joined(source));`
+when a synchronous string function appends into an owned scalar local. Both
+compilation modes check once-only arguments, cleanup of other owned locals, and
+continued caller use of the returned concatenation. See
+[P0125](passes/P0125-release-borrowed-identity-joins-in-append-returns.md).
+
+Broader T011 remains open. Verify P0125 publication and native CI, then audit a
+direct scalar initializer from a two-statement factory that returns an append
+of the P0116 factory. Check whether the initializer can adopt the second join
+while the first join is released and the borrowed backing survives in both
 compilation modes.
 Static pointer/array shape emission, class-parameter syntax and
 local/struct/nested/base receivers remain separate.

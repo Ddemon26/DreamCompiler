@@ -1,0 +1,47 @@
+// Expected: start-seed
+// Expected: start-seed!
+// Expected: once
+// Expected: newnew
+// Expected: []
+// Expected: seed
+
+func string borrowed(string source) { return source; }
+
+func string joined(string source, int effect) {
+    string result = "";
+    return (result += borrowed(source));
+}
+
+func int mark() {
+    Console.WriteLine("once");
+    return 0;
+}
+
+func string combine(string suffix, bool replace) {
+    string target = "start-";
+    string spare = suffix;
+    if (replace) return (target += joined((target = "new"), mark()));
+    return (target += joined(spare, 0));
+}
+
+func string combineEmpty(string suffix) {
+    string target;
+    return (target += joined(suffix, 0));
+}
+
+func void exercise() {
+    string backing = "seed";
+    string snapshot = combine(backing, false);
+    Console.WriteLine(snapshot);
+    snapshot += "!";
+    Console.WriteLine(snapshot);
+    Console.WriteLine(combine(backing, true));
+
+    string absent;
+    Console.Write("[");
+    Console.Write(combineEmpty(absent));
+    Console.WriteLine("]");
+    Console.WriteLine(backing);
+}
+
+exercise();
