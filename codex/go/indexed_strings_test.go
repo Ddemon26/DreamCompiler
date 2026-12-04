@@ -605,11 +605,12 @@ func TestCompiler_AppendedStrings(t *testing.T) {
 	})
 
 	withIdentityJoinImports := func(program string) (string, string) {
-		factories, exercise, _ := strings.Cut(program, "func void exercise()")
+		helpers, exercise, _ := strings.Cut(program, "func void exercise()")
 		exercise = strings.NewReplacer("joined(", "labels.joined(",
-			"borrowed(", "labels.borrowed(").Replace(exercise)
+			"borrowed(", "labels.borrowed(", "showText(", "labels.showText(",
+			"view(", "labels.view(", "viewExtra(", "labels.viewExtra(").Replace(exercise)
 		return "import labels;\nfunc void exercise()" + exercise,
-			"module labels;\n" + strings.ReplaceAll(factories, "\nfunc string ", "\nexport func string ")
+			"module labels;\n" + strings.ReplaceAll(helpers, "\nfunc ", "\nexport func ")
 	}
 
 	t.Run("borrowed_identity_join_operand", func(t *testing.T) {
@@ -653,6 +654,23 @@ func TestCompiler_AppendedStrings(t *testing.T) {
 			`dr_console_write(__dream_string_append_owned(&empty,@module@joined(absent,0)));`,
 			`dr_console_writeln(__dream_string_append(&alias,@module@borrowed(alias)));`,
 		}, "prefix-seed|\nprefix-seed!\nnewnew\n1\nnewnew\n[]\nsamesame\nsamesame\nseed\n", 0, withIdentityJoinImports)
+	})
+
+	t.Run("borrowed_identity_join_wrapper_append", func(t *testing.T) {
+		// Four releases per repeated append, five each for target and changed,
+		// three each for empty and fallback, two for alias, and one for backing.
+		// The extra-statement wrapper leaves its factory operand live.
+		checkStorageOwnershipWithModule(t, "owned_identity_parameter_append_wrapper.dr", 40019, []string{
+			`char*joined=__dream_string_append(slot,text);dr_release((void*)text);returnjoined;`,
+			`return__dream_string_append(&result,@module@borrowed(source));`,
+			`@module@showText(__dream_string_append_owned(&text,@module@joined("",0)));`,
+			`@module@showText(__dream_string_append_owned(&target,@module@joined(backing,0)));`,
+			`__dream_string_append(&target,"!");`, `dr_console_writeln(target);`,
+			`@module@view(__dream_string_append_owned(&changed,@module@joined(__dream_string_assign(&changed,"new"),(count++))));`,
+			`@module@showText(__dream_string_append_owned(&empty,@module@joined(absent,0)));`,
+			`@module@view(__dream_string_append(&alias,@module@borrowed(alias)));`,
+			`@module@viewExtra(__dream_string_append(&fallback,@module@joined(backing,0)));`,
+		}, "start-seed|\nstart-seed!\nnewnew\n1\nnewnew\n[]\nsamesame\nsamesame\nkeep-seed\nextra\nkeep-seed\nseed\n", 1, withIdentityJoinImports)
 	})
 
 	t.Run("nested_join_operand", func(t *testing.T) {

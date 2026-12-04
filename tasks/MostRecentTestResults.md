@@ -2,6 +2,35 @@
 
 **Date:** December 4, 2026 UTC
 
+**Pass:** P0124 - release borrowed identity joins in Console wrapper appends
+
+**Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.
+
+- [P0123 CI](https://github.com/Ddemon26/DreamCompiler/actions/runs/47250221069)
+  passed on Windows and Ubuntu at the verified parent SHA.
+- `zig build test` discovered **217** entries. **199 passed**, **18 skipped**,
+  and zero failed or errored (50.62s). Report
+  `test_results_20261204_010202_windows.json`. The new wrapper fixture matched
+  12 output lines. All 216 earlier outcomes matched P0123.
+- Five focused Go append cases passed in both compilation modes (9.680s,
+  `-count=1`). The new case checked **40,019** releases per mode. It covered
+  both writers, once-only factory arguments, target replacement, continued
+  target use, and one retained join from the fallback wrapper.
+- The Windows Go quick protocol passed all **43** groups (173.453s, `-count=1`).
+- All **168** allocation probes passed (150.574s). The new probes measured
+  57 releases and zero live allocations after 16 wrapper calls per mode. All
+  166 earlier measurements matched P0123.
+- The Windows build and Linux cross-build passed **15/15** steps each.
+  Python runner tests passed **5/5** (0.043s).
+
+See the [P0124 record](passes/P0124-release-borrowed-identity-joins-in-wrapper-appends.md).
+
+---
+
+## Historical P0123 checkpoint
+
+**Date:** December 4, 2026 UTC
+
 **Pass:** P0123 - release borrowed identity joins in appends printed by Console
 
 **Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.

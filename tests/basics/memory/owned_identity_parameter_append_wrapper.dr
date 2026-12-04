@@ -1,0 +1,63 @@
+// Expected: start-seed|
+// Expected: start-seed!
+// Expected: newnew
+// Expected: 1
+// Expected: newnew
+// Expected: []
+// Expected: samesame
+// Expected: samesame
+// Expected: keep-seed
+// Expected: extra
+// Expected: keep-seed
+// Expected: seed
+
+func string borrowed(string source) { return source; }
+
+func string joined(string source, int effect) {
+    string result = "";
+    return (result += borrowed(source));
+}
+
+func void showText(string source) { Console.Write(source); }
+func void view(string source) { Console.WriteLine(source); }
+func void viewExtra(string source) {
+    Console.WriteLine(source);
+    Console.WriteLine("extra");
+}
+
+func void exercise() {
+    string backing = "seed";
+    for (int i = 0; i < 10000; i++) {
+        string text = "";
+        showText(text += joined("", 0));
+    }
+
+    string target = "start-";
+    showText(target += joined(backing, 0));
+    Console.WriteLine("|");
+    target += "!";
+    Console.WriteLine(target);
+
+    string changed = "old";
+    int count = 0;
+    if (true) view(changed += joined((changed = "new"), count++));
+    Console.WriteLine(count);
+    Console.WriteLine(changed);
+
+    string empty;
+    string absent;
+    Console.Write("[");
+    showText(empty += joined(absent, 0));
+    Console.WriteLine("]");
+
+    string alias = "same";
+    view(alias += borrowed(alias));
+    Console.WriteLine(alias);
+
+    string fallback = "keep-";
+    viewExtra(fallback += joined(backing, 0));
+    Console.WriteLine(fallback);
+    Console.WriteLine(backing);
+}
+
+exercise();

@@ -1020,10 +1020,17 @@ prints `target += joined(source)`. Checks cover once-only argument evaluation,
 continued target use, null inputs, and imported factories. See
 [P0123](passes/P0123-print-appends-with-borrowed-identity-joins.md).
 
-Broader T011 remains open. Verify P0123 publication and native CI, then audit
-`view(target += joined(source));` for proven wrappers for `Console.Write` and
-`Console.WriteLine`. Check the same original join's release, once-only argument
-evaluation, and continued use of the updated target in both modes.
+P0124 releases the original factory join before a proven wrapper for either
+Console writer receives `target += joined(source)`. Checks cover once-only
+arguments, continued target use, imported wrappers and factories, and the
+fallback path for a wrapper with a second statement. See
+[P0124](passes/P0124-release-borrowed-identity-joins-in-wrapper-appends.md).
+
+Broader T011 remains open. Verify P0124 publication and native CI, then audit
+`return (target += joined(source));` in a synchronous string function with an
+owned local `target`. Check release of the original operand, once-only argument
+evaluation, and continued caller use of the returned concatenation in both
+compilation modes.
 Static pointer/array shape emission, class-parameter syntax and
 local/struct/nested/base receivers remain separate.
 Keep general borrowed/member/index/call/compound result lifetime and other caller

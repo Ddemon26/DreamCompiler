@@ -1883,3 +1883,22 @@ ordinary and module-entry compilation, including an imported factory, an argumen
 that replaces the target, a null target and backing, and a direct identity operand
 that borrows from the target. See the
 [P0123 pass record](../../tasks/passes/P0123-print-appends-with-borrowed-identity-joins.md).
+
+## Console wrapper append arguments with a join from an identity call (P0124)
+
+A complete `view(target += joined(source));` statement uses the
+[P0116 factory proof](#scalar-initializers-that-adopt-a-join-from-an-identity-call-p0116)
+when `target` is an owned scalar string and `view` passes the
+[Console wrapper proof](owned-call-argument.md#p0056-implementation-boundary).
+The factory and its arguments evaluate once. The append reads the current
+target, installs the concatenation, and releases the original factory join
+before passing the new value to the wrapper. The target keeps the concatenation
+after the wrapper returns.
+
+The [Dream fixture](../../tests/basics/memory/owned_identity_parameter_append_wrapper.dr)
+and [Go checks](../../codex/go/indexed_strings_test.go) cover wrappers for both
+writers, target replacement during argument evaluation, null backing, and a
+direct identity operand that borrows the target. The module-entry test imports
+the factory and wrappers. A wrapper with a second statement keeps the fallback
+append path. See the
+[P0124 pass record](../../tasks/passes/P0124-release-borrowed-identity-joins-in-wrapper-appends.md).
