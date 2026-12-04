@@ -1032,11 +1032,16 @@ compilation modes check once-only arguments, cleanup of other owned locals, and
 continued caller use of the returned concatenation. See
 [P0125](passes/P0125-release-borrowed-identity-joins-in-append-returns.md).
 
-Broader T011 remains open. Verify P0125 publication and native CI, then audit a
-direct scalar initializer from a two-statement factory that returns an append
-of the P0116 factory. Check whether the initializer can adopt the second join
-while the first join is released and the borrowed backing survives in both
-compilation modes.
+P0126 lets a direct scalar initializer adopt the second join from a two-statement
+factory that returns an append of the P0116 factory. The outer return releases
+the first join. Both compilation modes check that the original second join is
+released and the caller's backing survives. See
+[P0126](passes/P0126-adopt-second-identity-join-in-initializers.md).
+
+Broader T011 remains open. Verify P0126 publication and native CI, then audit
+complete assignment of the second join to an owned scalar target. Check
+adoption, release of the old target after RHS evaluation, and caller backing
+in both compilation modes.
 Static pointer/array shape emission, class-parameter syntax and
 local/struct/nested/base receivers remain separate.
 Keep general borrowed/member/index/call/compound result lifetime and other caller

@@ -134,12 +134,27 @@ int main(void) {
     DREAM_BORROWED_APPEND_PROBE(NULL);
     assert(join == NULL && same_text_destination == NULL && dr_head == NULL);
     assert(copies == 10002 && joins == 10001 && releases == 20003);
+    copies = joins = releases = peak = 0;
+    backing = checked_copy("backing");
+    append_result = "outer-seed-backing";
+    for (size_t i = 0; i < 10000; i++) {
+        assert(DREAM_NESTED_BORROWED_APPEND_PROBE(backing) == 1);
+        assert(join == NULL && dr_head && dr_head->next == NULL);
+        assert((void *)(dr_head + 1) == backing && dr_head->refcount == 1);
+        assert(strcmp(backing, "backing") == 0);
+        assert(copies == 1 + 2 * (i + 1) && joins == 2 * (i + 1) && releases == 4 * (i + 1));
+    }
+    checked_release(backing);
+    append_result = "outer-seed-";
+    assert(DREAM_NESTED_BORROWED_APPEND_PROBE(NULL) == 1);
+    assert(join == NULL && dr_head == NULL);
+    assert(copies == 20003 && joins == 20002 && releases == 40005);
     append_result = NULL;
     copies = joins = releases = peak = 0;
     assert(dream_entry_main() == 0);
     assert(copies == DREAM_EXPECTED_COPIES);
-    // One each from joined() and joinedBorrowed(), three from tripleJoin(), four from fourthJoin().
-    assert(joins == 9 && releases == copies + joins - 1);
+    // Two joins from joinedTwice(), with nine joins from the other factories.
+    assert(joins == 11 && releases == copies + joins - 1);
     assert(dr_head == NULL);
     return 0;
 }

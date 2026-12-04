@@ -15,6 +15,8 @@ can adopt a proven factory result with
 [up to four returned appends](../development/string-ownership.md#scalar-initializers-that-adopt-four-returned-appends-p0095).
 It can also adopt a [returned append of a borrowed string parameter](../development/string-ownership.md#scalar-initializers-that-adopt-a-join-from-an-identity-call-p0116)
 when the append reads the parameter through a proven identity function.
+It can also adopt a [second join](../development/string-ownership.md#scalar-initializers-that-adopt-a-second-join-from-an-identity-call-p0126)
+from a factory that appends the first factory's result and releases that first join.
 A complete `=` assignment to an owned scalar string can adopt a proven factory result
 with [up to four returned appends](../development/string-ownership.md#complete-assignments-that-adopt-four-returned-appends-p0096).
 It can also adopt a [returned identity-call append](../development/string-ownership.md#complete-assignments-that-adopt-a-join-from-an-identity-call-p0117).

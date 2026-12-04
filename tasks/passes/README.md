@@ -127,8 +127,9 @@
 | [P0123](P0123-print-appends-with-borrowed-identity-joins.md) | 2026-12-04 | Release a borrowed identity append join before direct Console output of the concatenation | `Pass-ID: P0123` |
 | [P0124](P0124-release-borrowed-identity-joins-in-wrapper-appends.md) | 2026-12-04 | Release a borrowed identity append join before passing the concatenation to a proven Console wrapper | `Pass-ID: P0124` |
 | [P0125](P0125-release-borrowed-identity-joins-in-append-returns.md) | 2026-12-04 | Release a borrowed identity append join in a directly returned append | `Pass-ID: P0125` |
+| [P0126](P0126-adopt-second-identity-join-in-initializers.md) | 2026-12-04 | Adopt a second join over a borrowed identity append in direct scalar initializers | `Pass-ID: P0126` |
 
-**Verify P0125 publication and native CI, then audit scalar initializers from a factory returning a second join over the P0116 factory.**
+**Verify P0126 publication and native CI, then audit complete assignment of a factory's second join to an owned scalar target.**
 Verify current git history and delivery before allocating another ID.
 Allocate monotonically, never reuse a committed ID, and record a blocked attempt
 without presenting it as a delivered pass. A run that only reports a blocker need not

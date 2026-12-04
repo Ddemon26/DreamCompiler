@@ -219,3 +219,8 @@ passes apply the returned-join proof to [assignments](string-ownership.md#comple
 [discards](string-ownership.md#standalone-calls-that-discard-returned-joins-p0066),
 [direct Console output](string-ownership.md#direct-console-output-of-returned-joins-p0067),
 and [Console wrapper arguments](string-ownership.md#returned-joins-passed-to-console-wrappers-p0068).
+
+P0126 extends declaration adoption to a
+[second join over a borrowed identity-call append](string-ownership.md#scalar-initializers-that-adopt-a-second-join-from-an-identity-call-p0126).
+The outer factory releases the first join after concatenating it. The scalar
+declaration adopts the second join and releases it at scope exit.

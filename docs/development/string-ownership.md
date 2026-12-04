@@ -1917,6 +1917,25 @@ The [Dream fixture](../../tests/basics/memory/owned_identity_parameter_append_re
 and [Go checks](../../codex/go/indexed_strings_test.go) cover target replacement
 during argument evaluation, a null target and source, and caller use of the
 returned value after cleanup. The module-entry test imports the returning
-functions and their helpers. Callers of a factory that returns this second
-join still use the existing consumption paths. See the
+functions and their helpers. See the
 [P0125 pass record](../../tasks/passes/P0125-release-borrowed-identity-joins-in-append-returns.md).
+
+## Scalar initializers that adopt a second join from an identity call (P0126)
+
+A direct scalar string declaration can adopt the original allocation from
+`joinedTwice(source)` when `joinedTwice` declares one owned string destination
+and returns an append of a [P0116 factory call](#scalar-initializers-that-adopt-a-join-from-an-identity-call-p0116).
+Both factories are synchronous free functions. They each have a single local
+declaration followed by a direct return of its append, with the existing
+initializer, binding and parameter checks. The inner identity function reads
+the unchanged string parameter. The outer return consumes the inner join via
+the P0125 append path, and the declaration owns the resulting second join.
+
+The [Dream fixture](../../tests/basics/memory/owned_call_initializer.dr) and
+[checked initializer harness](../../codex/c/owned_call_initializer_harness.c)
+check once-only arguments, release of the original second join at scope exit,
+and continued use of the caller's backing. The Go regression imports both
+factories in module-entry mode. The declaration still copies a factory result
+with two joins enclosing the identity-call append, or a factory result selected
+by a conditional initializer. See the
+[P0126 pass record](../../tasks/passes/P0126-adopt-second-identity-join-in-initializers.md).

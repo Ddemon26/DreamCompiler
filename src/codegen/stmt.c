@@ -784,9 +784,14 @@ static int is_string_identity_function(const Node *fn) {
   return value.len == parameter.len && !memcmp(value.start, parameter.start, value.len);
 }
 
-/* Return cleanup eligibility alone does not prove ownership. Only callers
- * with a qualified consumption path can opt in to the direct append proof. */
-static int string_factory_result(Node *fn, int append_depth, bool allow_borrowed_append) {
+enum {
+  BORROWED_APPEND_DIRECT = 0,
+  BORROWED_APPEND_WITH_ONE_ENCLOSING_JOIN = 1,
+};
+
+// The two depth limits count all returned appends and the enclosing joins
+// permitted before an identity-call append, respectively.
+static int string_factory_result(Node *fn, int append_depth, int borrowed_append_depth) {
   Node *body = fn->as.func.body;
   if (!body || body->kind != ND_BLOCK || body->as.block.len != 2) return 0;
   Node *local = body->as.block.items[0], *ret = body->as.block.items[1];
@@ -803,7 +808,7 @@ static int string_factory_result(Node *fn, int append_depth, bool allow_borrowed
     operand_fn = cg_string_function_definition(operand);
     if (!operand_fn || local->as.var_decl.is_const) return 0;
     operand_name = operand->as.call.callee->as.ident;
-    if (allow_borrowed_append && is_string_identity_function(operand_fn))
+    if (borrowed_append_depth >= 0 && is_string_identity_function(operand_fn))
       borrowed_arg = operand->as.call.args[0];
     value = value->as.bin.lhs;
   }
@@ -839,20 +844,19 @@ static int string_factory_result(Node *fn, int append_depth, bool allow_borrowed
   }
   // The restricted initializer reads at most a parameter, so the identity
   // operand reads unchanged caller storage and the append owns only its join.
-  // Nested factory appends still require an owned operand at every level.
+  // An enclosing append must consume an owned join from its operand factory.
   return (!init || init->kind == ND_STRING || init->kind == ND_NULL ||
           source_is_parameter) &&
          (!operand_fn || borrows_parameter ||
-          string_factory_result(operand_fn, append_depth - 1, false));
+          string_factory_result(operand_fn, append_depth - 1, borrowed_append_depth - 1));
 }
 
-static int proves_string_call_result(CGCtx *ctx, Node *call, int append_depth,
-                                     bool allow_borrowed_append) {
+static int proves_string_call_result(CGCtx *ctx, Node *call, int borrowed_append_depth) {
   Node *fn = cg_string_function_definition(call);
   if (!fn) return 0;
   Slice name = call->as.call.callee->as.ident;
   return !cgctx_has_var(ctx, name.start, name.len) &&
-         string_factory_result(fn, append_depth, allow_borrowed_append);
+         string_factory_result(fn, 4, borrowed_append_depth);
 }
 
 static Node *owned_string_append_slot(CGCtx *ctx, Node *expr) {
@@ -867,11 +871,9 @@ static Node *owned_string_append_slot(CGCtx *ctx, Node *expr) {
   return NULL;
 }
 
-static Node *owned_factory_append_slot(CGCtx *ctx, Node *expr, int append_depth,
-                                       bool allow_borrowed_append) {
+static Node *owned_factory_append_slot(CGCtx *ctx, Node *expr) {
   Node *slot = owned_string_append_slot(ctx, expr);
-  return slot && proves_string_call_result(ctx, expr->as.bin.rhs, append_depth,
-                                           allow_borrowed_append)
+  return slot && proves_string_call_result(ctx, expr->as.bin.rhs, BORROWED_APPEND_DIRECT)
       ? slot : NULL;
 }
 
@@ -1058,16 +1060,17 @@ void cg_emit_stmt(CGCtx *ctx, COut *b, Node *n, const char *src_file) {
         // Literals have static storage; indexed, identifier, member and call
         // values may be borrowed, including conditional and assignment results.
         // Only a proven free-function factory transfers its original allocation.
-        // A direct call initializer can adopt the final join of four proven
-        // appends or a direct append borrowing an unchanged string parameter.
+        // The identity-call append may also be the operand of one returned
+        // append whose emitter already releases that first join.
         // Give all other scalar declarations an independent copy for cleanup.
         int copy_string = n->as.var_decl.type == TK_KW_STRING &&
                           !n->as.var_decl.is_pointer &&
                           copies_string_initializer(n->as.var_decl.init) &&
-                          !proves_string_call_result(ctx, n->as.var_decl.init, 4, true);
+                          !proves_string_call_result(ctx, n->as.var_decl.init,
+                                                     BORROWED_APPEND_WITH_ONE_ENCLOSING_JOIN);
         Node *init = n->as.var_decl.init;
         // Release a proven factory's append operand while keeping a separate snapshot.
-        Node *append_slot = copy_string ? owned_factory_append_slot(ctx, init, 4, true) : NULL;
+        Node *append_slot = copy_string ? owned_factory_append_slot(ctx, init) : NULL;
         if (copy_string) c_out_write(b, "dream_string_copy(");
         if (append_slot) {
           emit_owned_factory_append(ctx, b, append_slot, init->as.bin.rhs);
@@ -1193,7 +1196,7 @@ void cg_emit_stmt(CGCtx *ctx, COut *b, Node *n, const char *src_file) {
       const VarBinding *destination = owned_string_result(ctx, slot);
       if (destination) {
         Node *operand = expr->as.bin.rhs;
-        if (proves_string_call_result(ctx, operand, 4, true)) {
+        if (proves_string_call_result(ctx, operand, BORROWED_APPEND_DIRECT)) {
           consuming_slot = slot;
           append_result = destination;
         } else if (is_scoped_string_append_operand(ctx, operand)) {
@@ -1332,7 +1335,7 @@ void cg_emit_stmt(CGCtx *ctx, COut *b, Node *n, const char *src_file) {
   }
   case ND_EXPR_STMT: {
     Node *expr = n->as.expr_stmt.expr;
-    Node *append_slot = owned_factory_append_slot(ctx, expr, 4, true);
+    Node *append_slot = owned_factory_append_slot(ctx, expr);
     Node *owned_arg = append_slot ? expr->as.bin.rhs : NULL;
     if (expr->kind == ND_BINOP && expr->as.bin.op == TK_EQ &&
         expr->as.bin.lhs->kind == ND_IDENT) {
@@ -1340,7 +1343,7 @@ void cg_emit_stmt(CGCtx *ctx, COut *b, Node *n, const char *src_file) {
       const VarBinding *slot = cgctx_binding(ctx, name.start, name.len);
       if (slot && slot->owns_string && slot->type == TK_KW_STRING &&
           slot->indirections == 0 &&
-          proves_string_call_result(ctx, expr->as.bin.rhs, 4, true)) {
+          proves_string_call_result(ctx, expr->as.bin.rhs, BORROWED_APPEND_DIRECT)) {
         // A statement-local temporary avoids a new global helper namespace.
         // Finish the RHS before reading/releasing the current destination: an
         // argument may itself replace that destination or snapshot its backing.
@@ -1365,11 +1368,11 @@ void cg_emit_stmt(CGCtx *ctx, COut *b, Node *n, const char *src_file) {
     if (expr->kind == ND_CONSOLE_CALL && !expr->as.console.read) {
       console_writer = expr->as.console.newline ? "dr_console_writeln" : "dr_console_write";
       // The runtime prints synchronously and does not store the pointer.
-      if (proves_string_call_result(ctx, expr->as.console.arg, 4, true))
+      if (proves_string_call_result(ctx, expr->as.console.arg, BORROWED_APPEND_DIRECT))
         owned_arg = expr->as.console.arg;
     } else if (!append_slot) {
       Node *arg = console_wrapper_argument(ctx, expr);
-      Node *wrapped_append_slot = owned_factory_append_slot(ctx, arg, 4, true);
+      Node *wrapped_append_slot = owned_factory_append_slot(ctx, arg);
       if (wrapped_append_slot) {
         // Pass the destination-owned join after consuming the factory operand.
         cg_emit_expr(ctx, b, expr->as.call.callee);
@@ -1379,7 +1382,7 @@ void cg_emit_stmt(CGCtx *ctx, COut *b, Node *n, const char *src_file) {
         c_out_newline(b);
         break;
       }
-      if (proves_string_call_result(ctx, arg, 4, true))
+      if (proves_string_call_result(ctx, arg, BORROWED_APPEND_DIRECT))
         owned_arg = arg;
     }
     if (owned_arg) {
@@ -1415,7 +1418,7 @@ void cg_emit_stmt(CGCtx *ctx, COut *b, Node *n, const char *src_file) {
         c_out_newline(b);
       } else if (cg_is_string_expr(ctx, expr->as.console.arg)) {
         Node *arg = expr->as.console.arg;
-        Node *printed_append_slot = owned_factory_append_slot(ctx, arg, 4, true);
+        Node *printed_append_slot = owned_factory_append_slot(ctx, arg);
         c_out_write(b, "%s(", console_writer);
         if (printed_append_slot)
           emit_owned_factory_append(ctx, b, printed_append_slot, arg->as.bin.rhs);
@@ -1433,7 +1436,7 @@ void cg_emit_stmt(CGCtx *ctx, COut *b, Node *n, const char *src_file) {
         c_out_write(b, ");");
         c_out_newline(b);
       }
-    } else if (proves_string_call_result(ctx, expr, 4, true)) {
+    } else if (proves_string_call_result(ctx, expr, BORROWED_APPEND_DIRECT)) {
       // The discarded result has no destination to own its transferred reference.
       c_out_write(b, "dr_release((void *)");
       cg_emit_expr(ctx, b, expr);

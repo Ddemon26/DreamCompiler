@@ -2,6 +2,35 @@
 
 **Date:** December 4, 2026 UTC
 
+**Pass:** P0126 - adopt a second borrowed identity join in scalar initializers
+
+**Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.
+
+- [P0125 CI](https://github.com/Ddemon26/DreamCompiler/actions/runs/47351781879)
+  passed on Windows and Ubuntu at the verified parent SHA.
+- `zig build test` discovered **218** entries. **200 passed**, **18 skipped**,
+  and zero failed or errored (61.31s). The initializer fixture matched 19
+  lines and all 217 other outcomes matched P0125. Report
+  `test_results_20261204_130730_windows.json`.
+- All **88** focused Go initializer subtests passed (7.326s, `-count=1`).
+  Both modes checked the exact second join pointer at release and caller
+  backing over 10,000 dynamic calls and one null call each. Both checked
+  programs cross-linked for Linux.
+- The Windows Go quick protocol passed all **43** groups (201.456s, `-count=1`).
+- All **172** allocation probes passed (165.969s). Each new probe measured
+  65 releases and zero live allocations after 16 initializers. The unchanged
+  compiler left 16 allocations live. All 170 earlier probes matched P0125.
+- The Windows build and Linux cross-build passed **15/15** steps each.
+  Python runner tests passed **5/5** (0.051s).
+
+See the [P0126 record](passes/P0126-adopt-second-identity-join-in-initializers.md).
+
+---
+
+## Historical P0125 checkpoint
+
+**Date:** December 4, 2026 UTC
+
 **Pass:** P0125 - release borrowed identity joins in direct append returns
 
 **Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.
