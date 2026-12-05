@@ -328,7 +328,7 @@ string conditionalTwice = true ? joinedTwice("source") : "literal";`, modules)
 				ownedArgumentBlock(borrowedCall, "dr_console_writeln", "dreamOwnedArgument0"),
 				"conditionalBorrowed=dream_string_copy((1?" + borrowedCall + `:"literal"));`,
 				"(char*)" + secondCall + ";dr_release(target);target=__dream_owned_0;",
-				"*/" + secondCall + ";",
+				"*/dr_release((void*)" + secondCall + ");",
 				"dr_console_writeln(" + secondCall + ");",
 				"conditionalTwice=dream_string_copy((1?" + secondCall + `:"literal"));`,
 			} {
@@ -336,8 +336,10 @@ string conditionalTwice = true ? joinedTwice("source") : "literal";`, modules)
 					t.Fatalf("other consumer changed: missing %q", want)
 				}
 			}
-			if got := strings.Count(c, "dr_release((void*)"+borrowedCall+");"); got != 1 {
-				t.Fatalf("standalone borrowed append releases: %d, want 1", got)
+			for _, call := range []string{borrowedCall, secondCall} {
+				if got := strings.Count(c, "dr_release((void*)"+call+");"); got != 1 {
+					t.Fatalf("standalone releases of %s: %d, want 1", call, got)
+				}
 			}
 		})
 		t.Run(fmt.Sprintf("primitive_params/modules=%v", modules), func(t *testing.T) {

@@ -358,6 +358,12 @@ scalar string and directly returns an append of an identity call borrowing
 one of its unchanged string parameters. The caller can keep using the argument
 after the call. See the [identity-call discard rule](../development/string-ownership.md#standalone-calls-that-discard-a-join-from-an-identity-call-p0118).
 
+When a factory declares its own scalar string and directly returns an append
+of that first factory's join, a standalone call releases the original second
+join before the next statement. Its arguments evaluate once, and the caller
+can keep using the source string. See the
+[second-join discard rule](../development/string-ownership.md#standalone-calls-that-discard-a-second-join-from-an-identity-call-p0128).
+
 Complete `Console.Write(fourth());` and `Console.WriteLine(fourth());`
 statements release the original final join after printing when up to four
 returned appends meet the factory proof. See the

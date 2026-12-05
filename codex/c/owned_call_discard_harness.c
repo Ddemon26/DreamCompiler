@@ -8,13 +8,38 @@ static size_t expected_joins;
 static void *original;
 static const char *borrowed_backing;
 static char *borrowed_slot, *borrowed_join;
+static const char *second_backing, *second_input;
+static char *second_allocations[5];
+static int snapshot_checked;
 static const char *const join_text[] = {
     "startowned", "outer-startowned", "third-outer-startowned", "fourth-third-outer-startowned",
 };
 static char *join[sizeof join_text / sizeof join_text[0]];
 
+static void check_second_backing(void) {
+    assert(dr_head && (void *)(dr_head + 1) == second_backing &&
+           dr_head->next == NULL && dr_head->refcount == 1 &&
+           strcmp(second_backing, "backing") == 0);
+}
+
 static char *checked_concat(const char *left, const char *right) {
     char *result = dream_concat(left, right);
+    if (second_backing) {
+        const char *const values[] = {
+            second_input ? "left-backing" : "left-",
+            second_input ? "outer-left-backing" : "outer-left-",
+        };
+        assert(copies == 2 && joins < 2);
+        assert(left == second_allocations[1 - joins]);
+        if (joins == 0) {
+            assert(second_input ? right == second_input : right && right[0] == '\0');
+        } else {
+            assert(right == second_allocations[2]);
+        }
+        assert(result && strcmp(result, values[joins]) == 0);
+        assert(dr_head && (void *)(dr_head + 1) == result && dr_head->refcount == 1);
+        second_allocations[copies + joins++] = result;
+    }
     if (borrowed_backing) {
         assert(left == borrowed_slot && borrowed_join == NULL);
         assert(dr_head && (void *)(dr_head + 1) == result && dr_head->refcount == 1);
@@ -37,6 +62,12 @@ static char *checked_concat(const char *left, const char *right) {
 }
 
 static char *checked_copy(const char *source) {
+    if (second_backing && joins == 2) {
+        assert(releases == 4 && "release the original second join before the next statement");
+        assert(!snapshot_checked && source == second_input);
+        check_second_backing();
+        snapshot_checked = 1;
+    }
     if (borrowed_backing) {
         assert(borrowed_slot == NULL && borrowed_join == NULL &&
                "release the original borrowed-append join before the next call");
@@ -45,6 +76,10 @@ static char *checked_copy(const char *source) {
     }
     char *ptr = dream_string_copy(source);
     if (ptr) {
+        if (second_backing) {
+            assert(copies + joins < sizeof second_allocations / sizeof second_allocations[0]);
+            second_allocations[copies + joins] = ptr;
+        }
         copies++;
         if (borrowed_backing) borrowed_slot = ptr;
         if (checking_identity) {
@@ -61,6 +96,11 @@ static void checked_release(void *ptr) {
     DrRef *ref = dr_head;
     while (ref && (void *)(ref + 1) != ptr) ref = ref->next;
     assert(ref && ref->refcount == 1);
+    if (second_backing) {
+        static const size_t order[] = {1, 0, 2, 3, 4};
+        assert(releases < sizeof order / sizeof order[0]);
+        assert(ptr == second_allocations[order[releases]] && ptr != second_backing);
+    }
     if (borrowed_backing) {
         if (borrowed_slot) {
             assert(ptr == borrowed_slot && borrowed_join);
@@ -146,10 +186,20 @@ int main(void) {
                dr_head->next == NULL && dr_head->refcount == 1 && strcmp(backing, "backing") == 0);
     }
     borrowed_backing = NULL;
+    second_backing = backing;
+    for (size_t i = 0; i <= 10000; i++) {
+        second_input = i < 10000 ? backing : NULL;
+        copies = joins = releases = snapshot_checked = 0;
+        assert(DREAM_SECOND_BORROWED_JOIN_DISCARD_PROBE(second_input) == 1);
+        assert(snapshot_checked && joins == 2);
+        assert(copies == (second_input ? 3 : 2) && releases == (second_input ? 5 : 4));
+        check_second_backing();
+    }
+    second_backing = NULL;
     dr_release(backing);
     assert(dr_head == NULL);
     copies = releases = 0;
     assert(dream_entry_main() == 0);
-    assert(copies == 30 + 3 && releases == 40 + 5 && dr_head == NULL);
+    assert(copies == 30 + 3 + 5 && releases == 40 + 5 + 9 && dr_head == NULL);
     return 0;
 }

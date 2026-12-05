@@ -1957,3 +1957,19 @@ argument evaluation, and independent or null caller backing. The
 and imported factories, plus fallback emission for expression assignments,
 `for` updates, borrowed targets, and a third join over the identity call. See
 the [P0127 pass record](../../tasks/passes/P0127-adopt-second-identity-join-in-assignments.md).
+
+## Standalone calls that discard a second join from an identity call (P0128)
+
+A standalone `joinedTwice(source);` call uses the
+[P0126 factory proof](#scalar-initializers-that-adopt-a-second-join-from-an-identity-call-p0126).
+The arguments evaluate once. The outer factory consumes the first join, and
+the standalone statement releases the original second join on normal return.
+The next statement can read the caller's backing.
+
+The [checked harness](../../codex/c/owned_call_discard_harness.c) verifies the
+release of both original joins and checks the caller's backing before the next
+statement copies it. The [Go regression](../../codex/go/owned_call_discard_test.go)
+covers ordinary and imported calls with dynamic and null input. It also checks
+fallback emission for a third join, `for` headers, conditional expressions,
+nested arguments, and direct Console output of the second join. See the
+[P0128 pass record](../../tasks/passes/P0128-discard-second-identity-joins.md).

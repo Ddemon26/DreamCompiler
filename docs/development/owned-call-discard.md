@@ -139,9 +139,18 @@ an append that uses an unchanged string parameter through a synchronous identity
 function. The callee follows the same two-statement factory proof as for scalar
 initializers. The outer `dr_release` receives the new join after the call returns.
 The caller's backing retains its original reference count and can be read again
-after the discard. Nested borrowed-append factories still fall outside the proof.
+after the discard. P0118 covers the first join.
 
 The [Dream fixture](../../tests/basics/memory/owned_call_discard.dr) and
 [checked harness](../../codex/c/owned_call_discard_harness.c) cover a nonnull
 backing allocation and a null input, including a once-only argument effect for
 each call. The module-entry test calls an imported factory.
+
+## P0128 discards of a second identity-call join
+
+A standalone call can also discard the join from a factory that appends the
+P0118 factory result. The outer factory consumes the original first join, and
+the standalone statement releases the original second join immediately on
+return. The checked harness traces both releases at reference count one and
+checks the next statement's snapshot of the caller backing. See the
+[P0128 ownership rule](string-ownership.md#standalone-calls-that-discard-a-second-join-from-an-identity-call-p0128).

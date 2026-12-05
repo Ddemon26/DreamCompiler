@@ -2,6 +2,35 @@
 
 **Date:** December 5, 2026 UTC
 
+**Pass:** P0128 - release a second borrowed identity join after a standalone call
+
+**Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.
+
+- [P0127 CI](https://github.com/Ddemon26/DreamCompiler/actions/runs/47465769566)
+  passed on Windows and Ubuntu at the verified parent SHA.
+- `zig build test` discovered **218** entries. **200 passed**, **18 skipped**,
+  and zero failed or errored (52.44s). The discard fixture matched 11 lines and
+  all 217 other outcomes matched P0127. Report `test_results_20261205_010458_windows.json`.
+- All **136** focused Go discard, assignment, and initializer subtests passed
+  (10.625s, `-count=1`). Each discard mode checked both original joins and
+  caller backing over 10,000 dynamic input calls and one null input call.
+  Both checked discard programs cross-linked for Linux.
+- The Windows Go quick protocol passed all **43** groups (186.002s, `-count=1`).
+- All **176** allocation probes passed (161.193s). The two new probes measured
+  65 releases and zero live allocations after 16 calls per mode, down from
+  16 live allocations on the unchanged compiler. All 174 earlier measurements
+  matched P0127.
+- The Windows build and Linux cross-build passed **15/15** steps each.
+  Python runner tests passed **5/5** (0.044s).
+
+See the [P0128 record](passes/P0128-discard-second-identity-joins.md).
+
+---
+
+## Historical P0127 checkpoint
+
+**Date:** December 5, 2026 UTC
+
 **Pass:** P0127 - adopt a second borrowed identity join in complete assignments
 
 **Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.

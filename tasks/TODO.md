@@ -1044,10 +1044,15 @@ current target after RHS evaluation, adoption of the original second join,
 and survival of independent caller backing. See
 [P0127](passes/P0127-adopt-second-identity-join-in-assignments.md).
 
-Broader T011 remains open. Verify P0127 publication and native CI, then audit
-standalone calls that discard the second join. Check that the original join
-is released before the next statement and caller backing remains valid in
-both compilation modes.
+P0128 releases the original second join from a standalone call before the
+next statement. Ordinary and imported calls evaluate their arguments once,
+release both joins at reference count one, and leave caller backing readable.
+See [P0128](passes/P0128-discard-second-identity-joins.md).
+
+Broader T011 remains open. Verify P0128 publication and native CI, then audit
+direct `Console.Write` and `Console.WriteLine` calls that print the second
+join. Check that the original join stays live through output and is released
+afterward in ordinary and module-entry compilation.
 Static pointer/array shape emission, class-parameter syntax and
 local/struct/nested/base receivers remain separate.
 Keep general borrowed/member/index/call/compound result lifetime and other caller
