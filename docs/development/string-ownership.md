@@ -1971,5 +1971,23 @@ release of both original joins and checks the caller's backing before the next
 statement copies it. The [Go regression](../../codex/go/owned_call_discard_test.go)
 covers ordinary and imported calls with dynamic and null input. It also checks
 fallback emission for a third join, `for` headers, conditional expressions,
-nested arguments, and direct Console output of the second join. See the
+and nested arguments. See the
 [P0128 pass record](../../tasks/passes/P0128-discard-second-identity-joins.md).
+
+## Direct Console output of a second join from an identity call (P0129)
+
+Complete `Console.Write(joinedTwice(source));` and
+`Console.WriteLine(joinedTwice(source));` statements use the
+[P0126 factory proof](#scalar-initializers-that-adopt-a-second-join-from-an-identity-call-p0126).
+The factory evaluates its arguments once and consumes the first join. The
+writer receives the original second join, and the statement releases it after
+the writer returns. The next statement can read the caller's backing.
+
+The [Dream fixture](../../tests/basics/memory/owned_call_argument.dr),
+[Go regression](../../codex/go/owned_call_argument_test.go), and
+[checked harness](../../codex/c/owned_call_argument_harness.c) exercise both
+writers with dynamic and null input and check the original allocation at
+output and release in ordinary and module-entry compilation. Wrappers,
+conditional arguments, and direct output of a third join over this identity
+call keep their existing emission. See the
+[P0129 pass record](../../tasks/passes/P0129-print-second-identity-joins.md).

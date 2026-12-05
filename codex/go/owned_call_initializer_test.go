@@ -329,7 +329,7 @@ string conditionalTwice = true ? joinedTwice("source") : "literal";`, modules)
 				"conditionalBorrowed=dream_string_copy((1?" + borrowedCall + `:"literal"));`,
 				"(char*)" + secondCall + ";dr_release(target);target=__dream_owned_0;",
 				"*/dr_release((void*)" + secondCall + ");",
-				"dr_console_writeln(" + secondCall + ");",
+				ownedArgumentBlock(secondCall, "dr_console_writeln", "dreamOwnedArgument0"),
 				"conditionalTwice=dream_string_copy((1?" + secondCall + `:"literal"));`,
 			} {
 				if !strings.Contains(c, want) {

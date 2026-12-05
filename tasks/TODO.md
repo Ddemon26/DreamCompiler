@@ -1049,10 +1049,15 @@ next statement. Ordinary and imported calls evaluate their arguments once,
 release both joins at reference count one, and leave caller backing readable.
 See [P0128](passes/P0128-discard-second-identity-joins.md).
 
-Broader T011 remains open. Verify P0128 publication and native CI, then audit
-direct `Console.Write` and `Console.WriteLine` calls that print the second
-join. Check that the original join stays live through output and is released
-afterward in ordinary and module-entry compilation.
+P0129 releases the original second join after direct `Console.Write` or
+`Console.WriteLine` output. Both compilation modes check once-only arguments,
+release after output, and continued caller use of dynamic backing.
+See [P0129](passes/P0129-print-second-identity-joins.md).
+
+Broader T011 remains open. Verify P0129 publication and native CI, then audit
+calls to proven wrappers for both writers. Check that the original second
+join stays live through the wrapper call, is released when it returns, and
+leaves caller backing readable in ordinary and module-entry compilation.
 Static pointer/array shape emission, class-parameter syntax and
 local/struct/nested/base receivers remain separate.
 Keep general borrowed/member/index/call/compound result lifetime and other caller

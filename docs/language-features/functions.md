@@ -375,6 +375,11 @@ an append of an identity call on its unchanged string parameter. The caller
 can keep using `source`. See the
 [identity-call Console output rule](../development/string-ownership.md#direct-console-output-of-a-join-from-an-identity-call-p0119).
 
+If `joinedTwice(source)` appends the result of that first factory to its own
+local string and returns the append, either direct writer prints the second
+join and then releases it. The caller can still read `source`. See the
+[second-join Console output rule](../development/string-ownership.md#direct-console-output-of-a-second-join-from-an-identity-call-p0129).
+
 In a complete `show(getText());` statement, the caller passes the original
 result and releases it after `show` returns if `show` is a synchronous void
 free function with one scalar string parameter and its entire body is one

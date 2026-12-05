@@ -246,7 +246,7 @@ func void run(string backing) {
 				"for(" + second + ";0;" + second + ")",
 				"(1?" + second + ":\"borrowed\");",
 				"dr_release((void*)" + entry + "clone(" + second + "));",
-				"dr_console_writeln(" + second + ");",
+				ownedArgumentBlock(second, "dr_console_writeln", "dreamOwnedArgument0"),
 				entry + "thirdBorrowedJoin(backing);",
 				entry + "later();",
 			} {

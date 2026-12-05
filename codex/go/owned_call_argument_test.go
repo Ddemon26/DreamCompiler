@@ -37,6 +37,7 @@ func TestCompiler_OwnedCallArgument(t *testing.T) {
 			factory, wrapper, joined, nested, deeper := "factory()", "view", "joined", "nested", "deeper"
 			fourth := "fourth"
 			borrowedJoin := "joinedBorrowed"
+			secondJoin := "joinedTwice"
 			lineWrapper := "line"
 			if modules {
 				factory, wrapper = "__dream_module_1_factory()", "__dream_module_1_view"
@@ -45,6 +46,7 @@ func TestCompiler_OwnedCallArgument(t *testing.T) {
 				deeper = "__dream_module_1_deeper"
 				fourth = "__dream_module_1_fourth"
 				borrowedJoin = "__dream_module_1_joinedBorrowed"
+				secondJoin = "__dream_module_1_joinedTwice"
 				lineWrapper = "__dream_module_1_viewLine"
 				options = append(options, "--multi-file")
 				program = "import labels;\n" + strings.Replace(program, "view(factory());", "labels.view(labels.factory());", 1)
@@ -54,6 +56,7 @@ func TestCompiler_OwnedCallArgument(t *testing.T) {
 				program = strings.ReplaceAll(program, "deeper(count++)", "labels.deeper(count++)")
 				program = strings.ReplaceAll(program, "fourth(count++)", "labels.fourth(count++)")
 				program = strings.ReplaceAll(program, "joinedBorrowed(++count", "labels.joinedBorrowed(++count")
+				program = strings.ReplaceAll(program, "(joinedTwice(source, count++))", "(labels.joinedTwice(source, count++))")
 				program = strings.Replace(program, "view(labels.joinedBorrowed(++count", "labels.view(labels.joinedBorrowed(++count", 1)
 				program = strings.Replace(program, "line(labels.joinedBorrowed(++count", "labels.viewLine(labels.joinedBorrowed(++count", 1)
 				program = strings.Replace(program, "view(labels.joined(count++));", "labels.view(labels.joined(count++));", 1)
@@ -73,6 +76,7 @@ export func string deeper(int value) { string result = "third-"; return (result 
 export func string fourth(int value) { string result = "fourth-"; return (result += deeper(value)); }
 func string borrowedOperand(string source) { return source; }
 export func string joinedBorrowed(string source) { string result = "left-"; return (result += borrowedOperand(source)); }
+export func string joinedTwice(string source, int value) { string result = "outer-"; return (result += joinedBorrowed(source)); }
 export func void view(string source) { Console.Write(source); }
 export func void viewLine(string source) { Console.WriteLine(source); }
 export func void line(string source) { Console.WriteLine(source); Console.WriteLine(source); }`
@@ -137,14 +141,16 @@ export func void line(string source) { Console.WriteLine(source); Console.WriteL
 				ownedArgumentBlock(borrowedJoin+"((((++count)==2)?absent:source))", "dr_console_writeln", temp0),
 				"if(1)" + ownedArgumentBlock(borrowedJoin+"((((++count)==3)?source:absent))", wrapper, temp0),
 				ownedArgumentBlock(borrowedJoin+"((((++count)==4)?absent:source))", lineWrapper, temp0),
+				"if(1)" + ownedArgumentBlock(secondJoin+"(source,(count++))", "dr_console_write", temp0),
+				ownedArgumentBlock(secondJoin+"(source,(count++))", "dr_console_writeln", temp0),
 			} {
 				if got := strings.Count(c, want); got != 1 {
 					t.Errorf("expected one %q, got %d", want, got)
 				}
 			}
-			if strings.Count(c, "dr_release((void*)dreamOwnedArgument") != 30 ||
+			if strings.Count(c, "dr_release((void*)dreamOwnedArgument") != 32 ||
 				strings.Contains(c, "dr_retain(") {
-				t.Error("expected sixteen wrapper and fourteen direct Console release sites without any retains")
+				t.Error("expected sixteen wrapper and sixteen direct Console release sites without any retains")
 			}
 			if modules && (!strings.Contains(c, entry+"view("+entry+"factory());") ||
 				!strings.Contains(c, "__dream_module_1_line("+entry+"factory());")) {
@@ -162,6 +168,7 @@ export func void line(string source) { Console.WriteLine(source); Console.WriteL
 				"-DDREAM_TRIPLE_OUTPUT_PROBE=" + entry + "tripleOutputProbe",
 				"-DDREAM_FOURTH_OUTPUT_PROBE=" + entry + "fourthOutputProbe",
 				"-DDREAM_BORROWED_OUTPUT_PROBE=" + entry + "borrowedOutputProbe",
+				"-DDREAM_SECOND_BORROWED_OUTPUT_PROBE=" + entry + "secondBorrowedOutputProbe",
 				"-DDREAM_STRING_PROGRAM=\"" + filepath.ToSlash(generated) + "\"",
 				"-I" + filepath.Join(tr.projectRoot, "src/runtime/memory"),
 				"-I" + filepath.Join(tr.projectRoot, "build/libs"),
@@ -182,7 +189,8 @@ export func void line(string source) { Console.WriteLine(source); Console.WriteL
 				"third-outer-startownedthird-outer-startowned\nthird-outer-startownedthird-outer-startowned\n4\n" +
 				"fourth-third-outer-startownedfourth-third-outer-startowned\n" +
 				"fourth-third-outer-startownedfourth-third-outer-startowned\n4\n" +
-				"left-backingleft-\nleft-backingleft-\n4\nbacking\n"
+				"left-backingleft-\nleft-backingleft-\n4\nbacking\n" +
+				"outer-left-backingbacking\nouter-left-backing\nbacking\n2\n"
 			command(tr.compilerPath, append(options, source)...)
 			if got := command(filepath.Join(tr.projectRoot, "dream"+suffix)); got != want {
 				t.Fatalf("linked output: %q, want %q", got, want)
@@ -203,6 +211,8 @@ func string unproven(string source) { string result = "start"; return (result +=
 func string absent() { string result; return result; }
 func string borrowed(string value) { return value; }
 func string joinedBorrowed(string value) { string result = "left-"; return (result += borrowed(value)); }
+func string joinedTwice(string value) { string result = "outer-"; return (result += joinedBorrowed(value)); }
+func string joinedThrice(string value) { string result = "third-"; return (result += joinedTwice(value)); }
 func void line(string value) { Console.WriteLine(value); }
 func void forward(string value) { line(value); }
 func void read(string value) { Console.ReadLine(); }
@@ -229,6 +239,9 @@ func void probe(string* values) {
     line(true ? joinedBorrowed("source") : "fallback");
     Console.Write(true ? joinedBorrowed("source") : "fallback");
     Console.WriteLine(joinedBorrowed("source") + "!");
+    line(joinedTwice("source"));
+    Console.WriteLine(joinedThrice("source"));
+    Console.WriteLine(true ? joinedTwice("source") : "fallback");
     Console.WriteLine("literal");
     Console.Write(factory() + "!");
     Console.Write(joined() + "!");
@@ -282,6 +295,9 @@ func void probe(string* values) {
 				wrapper + "((1?" + entry + "joinedBorrowed(\"source\"):\"fallback\"));",
 				"(1?" + entry + "joinedBorrowed(\"source\"):\"fallback\")",
 				"dr_console_writeln((dream_concat(" + entry + "joinedBorrowed(\"source\"),\"!\")));",
+				wrapper + "(" + entry + "joinedTwice(\"source\"));",
+				"dr_console_writeln(" + entry + "joinedThrice(\"source\"));",
+				"(1?" + entry + "joinedTwice(\"source\"):\"fallback\")",
 				"dr_console_writeln(\"literal\");",
 				"dr_console_write((dream_concat(" + factory + ",\"!\")));",
 				"dr_console_write((dream_concat(" + entry + "joined(),\"!\")));",

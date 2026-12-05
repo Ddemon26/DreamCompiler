@@ -681,16 +681,17 @@ func TestCompiler_AppendedStrings(t *testing.T) {
 			return entry, module
 		}
 		// The three returns release four, five, and two allocations.
-		// Caller cleanup and replacement release three more. The outer joins
-		// remain live under the existing caller policy.
-		checkStorageOwnershipWithModule(t, "owned_identity_parameter_append_return.dr", 14, []string{
+		// Caller cleanup and replacement release three more, and Console.Write
+		// releases the combineEmpty join. The two combine results remain live.
+		checkStorageOwnershipWithModule(t, "owned_identity_parameter_append_return.dr", 15, []string{
 			`return__dream_string_append(&result,@module@borrowed(source));`,
 			`{constchar*__dream_return_0=__dream_string_append_owned(&target,@module@joined(__dream_string_assign(&target,"new"),@module@mark()));dr_release(spare);return__dream_return_0;}`,
 			`{constchar*__dream_return_0=__dream_string_append_owned(&target,@module@joined(spare,0));dr_release(spare);return__dream_return_0;}`,
 			`return__dream_string_append_owned(&target,@module@joined(suffix,0));`,
 			`snapshot=dream_string_copy(@module@combine(backing,0));`,
 			`dr_console_writeln(@module@combine(backing,1));`,
-		}, "start-seed\nstart-seed!\nonce\nnewnew\n[]\nseed\n", 3, withReturnImports, `dr_release(suffix);`)
+			ownedArgumentBlock("@module@combineEmpty(absent)", "dr_console_write", "dreamOwnedArgument0"),
+		}, "start-seed\nstart-seed!\nonce\nnewnew\n[]\nseed\n", 2, withReturnImports, `dr_release(suffix);`)
 	})
 
 	t.Run("nested_join_operand", func(t *testing.T) {

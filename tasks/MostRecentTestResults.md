@@ -2,6 +2,37 @@
 
 **Date:** December 5, 2026 UTC
 
+**Pass:** P0129 - release a second borrowed identity join after direct Console output
+
+**Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.
+
+- [P0128 CI](https://github.com/Ddemon26/DreamCompiler/actions/runs/47497824331)
+  passed on Windows and Ubuntu at the verified parent SHA.
+- `zig build test` discovered **218** entries. **200 passed**, **18 skipped**,
+  and zero failed or errored (54.35s). The argument fixture matched 27 lines
+  and all 217 other outcomes matched P0128. Report
+  `test_results_20261205_070336_windows.json`.
+- All **141** focused Go argument, discard, assignment, and initializer subtests
+  passed (14.727s, `-count=1`). Both output modes traced the original joins
+  and caller backing across 10,000 dynamic input iterations and one null input
+  iteration each. Both checked output programs cross-linked for Linux.
+- Both return-fixture cases passed (2.692s, `-count=1`) with the exact
+  lifetime counts and generated release for `Console.Write(combineEmpty(absent))`.
+- The Windows Go quick protocol passed all **43** groups (191.280s, `-count=1`).
+- All **178** allocation probes passed (171.325s). The two new probes measured
+  65 releases and zero live allocations per mode after 16 output calls, down
+  from 16 live allocations. All 176 earlier measurements matched P0128.
+- The Windows build and Linux cross-build passed **15/15** steps each.
+  Python runner tests passed **5/5** (0.045s).
+
+See the [P0129 record](passes/P0129-print-second-identity-joins.md).
+
+---
+
+## Historical P0128 checkpoint
+
+**Date:** December 5, 2026 UTC
+
 **Pass:** P0128 - release a second borrowed identity join after a standalone call
 
 **Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.
