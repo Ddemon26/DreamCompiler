@@ -388,6 +388,11 @@ The factory may return up to four proven appends. The factory arguments
 evaluate once. See the
 [Console wrapper rule](../development/string-ownership.md#console-wrappers-for-four-returned-appends-p0099).
 
+A proven wrapper also receives the original second join from
+`show(joinedTwice(source));`. The statement releases the join after the wrapper
+returns, and the caller can still read `source`. See the
+[second-join wrapper rule](../development/string-ownership.md#console-wrappers-for-a-second-join-from-an-identity-call-p0130).
+
 A complete `text += fourth();` statement appends the final result of up to
 four proven returned appends to an owned scalar string, then releases the
 operand. The factory and its arguments run before the append reads `text`.

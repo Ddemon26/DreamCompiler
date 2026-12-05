@@ -1987,7 +1987,26 @@ The [Dream fixture](../../tests/basics/memory/owned_call_argument.dr),
 [Go regression](../../codex/go/owned_call_argument_test.go), and
 [checked harness](../../codex/c/owned_call_argument_harness.c) exercise both
 writers with dynamic and null input and check the original allocation at
-output and release in ordinary and module-entry compilation. Wrappers,
-conditional arguments, and direct output of a third join over this identity
-call keep their existing emission. See the
+output and release in ordinary and module-entry compilation. Conditional
+arguments and direct output of a third join over this identity call keep their
+existing emission. See the
 [P0129 pass record](../../tasks/passes/P0129-print-second-identity-joins.md).
+
+## Console wrappers for a second join from an identity call (P0130)
+
+A complete `show(joinedTwice(source));` statement uses the
+[P0126 factory proof](#scalar-initializers-that-adopt-a-second-join-from-an-identity-call-p0126)
+when `show` is a synchronous void free function with one scalar string
+parameter and a single `Console.Write` or `Console.WriteLine` statement using
+that parameter. The arguments evaluate once, the outer factory releases the
+first join, and the wrapper receives the original second join. The caller
+releases that join after the wrapper returns and can still read `source`.
+
+The [Go regression](../../codex/go/owned_call_argument_test.go) checks release
+after each wrapper returns, including calls to imported wrappers and factories.
+The [checked harness](../../codex/c/owned_call_argument_harness.c) verifies
+allocation identity at output and release before the next read of caller
+backing, with dynamic and null input. Conditional arguments, arguments with a
+third join over the identity call, and calls to wrappers with extra statements
+or forwarding bodies use ordinary argument emission. See the
+[P0130 pass record](../../tasks/passes/P0130-release-second-identity-join-wrappers.md).

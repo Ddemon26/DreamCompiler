@@ -81,6 +81,7 @@ P0126 adopts the second join in a direct scalar initializer after the first is r
 P0127 adopts the same second join in a complete assignment to an owned scalar.
 P0128 releases the same second join immediately after a standalone call.
 P0129 releases the same second join after either direct Console writer returns.
+P0130 releases the same second join after either proven Console wrapper returns.
 The real generated C, allocator and unchanged checked harness are used throughout.
 """
 
@@ -141,6 +142,29 @@ func string combine(string source) {
 
 
 CASES = [
+    {
+        "name": "nested_identity_parameter_join_wrapper",
+        "releases": 65, "live": 0,
+        "source": TWO_IDENTITY_JOINS + '''
+func void showText(string source) { Console.Write(source); }
+func void view(string source) { Console.WriteLine(source); }
+func void exercise() {
+    string backing = "seed";
+    string missing;
+    for (int i = 0; i < 8; i++) {
+        showText(combine(backing));
+        Console.WriteLine(backing);
+        view(combine(missing));
+        Console.WriteLine(backing);
+    }
+}
+exercise();
+''',
+        "output": "start-left-seedseed\nstart-left-\nseed\n" * 8,
+        "c": [argument_release("@entry@showText", call="@entry@combine(backing)"),
+              argument_release("@entry@view", call="@entry@combine(missing)"),
+              "__dream_string_append_owned(&target,@entry@join(source));"],
+    },
     {
         "name": "nested_identity_parameter_join_console",
         "releases": 65, "live": 0,

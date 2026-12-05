@@ -118,7 +118,7 @@ static void checked_writeln(const char *ptr) {
         assert(!original && !observed &&
                "release the original second join before reading the caller's backing");
         assert(second_input ? ptr == second_input : ptr && strcmp(ptr, "missing") == 0);
-        assert(writes == 1 && lines == backing_reads && backing_reads < 2);
+        assert(joins == 2 * (backing_reads + 1) && backing_reads < 4);
         check_second_backing(dr_head);
         backing_reads++;
         return;
@@ -237,9 +237,9 @@ int main(void) {
     for (size_t i = 0; i <= 10000; i++) {
         second_input = i < 10000 ? backing : NULL;
         copies = joins = releases = null_releases = writes = lines = backing_reads = 0;
-        assert(DREAM_SECOND_BORROWED_OUTPUT_PROBE(second_input) == 2);
-        assert(copies == 4 && joins == 4 && releases == 8 && null_releases == 0);
-        assert(writes == 1 && lines == 1 && backing_reads == 2);
+        assert(DREAM_SECOND_BORROWED_OUTPUT_PROBE(second_input) == 4);
+        assert(copies == 8 && joins == 8 && releases == 16 && null_releases == 0);
+        assert(writes == 2 && lines == 2 && backing_reads == 4);
         assert(!original && !intermediate && !observed);
         check_second_backing(dr_head);
     }
@@ -249,6 +249,6 @@ int main(void) {
     assert(!dr_head);
     copies = releases = null_releases = 0;
     assert(dream_entry_main() == 0);
-    assert(copies == 72 && releases == 120 && null_releases == 1 && !dr_head);
+    assert(copies == 76 && releases == 128 && null_releases == 1 && !dr_head);
     return 0;
 }
