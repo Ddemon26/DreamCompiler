@@ -1,5 +1,35 @@
 # Most Recent Test Results - DreamCompiler
 
+**Date:** December 5, 2026 UTC
+
+**Pass:** P0127 - adopt a second borrowed identity join in complete assignments
+
+**Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.
+
+- [P0126 CI](https://github.com/Ddemon26/DreamCompiler/actions/runs/47416536960)
+  passed on Windows and Ubuntu at the verified parent SHA.
+- `zig build test` discovered **218** entries. **200 passed**, **18 skipped**,
+  and zero failed or errored (56.26s). The assignment fixture matched 11
+  lines and all 217 other outcomes matched P0126. Report
+  `test_results_20261204_190153_windows.json`.
+- All **132** focused Go assignment and initializer subtests passed (9.890s,
+  `-count=1`). Both assignment modes traced original joins and release order
+  across 10,000 calls with independent dynamic backing and one null call.
+  Both checked assignment programs cross-linked for Linux.
+- The Windows Go quick protocol passed all **43** groups (188.119s, `-count=1`).
+- All **174** allocation probes passed (172.618s). Each new probe measured
+  81 releases and zero live allocations after 16 complete assignments.
+  The unchanged compiler left 16 allocations live, and all 172 prior
+  measurements matched P0126.
+- The Windows build and Linux cross-build passed **15/15** steps each.
+  Python runner tests passed **5/5** (0.046s).
+
+See the [P0127 record](passes/P0127-adopt-second-identity-join-in-assignments.md).
+
+---
+
+## Historical P0126 checkpoint
+
 **Date:** December 4, 2026 UTC
 
 **Pass:** P0126 - adopt a second borrowed identity join in scalar initializers

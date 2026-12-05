@@ -78,6 +78,7 @@ P0123 releases the same join when either direct Console writer prints the append
 P0124 releases the same join before either proven Console wrapper receives the append.
 P0125 releases the same join in a directly returned append.
 P0126 adopts the second join in a direct scalar initializer after the first is released.
+P0127 adopts the same second join in a complete assignment to an owned scalar.
 The real generated C, allocator and unchanged checked harness are used throughout.
 """
 
@@ -125,11 +126,7 @@ func string fourth() {
 '''
 
 
-CASES = [
-    {
-        "name": "nested_identity_parameter_join_initializer",
-        "releases": 65, "live": 0,
-        "source": COMMON + '''
+TWO_IDENTITY_JOINS = COMMON + '''
 func string join(string source) {
     string result = "left-";
     return (result += borrowed(source));
@@ -138,6 +135,33 @@ func string combine(string source) {
     string target = "start-";
     return (target += join(source));
 }
+'''
+
+
+CASES = [
+    {
+        "name": "nested_identity_parameter_join_assignment",
+        "releases": 81, "live": 0,
+        "source": TWO_IDENTITY_JOINS + '''
+func void exercise() {
+    string backing = "seed";
+    for (int i = 0; i < 16; i++) {
+        string text = "old";
+        text = combine(backing);
+        Console.WriteLine(text);
+    }
+    Console.WriteLine(backing);
+}
+exercise();
+''',
+        "output": ("start-left-seed\n" * 16) + "seed\n",
+        "c": ["(char*)@entry@combine(backing);dr_release(text);text=__dream_owned_0;",
+              "__dream_string_append_owned(&target,@entry@join(source));"],
+    },
+    {
+        "name": "nested_identity_parameter_join_initializer",
+        "releases": 65, "live": 0,
+        "source": TWO_IDENTITY_JOINS + '''
 func void exercise() {
     string backing = "seed";
     for (int i = 0; i < 16; i++) {

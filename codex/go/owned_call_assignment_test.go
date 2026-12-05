@@ -26,13 +26,14 @@ func TestCompiler_OwnedCallAssignment(t *testing.T) {
 			options := []string{}
 			entry, factory := "", "factory"
 			joined, nested, extended, fourth := "joined", "nested", "extended", "fourth"
-			borrowedJoin := "borrowedJoin"
+			borrowedJoin, secondJoin := "borrowedJoin", "joinedTwice"
 			if modules {
 				entry, factory = "__dream_module_0_", "__dream_module_1_factory"
 				joined, nested = "__dream_module_1_joined", "__dream_module_1_nested"
 				extended = "__dream_module_1_extended"
 				fourth = "__dream_module_1_fourth"
 				borrowedJoin = "__dream_module_1_borrowedJoin"
+				secondJoin = "__dream_module_1_joinedTwice"
 				options = append(options, "--multi-file")
 				text = "import labels;\n" + strings.ReplaceAll(text, "= factory();", "= labels.factory();")
 				text = strings.ReplaceAll(text, "= joined(", "= labels.joined(")
@@ -40,6 +41,7 @@ func TestCompiler_OwnedCallAssignment(t *testing.T) {
 				text = strings.ReplaceAll(text, "= extended(", "= labels.extended(")
 				text = strings.ReplaceAll(text, "= fourth(", "= labels.fourth(")
 				text = strings.ReplaceAll(text, "= borrowedJoin(", "= labels.borrowedJoin(")
+				text = strings.ReplaceAll(text, "= joinedTwice(", "= labels.joinedTwice(")
 				if err := os.WriteFile(filepath.Join(work, "labels.dr"), []byte(`module labels;
 export func string factory() { string result = "owned"; return result; }
 export func string joined(string source) { string result = source; return (result += factory()); }
@@ -50,6 +52,10 @@ func string assignmentIdentity(string source) { return source; }
 export func string borrowedJoin(string source, int callNumber) {
     string result = "seed-";
     return (result += assignmentIdentity(source));
+}
+export func string joinedTwice(string source, int callNumber) {
+    string result = "outer-";
+    return (result += borrowedJoin(source, callNumber));
 }`), 0644); err != nil {
 					t.Fatal(err)
 				}
@@ -125,6 +131,7 @@ export func string borrowedJoin(string source, int callNumber) {
 				"-DDREAM_TRIPLE_JOIN_ASSIGNMENT_PROBE=" + entry + "tripleJoinAssignmentProbe",
 				"-DDREAM_FOURTH_JOIN_ASSIGNMENT_PROBE=" + entry + "fourthJoinAssignmentProbe",
 				"-DDREAM_BORROWED_JOIN_ASSIGNMENT_PROBE=" + entry + "borrowedJoinAssignmentProbe",
+				"-DDREAM_SECOND_BORROWED_JOIN_ASSIGNMENT_PROBE=" + entry + "secondBorrowedJoinAssignmentProbe",
 				"-DDREAM_TRANSFER_PROBE=" + entry + "transfer",
 				"-DDREAM_STRING_PROGRAM=\"" + filepath.ToSlash(generated) + "\"",
 				"-I" + filepath.Join(tr.projectRoot, "src/runtime/memory"), "-I" + filepath.Join(tr.projectRoot, "build/libs"),
@@ -140,7 +147,7 @@ export func string borrowedJoin(string source, int callNumber) {
 				binary += ".exe"
 			}
 			command("zig", append(args, "-o", binary)...)
-			want := "old\nchanged\n2\nstart-outer-inner-owned\nstart-third-outer-inner-owned\n1\nseed-start\n1\nglobal\n"
+			want := "old\nchanged\n2\nstart-outer-inner-owned\nstart-third-outer-inner-owned\n1\nseed-start\n1\nouter-seed-caller\ncaller\nglobal\n"
 			if got := strings.ReplaceAll(string(command(binary)), "\r\n", "\n"); got != want {
 				t.Fatalf("checked output: %q, want %q", got, want)
 			}
@@ -151,6 +158,15 @@ export func string borrowedJoin(string source, int callNumber) {
 			}
 			if got := strings.ReplaceAll(string(command(binary)), "\r\n", "\n"); got != want {
 				t.Fatalf("linked output: %q, want %q", got, want)
+			}
+			for _, want := range []string{
+				"(char*)" + secondJoin + "(target,(count++));dr_release(target);target=__dream_owned_0;",
+				"(char*)" + secondJoin + `(__dream_string_assign(&target,"new"),(count++));dr_release(target);target=__dream_owned_0;`,
+				"(char*)" + secondJoin + "(source,(count++));dr_release(target);target=__dream_owned_0;",
+			} {
+				if !strings.Contains(c, want) {
+					t.Errorf("missing original second join adoption %q", want)
+				}
 			}
 		})
 	}
@@ -181,7 +197,10 @@ func checkOwnedAssignmentContexts(t *testing.T, tr *TestRunner) {
 			{"borrowed_join_header", `string slot; for(int i=0;i<1;slot=borrowedJoin(slot)) { i++; }`, `__dream_string_assign(&slot,` + prefix + `borrowedJoin(slot))`},
 			{"borrowed_join_initializer", `string slot; string other = (slot=borrowedJoin(slot));`, `dream_string_copy(__dream_string_assign(&slot,` + prefix + `borrowedJoin(slot)))`},
 			{"borrowed_join_parameter", `func void view(string slot) { slot=borrowedJoin(slot); }`, `slot=` + prefix + `borrowedJoin(slot)`},
-			{"nested_borrowed_join", `string slot; slot=nestedBorrowedJoin(slot);`, `__dream_string_assign(&slot,` + prefix + `nestedBorrowedJoin(slot))`},
+			{"second_borrowed_join_header", `string slot; for(int i=0;i<1;slot=nestedBorrowedJoin(slot)) { i++; }`, `__dream_string_assign(&slot,` + prefix + `nestedBorrowedJoin(slot))`},
+			{"second_borrowed_join_initializer", `string slot; string other = (slot=nestedBorrowedJoin(slot));`, `dream_string_copy(__dream_string_assign(&slot,` + prefix + `nestedBorrowedJoin(slot)))`},
+			{"second_borrowed_join_parameter", `func void view(string slot) { slot=nestedBorrowedJoin(slot); }`, `slot=` + prefix + `nestedBorrowedJoin(slot)`},
+			{"third_borrowed_join", `string slot; slot=thirdBorrowedJoin(slot);`, `__dream_string_assign(&slot,` + prefix + `thirdBorrowedJoin(slot))`},
 		} {
 			t.Run(fmt.Sprintf("%s/modules=%v", tc.name, modules), func(t *testing.T) {
 				c := memberReturnEmission(t, tr, `func string factory(){string result="owned";return result;}
@@ -194,6 +213,7 @@ func string fifth(){string result="fifth";return (result += fourth());}
 func string identity(string value){return value;}
 func string borrowedJoin(string source){string result="start";return (result += identity(source));}
 func string nestedBorrowedJoin(string source){string result="outer";return (result += borrowedJoin(source));}
+func string thirdBorrowedJoin(string source){string result="third";return (result += nestedBorrowedJoin(source));}
 `+tc.body, modules)
 				if !strings.Contains(c, tc.want) {
 					t.Fatalf("missing fallback %q: %s", tc.want, c)

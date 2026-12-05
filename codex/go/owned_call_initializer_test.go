@@ -327,7 +327,7 @@ string conditionalTwice = true ? joinedTwice("source") : "literal";`, modules)
 				"*/dr_release((void*)" + borrowedCall + ");",
 				ownedArgumentBlock(borrowedCall, "dr_console_writeln", "dreamOwnedArgument0"),
 				"conditionalBorrowed=dream_string_copy((1?" + borrowedCall + `:"literal"));`,
-				"__dream_string_assign(&target," + secondCall + ");",
+				"(char*)" + secondCall + ";dr_release(target);target=__dream_owned_0;",
 				"*/" + secondCall + ";",
 				"dr_console_writeln(" + secondCall + ");",
 				"conditionalTwice=dream_string_copy((1?" + secondCall + `:"literal"));`,

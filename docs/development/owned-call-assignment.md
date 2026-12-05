@@ -188,3 +188,11 @@ order for both `target = joined(target)` and
 `target = joined(target = "new")`, and checks a null destination, once-only
 argument effects, and scope cleanup in ordinary and imported calls.
 See [P0117](../../tasks/passes/P0117-adopt-borrowed-identity-append-assignments.md).
+
+## P0127 assignments of a second identity join
+
+Complete assignments to an owned scalar string also use the
+[two-join identity proof](string-ownership.md#complete-assignments-that-adopt-a-second-join-from-an-identity-call-p0127).
+The factory releases the first join. The assignment releases the current
+destination after the call completes and adopts the original second join.
+See [P0127](../../tasks/passes/P0127-adopt-second-identity-join-in-assignments.md).

@@ -1038,10 +1038,16 @@ the first join. Both compilation modes check that the original second join is
 released and the caller's backing survives. See
 [P0126](passes/P0126-adopt-second-identity-join-in-initializers.md).
 
-Broader T011 remains open. Verify P0126 publication and native CI, then audit
-complete assignment of the second join to an owned scalar target. Check
-adoption, release of the old target after RHS evaluation, and caller backing
-in both compilation modes.
+P0127 lets a complete assignment to an owned scalar target adopt the second
+join from the same factory. Both compilation modes check release of the
+current target after RHS evaluation, adoption of the original second join,
+and survival of independent caller backing. See
+[P0127](passes/P0127-adopt-second-identity-join-in-assignments.md).
+
+Broader T011 remains open. Verify P0127 publication and native CI, then audit
+standalone calls that discard the second join. Check that the original join
+is released before the next statement and caller backing remains valid in
+both compilation modes.
 Static pointer/array shape emission, class-parameter syntax and
 local/struct/nested/base receivers remain separate.
 Keep general borrowed/member/index/call/compound result lifetime and other caller

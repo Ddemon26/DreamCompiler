@@ -1939,3 +1939,21 @@ factories in module-entry mode. The declaration still copies a factory result
 with two joins enclosing the identity-call append, or a factory result selected
 by a conditional initializer. See the
 [P0126 pass record](../../tasks/passes/P0126-adopt-second-identity-join-in-initializers.md).
+
+## Complete assignments that adopt a second join from an identity call (P0127)
+
+A complete `target = joinedTwice(source);` statement can adopt the second join
+using the [P0126 factory proof](#scalar-initializers-that-adopt-a-second-join-from-an-identity-call-p0126)
+when `target` is an owned scalar string. The call and its arguments finish
+before assignment releases the current destination and installs the original
+second join. If an argument itself replaces the destination, the outer
+assignment releases that replacement after the call. Independent caller backing
+stays live.
+
+The [checked harness](../../codex/c/owned_call_assignment_harness.c) verifies
+allocation identity and release order for self-input, replacement during
+argument evaluation, and independent or null caller backing. The
+[Go regression](../../codex/go/owned_call_assignment_test.go) checks ordinary
+and imported factories, plus fallback emission for expression assignments,
+`for` updates, borrowed targets, and a third join over the identity call. See
+the [P0127 pass record](../../tasks/passes/P0127-adopt-second-identity-join-in-assignments.md).
