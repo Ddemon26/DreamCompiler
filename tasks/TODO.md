@@ -1074,10 +1074,16 @@ prints an append to an owned scalar string. Both modes check once-only argument
 evaluation, target replacement, and continued use of the target and caller backing.
 See [P0133](passes/P0133-release-second-identity-joins-before-console.md).
 
-Broader T011 remains open. Verify P0133 publication and native CI, then audit
-`show(target += joinedTwice(source));` for proven wrappers of both Console writers.
-Check release of the original second join before the wrapper call and continued
-use of the target and caller backing in both modes.
+P0134 releases the original second join in `show(target += joinedTwice(source));`
+before a proven wrapper for either Console writer receives the installed value.
+Ordinary and imported-wrapper cases check once-only argument evaluation, target
+replacement, and continued use of the target and caller backing. See
+[P0134](passes/P0134-release-second-identity-joins-before-wrappers.md).
+
+Broader T011 remains open. Verify P0134 publication and native CI, then audit
+`return (target += joinedTwice(source));` in a synchronous string function.
+Check release of the original second join, cleanup of other locals, and survival
+of the returned concatenation and caller backing in both compilation modes.
 Static pointer/array shape emission, class-parameter syntax and
 local/struct/nested/base receivers remain separate.
 Keep general borrowed/member/index/call/compound result lifetime and other caller

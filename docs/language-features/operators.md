@@ -206,6 +206,10 @@ bool or char operands are rejected. Numeric `+=` keeps its existing behavior.
 In `view(text += fourth());`, the append releases the eligible final join from
 up to four returned appends before the proven Console wrapper runs. See the
 [wrapper append rule](../development/string-ownership.md#console-wrapper-append-arguments-with-four-returned-appends-p0103).
+In `view(text += joinedTwice(source));`, the append releases a proven second
+join over a borrowed identity call before a qualifying wrapper for either
+Console writer runs. See the
+[second-join wrapper append rule](../development/string-ownership.md#console-wrapper-append-arguments-with-a-second-join-from-an-identity-call-p0134).
 A complete `text += fourth();` statement can release a factory's original
 join from up to four proven returned appends. The append reads the current
 destination after the factory call and releases the operand after installing

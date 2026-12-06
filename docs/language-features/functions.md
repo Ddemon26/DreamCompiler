@@ -430,6 +430,11 @@ returned appends before the wrapper receives the new value. The destination
 keeps the concatenation after the wrapper returns. See the
 [wrapper append rule](../development/string-ownership.md#console-wrapper-append-arguments-with-four-returned-appends-p0103).
 
+In `view(text += joinedTwice(source));`, the append releases a proven second
+join over a borrowed identity call before a qualifying wrapper for either
+Console writer receives the updated `text`. The caller can still use `source`.
+See the [second-join wrapper append rule](../development/string-ownership.md#console-wrapper-append-arguments-with-a-second-join-from-an-identity-call-p0134).
+
 Scalar string declarations initialized by other calls copy the readable result into
 independent managed storage. Other call and expression contexts follow the
 lifetime rules in the [string ownership checkpoint](../development/string-ownership.md).

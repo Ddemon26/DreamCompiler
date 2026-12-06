@@ -2064,3 +2064,21 @@ replacement of the target during argument evaluation, and null inputs in ordinar
 and module-entry compilation. Direct output of appends whose operand is the
 borrowed identity result or a third join over it retains ordinary append emission.
 See the [P0133 pass record](../../tasks/passes/P0133-release-second-identity-joins-before-console.md).
+
+## Console wrapper append arguments with a second join from an identity call (P0134)
+
+A complete `view(target += joinedTwice(source));` statement on an owned scalar
+string uses the [P0126 factory proof](#scalar-initializers-that-adopt-a-second-join-from-an-identity-call-p0126)
+when `view` is a synchronous function whose sole statement passes its scalar
+string parameter directly to `Console.Write` or `Console.WriteLine`. The append
+evaluates the factory call once, reads the target after argument evaluation,
+installs the concatenation, and releases the original second join before invoking
+the wrapper. The installed value belongs to the target, and the caller can still
+read its source string.
+
+The [Dream fixture](../../tests/basics/memory/owned_second_identity_join_wrapper.dr)
+and [Go checks](../../codex/go/indexed_strings_test.go) cover both writers, target
+replacement during argument evaluation, and null inputs. The module-entry case
+imports both wrappers and factories. Borrowed identity results, third joins of
+this shape, and wrappers with extra statements use ordinary append emission.
+See the [P0134 pass record](../../tasks/passes/P0134-release-second-identity-joins-before-wrappers.md).

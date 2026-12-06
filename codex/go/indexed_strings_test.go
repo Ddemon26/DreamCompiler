@@ -721,6 +721,22 @@ func TestCompiler_AppendedStrings(t *testing.T) {
 		}, "start-seed|\nstart-seed!\nnewnew\n1\nnewnew\n[]\nsamesame\nsamesame\nkeep-seed\nextra\nkeep-seed\nseed\n", 1, withIdentityJoinImports)
 	})
 
+	t.Run("second_borrowed_identity_join_wrapper_append", func(t *testing.T) {
+		// Seven releases each for target and changed, five for empty, and one for backing.
+		checkStorageOwnershipWithModule(t, "owned_second_identity_join_wrapper.dr", 20, []string{
+			`char*joined=__dream_string_append(slot,text);dr_release((void*)text);returnjoined;`,
+			`return__dream_string_append(&result,@module@borrowed(source));`,
+			`return__dream_string_append_owned(&target,@module@joined(source,effect));`,
+			`@module@showText(__dream_string_append_owned(&target,@module@joinedTwice(backing,0)));`,
+			`__dream_string_append(&target,"!");`, `dr_console_writeln(target);`,
+			`@module@view(__dream_string_append_owned(&changed,@module@joinedTwice(__dream_string_assign(&changed,"new"),(count++))));`,
+			`@module@showText(__dream_string_append_owned(&empty,@module@joinedTwice(absent,0)));`,
+			`@module@showText(__dream_string_append(&slot,@module@borrowed(source)));`,
+			`@module@view(__dream_string_append(&slot,@module@joinedThrice(source)));`,
+			`@module@viewExtra(__dream_string_append(&slot,@module@joinedTwice(source,0)));`,
+		}, "start-outer-left-seed|\nstart-outer-left-seed!\nnewouter-left-new\n1\nnewouter-left-new\n[outer-left-]\nseed\n", 0, withIdentityJoinImports)
+	})
+
 	t.Run("borrowed_identity_join_return", func(t *testing.T) {
 		withReturnImports := func(program string) (string, string) {
 			entry, module := withIdentityJoinImports(program)
