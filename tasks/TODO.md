@@ -1059,11 +1059,15 @@ Console writer returns. Both modes check once-only arguments, original join
 identity at output, release after the wrapper, and continued use of caller backing.
 See [P0130](passes/P0130-release-second-identity-join-wrappers.md).
 
-Broader T011 remains open. Verify P0130 publication and native CI, then audit
-`target += joinedTwice(source);` for a complete append to an owned scalar.
-Check that the append releases the original second join after concatenation,
-keeps the updated target and independent caller backing readable, and works
-with ordinary and imported factories.
+P0131 releases the original second join after a complete append to an owned
+scalar string. Both compilation modes check once-only argument evaluation,
+release after concatenation, and continued use of the target and caller backing.
+See [P0131](passes/P0131-release-second-identity-append-operands.md).
+
+Broader T011 remains open. Verify P0131 publication and native CI, then audit
+`string snapshot = (target += joinedTwice(source));`. Check that the append
+releases the original second join and the updated target and snapshot own
+independent copies in both compilation modes.
 Static pointer/array shape emission, class-parameter syntax and
 local/struct/nested/base receivers remain separate.
 Keep general borrowed/member/index/call/compound result lifetime and other caller

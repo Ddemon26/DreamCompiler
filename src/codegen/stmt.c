@@ -871,9 +871,9 @@ static Node *owned_string_append_slot(CGCtx *ctx, Node *expr) {
   return NULL;
 }
 
-static Node *owned_factory_append_slot(CGCtx *ctx, Node *expr) {
+static Node *owned_factory_append_slot(CGCtx *ctx, Node *expr, int borrowed_append_depth) {
   Node *slot = owned_string_append_slot(ctx, expr);
-  return slot && proves_string_call_result(ctx, expr->as.bin.rhs, BORROWED_APPEND_DIRECT)
+  return slot && proves_string_call_result(ctx, expr->as.bin.rhs, borrowed_append_depth)
       ? slot : NULL;
 }
 
@@ -1070,7 +1070,8 @@ void cg_emit_stmt(CGCtx *ctx, COut *b, Node *n, const char *src_file) {
                                                      BORROWED_APPEND_WITH_ONE_ENCLOSING_JOIN);
         Node *init = n->as.var_decl.init;
         // Release a proven factory's append operand while keeping a separate snapshot.
-        Node *append_slot = copy_string ? owned_factory_append_slot(ctx, init) : NULL;
+        Node *append_slot = copy_string
+            ? owned_factory_append_slot(ctx, init, BORROWED_APPEND_DIRECT) : NULL;
         if (copy_string) c_out_write(b, "dream_string_copy(");
         if (append_slot) {
           emit_owned_factory_append(ctx, b, append_slot, init->as.bin.rhs);
@@ -1335,7 +1336,8 @@ void cg_emit_stmt(CGCtx *ctx, COut *b, Node *n, const char *src_file) {
   }
   case ND_EXPR_STMT: {
     Node *expr = n->as.expr_stmt.expr;
-    Node *append_slot = owned_factory_append_slot(ctx, expr);
+    Node *append_slot = owned_factory_append_slot(ctx, expr,
+                                                BORROWED_APPEND_WITH_ONE_ENCLOSING_JOIN);
     Node *owned_arg = append_slot ? expr->as.bin.rhs : NULL;
     if (expr->kind == ND_BINOP && expr->as.bin.op == TK_EQ &&
         expr->as.bin.lhs->kind == ND_IDENT) {
@@ -1374,7 +1376,7 @@ void cg_emit_stmt(CGCtx *ctx, COut *b, Node *n, const char *src_file) {
         owned_arg = expr->as.console.arg;
     } else if (!append_slot) {
       Node *arg = console_wrapper_argument(ctx, expr);
-      Node *wrapped_append_slot = owned_factory_append_slot(ctx, arg);
+      Node *wrapped_append_slot = owned_factory_append_slot(ctx, arg, BORROWED_APPEND_DIRECT);
       if (wrapped_append_slot) {
         // Pass the destination-owned join after consuming the factory operand.
         cg_emit_expr(ctx, b, expr->as.call.callee);
@@ -1420,7 +1422,7 @@ void cg_emit_stmt(CGCtx *ctx, COut *b, Node *n, const char *src_file) {
         c_out_newline(b);
       } else if (cg_is_string_expr(ctx, expr->as.console.arg)) {
         Node *arg = expr->as.console.arg;
-        Node *printed_append_slot = owned_factory_append_slot(ctx, arg);
+        Node *printed_append_slot = owned_factory_append_slot(ctx, arg, BORROWED_APPEND_DIRECT);
         c_out_write(b, "%s(", console_writer);
         if (printed_append_slot)
           emit_owned_factory_append(ctx, b, printed_append_slot, arg->as.bin.rhs);

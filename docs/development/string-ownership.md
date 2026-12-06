@@ -2010,3 +2010,21 @@ backing, with dynamic and null input. Conditional arguments, arguments with a
 third join over the identity call, and calls to wrappers with extra statements
 or forwarding bodies use ordinary argument emission. See the
 [P0130 pass record](../../tasks/passes/P0130-release-second-identity-join-wrappers.md).
+
+## Complete appends with a second join from an identity call (P0131)
+
+A complete `target += joinedTwice(source);` statement on an owned scalar string
+uses the [P0126 factory proof](#scalar-initializers-that-adopt-a-second-join-from-an-identity-call-p0126).
+The outer factory consumes the first join. The statement evaluates the factory
+call once, reads the target after argument evaluation, and appends the original
+second join. Once the append installs its result, the statement releases the
+second join. The caller can still read its backing, and null inputs contribute
+empty text.
+
+The [Dream fixture](../../tests/basics/memory/owned_second_identity_join_append.dr)
+and [Go checks](../../codex/go/indexed_strings_test.go) exercise 10,000 repeated
+appends, replacement of the target during argument evaluation, and null input
+in ordinary and module-entry compilation. The module-entry case imports the
+factories. The checks also cover fallback emission for snapshots, printed
+appends, `for` updates, and a third join over the identity call. See the
+[P0131 pass record](../../tasks/passes/P0131-release-second-identity-append-operands.md).

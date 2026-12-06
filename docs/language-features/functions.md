@@ -318,6 +318,12 @@ after the call's arguments finish, installs the concatenation, and releases the
 factory result. The original borrowed backing stays live. See the
 [complete append rule](../development/string-ownership.md#complete-appends-with-a-join-from-an-identity-call-p0121).
 
+When `joinedTwice(source)` returns an append of `joined(source)` from another
+owned scalar string local, the outer factory releases the first join. A complete
+`target += joinedTwice(source);` statement then releases the second join after
+installing the concatenation. See the
+[second-join append rule](../development/string-ownership.md#complete-appends-with-a-second-join-from-an-identity-call-p0131).
+
 In `return (text += source);`, a synchronous string function outside exception
 regions can append an unchanged borrowed string parameter to an owned scalar
 string local. It releases the other visible owned scalar string locals after

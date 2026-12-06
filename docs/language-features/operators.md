@@ -211,6 +211,10 @@ join from up to four proven returned appends. The append reads the current
 destination after the factory call and releases the operand after installing
 the concatenation. See the
 [append statement rule](../development/string-ownership.md#complete-append-statements-with-four-returned-appends-p0100).
+A complete `text += joinedTwice(source);` statement also releases a proven
+second join over a borrowed identity call. The updated target and the caller's
+source remain readable after the append. See the
+[second-join append rule](../development/string-ownership.md#complete-appends-with-a-second-join-from-an-identity-call-p0131).
 A direct scalar initializer such as `string snapshot = (text += fourth());`
 also releases the original join from up to four proven returned appends.
 The snapshot owns a copy of the new destination value. See the
