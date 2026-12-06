@@ -2,6 +2,37 @@
 
 **Date:** December 6, 2026 UTC
 
+**Pass:** P0132 - release a second borrowed identity join in a snapshot initializer
+
+**Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.
+
+- [P0131 CI](https://github.com/Ddemon26/DreamCompiler/actions/runs/47597072263)
+  passed on Windows and Ubuntu at the verified parent SHA.
+- `zig build test` discovered **220** entries. **202 passed**, **18 skipped**,
+  and zero failed or errored (57.04s). The new fixture matched eight output
+  lines and all 219 prior outcomes matched P0131. Report
+  `test_results_20261206_010553_windows.json`.
+- The focused Go snapshot and complete-append checks passed in both ordinary
+  and module-entry compilation (4.535s, `-count=1`). The new snapshot test
+  checked 80,022 releases and zero live allocations before shutdown after
+  10,000 repeated initializers and the additional cases per mode. Both
+  checked snapshot programs cross-linked for Linux.
+- The Windows Go quick protocol passed all **43** groups (196.337s, `-count=1`),
+  including 131 append subtests.
+- All **184** allocation probes passed (178.471s). The two new probes measured
+  129 releases and zero live allocations after 16 snapshots per mode, down
+  from 16 live allocations. All 182 earlier measurements matched P0131.
+- The Windows build and Linux cross-build each passed **15/15** steps.
+  Python runner tests passed **5/5** (0.045s).
+
+See the [P0132 record](passes/P0132-release-second-identity-snapshot-operands.md).
+
+---
+
+## Historical P0131 checkpoint
+
+**Date:** December 6, 2026 UTC
+
 **Pass:** P0131 - release a second borrowed identity join after a complete append
 
 **Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.

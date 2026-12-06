@@ -219,6 +219,10 @@ A direct scalar initializer such as `string snapshot = (text += fourth());`
 also releases the original join from up to four proven returned appends.
 The snapshot owns a copy of the new destination value. See the
 [initializer rule](../development/string-ownership.md#append-initializers-with-four-returned-appends-p0101).
+The same ownership applies to `string snapshot = (text += joinedTwice(source));`
+when the factory returns a proven second join over a borrowed identity call.
+See the
+[second-join initializer rule](../development/string-ownership.md#snapshot-initializers-with-a-second-join-from-an-identity-call-p0132).
 `Console.Write(text += fourth());` and `Console.WriteLine(text += fourth());`
 release an eligible final join from up to four returned appends before
 printing the updated destination. See the

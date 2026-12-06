@@ -1,0 +1,67 @@
+// Expected: start-outer-left-seed
+// Expected: start-outer-left-seed!
+// Expected: newouter-left-new
+// Expected: 1
+// Expected: newouter-left-new
+// Expected: header-outer-left-seed
+// Expected: outer-left-
+// Expected: seed
+
+func string borrowed(string source) { return source; }
+
+func string joined(string source, int effect) {
+    string result = "left-";
+    return (result += borrowed(source));
+}
+
+func string joinedTwice(string source, int effect) {
+    string target = "outer-";
+    return (target += joined(source, effect));
+}
+
+func string joinedThrice(string source) {
+    string target = "third-";
+    return (target += joinedTwice(source, 0));
+}
+
+func void exercise() {
+    string backing = "seed";
+    for (int i = 0; i < 10000; i++) {
+        string text = "start-";
+        {
+            string snapshot = (text += joinedTwice(backing, 0));
+            text += "!";
+            if (i == 9999) Console.WriteLine(snapshot);
+        }
+        if (i == 9999) Console.WriteLine(text);
+    }
+
+    string changed = "old";
+    int count = 0;
+    {
+        const string snapshot = (changed += joinedTwice((changed = "new"), count++));
+        Console.WriteLine(snapshot);
+        Console.WriteLine(count);
+    }
+    Console.WriteLine(changed);
+
+    string headerTarget = "header-";
+    for (string header = (headerTarget += joinedTwice(backing, 0)); false; ) {
+        Console.WriteLine("unexpected");
+    }
+    Console.WriteLine(headerTarget);
+
+    string empty;
+    string absent;
+    string fromNull = (empty += joinedTwice(absent, 0));
+    Console.WriteLine(fromNull);
+    Console.WriteLine(backing);
+}
+
+func void fallback(string source) {
+    string slot = "start-";
+    string borrowedCopy = (slot += borrowed(source));
+    string deeper = (slot += joinedThrice(source));
+}
+
+exercise();

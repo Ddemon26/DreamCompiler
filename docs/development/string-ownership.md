@@ -2025,6 +2025,25 @@ The [Dream fixture](../../tests/basics/memory/owned_second_identity_join_append.
 and [Go checks](../../codex/go/indexed_strings_test.go) exercise 10,000 repeated
 appends, replacement of the target during argument evaluation, and null input
 in ordinary and module-entry compilation. The module-entry case imports the
-factories. The checks also cover fallback emission for snapshots, printed
-appends, `for` updates, and a third join over the identity call. See the
+factories. The checks also cover fallback emission for printed appends, `for`
+updates, and a third join over the identity call. See the
 [P0131 pass record](../../tasks/passes/P0131-release-second-identity-append-operands.md).
+
+## Snapshot initializers with a second join from an identity call (P0132)
+
+In `string snapshot = (target += joinedTwice(source));`, an append to an owned
+scalar string uses the
+[P0126 factory proof](#scalar-initializers-that-adopt-a-second-join-from-an-identity-call-p0126).
+The call and its arguments evaluate once. The append reads the target after
+argument evaluation, installs the concatenation, and releases the original
+second join. The declaration copies the installed value. Updating the target
+leaves the snapshot readable, and the target remains readable after the
+snapshot goes out of scope. The same rule applies to const snapshots and
+`for`-header declarations.
+
+The [Dream fixture](../../tests/basics/memory/owned_second_identity_join_initializer.dr)
+and [Go checks](../../codex/go/indexed_strings_test.go) cover imported factories,
+target replacement during argument evaluation, null input, and both compilation
+modes. Initializers whose append operand is a borrowed identity result or a
+third join over the identity call retain ordinary append emission. See the
+[P0132 pass record](../../tasks/passes/P0132-release-second-identity-snapshot-operands.md).

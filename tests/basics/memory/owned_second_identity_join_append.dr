@@ -46,7 +46,6 @@ func void exercise() {
 // no ownership rule for the original second join.
 func void fallback(string source) {
     string slot = "start-";
-    string snapshot = (slot += joinedTwice(source, 0));
     Console.WriteLine(slot += joinedTwice(source, 0));
     for (int i = 0; i < 1; slot += joinedTwice(source, 0)) { i++; }
     slot += joinedThrice(source);

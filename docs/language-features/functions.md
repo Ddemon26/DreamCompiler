@@ -323,6 +323,10 @@ owned scalar string local, the outer factory releases the first join. A complete
 `target += joinedTwice(source);` statement then releases the second join after
 installing the concatenation. See the
 [second-join append rule](../development/string-ownership.md#complete-appends-with-a-second-join-from-an-identity-call-p0131).
+A scalar initializer such as `string snapshot = (target += joinedTwice(source));`
+also releases that second join. The snapshot owns a copy of the installed value.
+See the
+[second-join initializer rule](../development/string-ownership.md#snapshot-initializers-with-a-second-join-from-an-identity-call-p0132).
 
 In `return (text += source);`, a synchronous string function outside exception
 regions can append an unchanged borrowed string parameter to an owned scalar
