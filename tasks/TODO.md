@@ -1069,10 +1069,15 @@ initializer. Both compilation modes check that the snapshot survives target
 replacement and the target survives snapshot cleanup.
 See [P0132](passes/P0132-release-second-identity-snapshot-operands.md).
 
-Broader T011 remains open. Verify P0132 publication and native CI, then audit
-`Console.Write(target += joinedTwice(source));` and the corresponding
-`Console.WriteLine` call. Check release of the original second join before
-output and continued use of the target and caller backing in both modes.
+P0133 releases the original second join before either direct Console writer
+prints an append to an owned scalar string. Both modes check once-only argument
+evaluation, target replacement, and continued use of the target and caller backing.
+See [P0133](passes/P0133-release-second-identity-joins-before-console.md).
+
+Broader T011 remains open. Verify P0133 publication and native CI, then audit
+`show(target += joinedTwice(source));` for proven wrappers of both Console writers.
+Check release of the original second join before the wrapper call and continued
+use of the target and caller backing in both modes.
 Static pointer/array shape emission, class-parameter syntax and
 local/struct/nested/base receivers remain separate.
 Keep general borrowed/member/index/call/compound result lifetime and other caller

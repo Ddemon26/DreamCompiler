@@ -84,6 +84,7 @@ P0129 releases the same second join after either direct Console writer returns.
 P0130 releases the same second join after either proven Console wrapper returns.
 P0131 releases the same second join after a complete scalar append consumes it.
 P0132 releases the same second join when the append initializes a scalar snapshot.
+P0133 releases the same second join before either direct Console writer prints the append.
 The real generated C, allocator and unchanged checked harness are used throughout.
 """
 
@@ -144,6 +145,30 @@ func string combine(string source) {
 
 
 CASES = [
+    {
+        "name": "nested_identity_parameter_join_append_console",
+        "releases": 89, "live": 0,
+        "source": TWO_IDENTITY_JOINS + '''
+func void exercise() {
+    string backing = "seed";
+    string missing;
+    for (int i = 0; i < 8; i++) {
+        string text = "target-";
+        Console.Write(text += combine(backing));
+        Console.Write("|");
+        Console.WriteLine(text += combine(missing));
+        Console.WriteLine(text);
+    }
+    Console.WriteLine(backing);
+}
+exercise();
+''',
+        "output": ("target-start-left-seed|target-start-left-seedstart-left-\n"
+                   "target-start-left-seedstart-left-\n") * 8 + "seed\n",
+        "c": ["dr_console_write(__dream_string_append_owned(&text,@entry@combine(backing)));",
+              "dr_console_writeln(__dream_string_append_owned(&text,@entry@combine(missing)));",
+              "__dream_string_append_owned(&target,@entry@join(source));"],
+    },
     {
         "name": "nested_identity_parameter_join_snapshot",
         "releases": 129, "live": 0,

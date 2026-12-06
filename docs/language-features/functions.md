@@ -419,6 +419,11 @@ before printing. Each writer reads the concatenation in the updated `text`,
 which remains readable after the writer returns. See the
 [Console append rule](../development/string-ownership.md#console-output-of-appends-with-four-returned-appends-p0102).
 
+In `text += joinedTwice(source)`, the append releases a proven second join over a
+borrowed identity call before either Console writer prints the result. Both
+`text` and `source` remain readable after the writer returns. See the
+[second-join Console append rule](../development/string-ownership.md#console-output-of-appends-with-a-second-join-from-an-identity-call-p0133).
+
 In a complete `view(text += fourth());` statement to a proven Console
 wrapper, the append releases the factory's final join from up to four proven
 returned appends before the wrapper receives the new value. The destination

@@ -1,0 +1,54 @@
+// Expected: start-outer-left-seed|
+// Expected: start-outer-left-seed!
+// Expected: newouter-left-new
+// Expected: 1
+// Expected: newouter-left-new
+// Expected: [outer-left-]
+// Expected: seed
+
+func string borrowed(string source) { return source; }
+
+func string joined(string source, int effect) {
+    string result = "left-";
+    return (result += borrowed(source));
+}
+
+func string joinedTwice(string source, int effect) {
+    string target = "outer-";
+    return (target += joined(source, effect));
+}
+
+func string joinedThrice(string source) {
+    string target = "third-";
+    return (target += joinedTwice(source, 0));
+}
+
+func void exercise() {
+    string backing = "seed";
+    string target = "start-";
+    Console.Write(target += joinedTwice(backing, 0));
+    Console.WriteLine("|");
+    target += "!";
+    Console.WriteLine(target);
+
+    string changed = "old";
+    int count = 0;
+    if (true) Console.WriteLine(changed += joinedTwice((changed = "new"), count++));
+    Console.WriteLine(count);
+    Console.WriteLine(changed);
+
+    string empty;
+    string absent;
+    Console.Write("[");
+    Console.Write(empty += joinedTwice(absent, 0));
+    Console.WriteLine("]");
+    Console.WriteLine(backing);
+}
+
+func void fallback(string source) {
+    string slot = "start-";
+    Console.Write(slot += borrowed(source));
+    Console.WriteLine(slot += joinedThrice(source));
+}
+
+exercise();

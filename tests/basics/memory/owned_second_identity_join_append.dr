@@ -42,11 +42,9 @@ func void exercise() {
     Console.WriteLine(backing);
 }
 
-// Emission controls. These expression consumers and the deeper factory have
-// no ownership rule for the original second join.
+// The for update and deeper factory retain ordinary append emission.
 func void fallback(string source) {
     string slot = "start-";
-    Console.WriteLine(slot += joinedTwice(source, 0));
     for (int i = 0; i < 1; slot += joinedTwice(source, 0)) { i++; }
     slot += joinedThrice(source);
 }

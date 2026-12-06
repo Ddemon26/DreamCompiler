@@ -2047,3 +2047,20 @@ target replacement during argument evaluation, null input, and both compilation
 modes. Initializers whose append operand is a borrowed identity result or a
 third join over the identity call retain ordinary append emission. See the
 [P0132 pass record](../../tasks/passes/P0132-release-second-identity-snapshot-operands.md).
+
+## Console output of appends with a second join from an identity call (P0133)
+
+Complete `Console.Write(target += joinedTwice(source));` and
+`Console.WriteLine(target += joinedTwice(source));` statements on an owned scalar
+string use the [P0126 factory proof](#scalar-initializers-that-adopt-a-second-join-from-an-identity-call-p0126).
+The arguments evaluate once. The append uses the target after argument evaluation,
+installs the concatenation, and releases the original second join before the
+writer reads the installed value. Both the updated target and the caller's backing
+remain readable. Null inputs contribute empty text.
+
+The [Dream fixture](../../tests/basics/memory/owned_second_identity_join_console.dr)
+and [Go checks](../../codex/go/indexed_strings_test.go) cover both writers,
+replacement of the target during argument evaluation, and null inputs in ordinary
+and module-entry compilation. Direct output of appends whose operand is the
+borrowed identity result or a third join over it retains ordinary append emission.
+See the [P0133 pass record](../../tasks/passes/P0133-release-second-identity-joins-before-console.md).
