@@ -1080,10 +1080,16 @@ Ordinary and imported-wrapper cases check once-only argument evaluation, target
 replacement, and continued use of the target and caller backing. See
 [P0134](passes/P0134-release-second-identity-joins-before-wrappers.md).
 
-Broader T011 remains open. Verify P0134 publication and native CI, then audit
-`return (target += joinedTwice(source));` in a synchronous string function.
-Check release of the original second join, cleanup of other locals, and survival
-of the returned concatenation and caller backing in both compilation modes.
+P0135 releases the original second join in `return (target += joinedTwice(source));`
+when a synchronous string function appends to an owned scalar local. Both modes
+check once-only argument evaluation, cleanup of other locals, and survival of the
+returned concatenation and caller backing. See
+[P0135](passes/P0135-release-second-identity-joins-in-append-returns.md).
+
+Broader T011 remains open. Verify P0135 publication and native CI, then audit a
+direct scalar initializer from a two-statement factory that returns an append
+of the second join. Check adoption of the original third join and preservation
+of caller backing in both compilation modes.
 Static pointer/array shape emission, class-parameter syntax and
 local/struct/nested/base receivers remain separate.
 Keep general borrowed/member/index/call/compound result lifetime and other caller

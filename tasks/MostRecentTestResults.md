@@ -1,5 +1,35 @@
 # Most Recent Test Results - DreamCompiler
 
+**Date:** December 7, 2026 UTC
+
+**Pass:** P0135 - release a second borrowed identity join in a direct append return
+
+**Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.
+
+- [P0134 CI](https://github.com/Ddemon26/DreamCompiler/actions/runs/47696068486)
+  passed on Windows and Ubuntu at the verified parent SHA.
+- `zig build test` discovered **223** entries. **205 passed**, **18 skipped**,
+  and zero failed or errored (83.94s). The new fixture matched six output
+  lines and all 222 prior outcomes matched P0134. Report
+  `test_results_20261206_190112_windows.json`.
+- Four focused Go append cases passed in both compilation modes (11.988s,
+  `-count=1`). The new case checked 20 releases and three live returned
+  concatenations before shutdown per mode. Both checked programs cross-linked
+  for Linux.
+- The Windows Go quick protocol passed all **43** groups (242.013s, `-count=1`),
+  including 140 append subtests.
+- All **190** allocation probes passed (264.137s). The new probes measured 97
+  releases and 16 live returned strings after 16 calls per mode, down from 48
+  live allocations. All 188 prior measurements matched P0134.
+- The Windows build and Linux cross-build passed **15/15** steps each.
+  Python runner tests passed **5/5** (0.052s).
+
+See the [P0135 record](passes/P0135-release-second-identity-joins-in-append-returns.md).
+
+---
+
+## Historical P0134 checkpoint
+
 **Date:** December 6, 2026 UTC
 
 **Pass:** P0134 - release a second borrowed identity join before a Console wrapper call

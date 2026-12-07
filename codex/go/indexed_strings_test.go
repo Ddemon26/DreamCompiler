@@ -737,13 +737,14 @@ func TestCompiler_AppendedStrings(t *testing.T) {
 		}, "start-outer-left-seed|\nstart-outer-left-seed!\nnewouter-left-new\n1\nnewouter-left-new\n[outer-left-]\nseed\n", 0, withIdentityJoinImports)
 	})
 
+	withReturnImports := func(program string) (string, string) {
+		entry, module := withIdentityJoinImports(program)
+		entry = strings.NewReplacer("combine(", "labels.combine(",
+			"combineEmpty(", "labels.combineEmpty(").Replace(entry)
+		return entry, module
+	}
+
 	t.Run("borrowed_identity_join_return", func(t *testing.T) {
-		withReturnImports := func(program string) (string, string) {
-			entry, module := withIdentityJoinImports(program)
-			entry = strings.NewReplacer("combine(", "labels.combine(",
-				"combineEmpty(", "labels.combineEmpty(").Replace(entry)
-			return entry, module
-		}
 		// The three returns release four, five, and two allocations.
 		// Caller cleanup and replacement release three more, and Console.Write
 		// releases the combineEmpty join. The two combine results remain live.
@@ -756,6 +757,22 @@ func TestCompiler_AppendedStrings(t *testing.T) {
 			`dr_console_writeln(@module@combine(backing,1));`,
 			ownedArgumentBlock("@module@combineEmpty(absent)", "dr_console_write", "dreamOwnedArgument0"),
 		}, "start-seed\nstart-seed!\nonce\nnewnew\n[]\nseed\n", 2, withReturnImports, `dr_release(suffix);`)
+	})
+
+	t.Run("second_borrowed_identity_join_return", func(t *testing.T) {
+		// Six, seven, and four releases for the three returns. The caller
+		// releases its snapshots and backing; the returned joins reach shutdown.
+		checkStorageOwnershipWithModule(t, "owned_second_identity_join_return.dr", 20, []string{
+			`char*joined=__dream_string_append(slot,text);dr_release((void*)text);returnjoined;`,
+			`return__dream_string_append(&result,@module@borrowed(source));`,
+			`return__dream_string_append_owned(&target,@module@joined(source,effect));`,
+			`{constchar*__dream_return_0=__dream_string_append_owned(&target,@module@joinedTwice(__dream_string_assign(&target,"new"),@module@mark()));dr_release(spare);return__dream_return_0;}`,
+			`{constchar*__dream_return_0=__dream_string_append_owned(&target,@module@joinedTwice(spare,0));dr_release(spare);return__dream_return_0;}`,
+			`return__dream_string_append_owned(&target,@module@joinedTwice(suffix,0));`,
+			`return__dream_string_append(&slot,@module@joinedThrice(source));`,
+			`snapshot=dream_string_copy(@module@combine(backing,0));`,
+			`dr_console_write(@module@combineEmpty(absent));`,
+		}, "start-outer-left-seed\nstart-outer-left-seed!\nonce\nnewouter-left-new\n[outer-left-]\nseed\n", 3, withReturnImports)
 	})
 
 	t.Run("nested_join_operand", func(t *testing.T) {

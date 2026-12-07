@@ -2082,3 +2082,21 @@ replacement during argument evaluation, and null inputs. The module-entry case
 imports both wrappers and factories. Borrowed identity results, third joins of
 this shape, and wrappers with extra statements use ordinary append emission.
 See the [P0134 pass record](../../tasks/passes/P0134-release-second-identity-joins-before-wrappers.md).
+
+## Direct append returns with a second join from an identity call (P0135)
+
+In `return (target += joinedTwice(source));`, a synchronous string function
+outside an active exception scope can consume the second join when `target`
+is an owned scalar local and the call passes the
+[P0126 factory proof](#scalar-initializers-that-adopt-a-second-join-from-an-identity-call-p0126).
+The call and its arguments run once. The append reads the target after argument
+evaluation, installs the concatenation, and releases the original second join.
+Return cleanup releases other eligible locals and preserves the concatenation
+for the caller. The caller's backing remains readable.
+
+The [Dream fixture](../../tests/basics/memory/owned_second_identity_join_return.dr)
+and [Go regression](../../codex/go/indexed_strings_test.go) cover an unbraced
+return, target replacement during argument evaluation, and null inputs. The
+module-entry case imports the returning functions and factories. A direct return
+with a third join as its operand still uses the ordinary append. See the
+[P0135 pass record](../../tasks/passes/P0135-release-second-identity-joins-in-append-returns.md).
