@@ -87,6 +87,7 @@ P0132 releases the same second join when the append initializes a scalar snapsho
 P0133 releases the same second join before either direct Console writer prints the append.
 P0134 releases the same second join before a proven Console wrapper receives the append.
 P0135 releases the same second join in a directly returned append.
+P0136 adopts the third join in a direct scalar initializer.
 The real generated C, allocator and unchanged checked harness are used throughout.
 """
 
@@ -147,6 +148,30 @@ func string combine(string source) {
 
 
 CASES = [
+    {
+        "name": "third_identity_parameter_join_initializer",
+        "releases": 97, "live": 0,
+        "source": TWO_IDENTITY_JOINS + '''
+func string extend(string source) {
+    string result = "third-";
+    return (result += combine(source));
+}
+func void exercise() {
+    string backing = "seed";
+    for (int i = 0; i < 16; i++) {
+        const string adopted = extend(backing);
+        Console.WriteLine(adopted);
+    }
+    Console.WriteLine(backing);
+}
+exercise();
+''',
+        "output": ("third-start-left-seed\n" * 16) + "seed\n",
+        "c": ["adopted=@entry@extend(backing);", "dr_release(adopted);",
+              "__dream_string_append_owned(&result,@entry@combine(source));",
+              "__dream_string_append_owned(&target,@entry@join(source));",
+              "return__dream_string_append(&result,@entry@borrowed(source));"],
+    },
     {
         "name": "nested_identity_parameter_join_append_return",
         "releases": 97, "live": 16,

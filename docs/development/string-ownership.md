@@ -1935,9 +1935,8 @@ The [Dream fixture](../../tests/basics/memory/owned_call_initializer.dr) and
 [checked initializer harness](../../codex/c/owned_call_initializer_harness.c)
 check once-only arguments, release of the original second join at scope exit,
 and continued use of the caller's backing. The Go regression imports both
-factories in module-entry mode. The declaration still copies a factory result
-with two joins enclosing the identity-call append, or a factory result selected
-by a conditional initializer. See the
+factories in module-entry mode. P0126 allowed one enclosing join at the
+declaration. P0136 extends that bound to two. See the
 [P0126 pass record](../../tasks/passes/P0126-adopt-second-identity-join-in-initializers.md).
 
 ## Complete assignments that adopt a second join from an identity call (P0127)
@@ -2100,3 +2099,22 @@ return, target replacement during argument evaluation, and null inputs. The
 module-entry case imports the returning functions and factories. A direct return
 with a third join as its operand still uses the ordinary append. See the
 [P0135 pass record](../../tasks/passes/P0135-release-second-identity-joins-in-append-returns.md).
+
+## Scalar initializers that adopt a third join from an identity call (P0136)
+
+A direct scalar string declaration such as `const string result = joinedThrice(source);`
+can take ownership of the third join from a proven synchronous free function.
+The outer factory declares one owned scalar string and directly returns its
+append of a second-join factory. The existing factory proof checks each
+declaration, binding, and parameter down to the identity call. The return
+emitters release the first and second joins after consuming them. The caller
+evaluates the initializer once and releases the original third join when the
+declaration's scope ends. The identity call borrows the caller's backing.
+
+The [Dream fixture](../../tests/basics/memory/owned_call_initializer.dr) and
+[checked initializer harness](../../codex/c/owned_call_initializer_harness.c)
+cover once-only evaluation, a null source, release of the original third join,
+and survival of the caller's backing in ordinary and imported-module use.
+Conditional initializers and factories returning a fourth join keep their
+existing copy behavior. See the
+[P0136 pass record](../../tasks/passes/P0136-adopt-third-identity-join-in-initializers.md).

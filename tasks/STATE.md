@@ -1,24 +1,24 @@
 # Current project handoff
 
 - Integration branch: `codex/compiler-stabilization` on public `Ddemon26/DreamCompiler`.
-- Current pass: **P0135 - release a second borrowed identity join in a direct append return**.
-- Record: [P0135](passes/P0135-release-second-identity-joins-in-append-returns.md).
-- Parent checkpoint: `fe0e1e50877e229e267c31610d0148a227fb5ee3` (P0134).
-- Resolve this pass commit by its exact `Pass-ID: P0135` trailer.
+- Current pass: **P0136 - adopt a third borrowed identity join in scalar initializers**.
+- Record: [P0136](passes/P0136-adopt-third-identity-join-in-initializers.md).
+- Parent checkpoint: `1f621d743b607fe978a6c22752ac3edc721247c4` (P0135).
+- Resolve this pass commit by its exact `Pass-ID: P0136` trailer.
 - Delivery requires push and matching `git ls-remote`.
 
-Both [P0134 CI jobs](https://github.com/Ddemon26/DreamCompiler/actions/runs/47696068486)
-passed. P0135 releases the original second join when a synchronous string
-function directly returns an append to an owned local. Return cleanup preserves
-the concatenation for the caller and releases other eligible locals.
+Both [P0135 CI jobs](https://github.com/Ddemon26/DreamCompiler/actions/runs/47733771303)
+passed. P0136 lets a direct scalar declaration adopt the third join when a
+proven factory returns an append of the second join. Both intermediate joins
+are released and the caller's backing survives.
 See the [measured tests](MostRecentTestResults.md).
 Eighteen unannotated Dream entries remain skipped.
 
 Next invocation:
 
-1. Verify P0135 publication and both exact-commit CI jobs. Repair any failed baseline.
-2. Audit direct scalar initialization from a two-statement factory that returns
-   an append of the second join. Check adoption of the original third join and
-   survival of caller backing in ordinary and module-entry compilation.
+1. Verify P0136 publication and both exact-commit CI jobs. Repair any failed baseline.
+2. Audit complete assignment of the third join to an owned scalar string. Check
+   replacement of the current destination after argument evaluation and survival
+   of independent caller backing in ordinary and module-entry compilation.
 3. Other consumers of the third join, general expression and argument
    ownership, async, and exception unwinding remain open.

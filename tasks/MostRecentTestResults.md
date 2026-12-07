@@ -2,6 +2,35 @@
 
 **Date:** December 7, 2026 UTC
 
+**Pass:** P0136 - adopt a third borrowed identity join in scalar initializers
+
+**Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.
+
+- [P0135 CI](https://github.com/Ddemon26/DreamCompiler/actions/runs/47733771303)
+  passed on Windows and Ubuntu at the verified parent SHA.
+- `zig build test` discovered **223** entries. **205 passed**, **18 skipped**,
+  and zero failed or errored (77.77s). The initializer fixture matched 21
+  lines and all 222 other outcomes matched P0135. Report
+  `test_results_20261207_010607_windows.json`.
+- The focused Go initializer group passed **88** subtests (8.186s,
+  `-count=1`). The third-join probe ran 10,000 times plus one null-input
+  call per mode and verified release of the original join at scope exit.
+  Both checked programs cross-linked for Linux.
+- The Windows Go quick protocol passed all **43** groups (228.383s, `-count=1`).
+- All **192** allocation probes passed (230.029s). The two new probes measured
+  97 releases and zero live joins after 16 declarations in each mode. All 190
+  prior measurements matched P0135.
+- The Windows build and Linux cross-build passed **15/15** steps each.
+  Python runner tests passed **5/5** (0.051s).
+
+See the [P0136 record](passes/P0136-adopt-third-identity-join-in-initializers.md).
+
+---
+
+## Historical P0135 checkpoint
+
+**Date:** December 7, 2026 UTC
+
 **Pass:** P0135 - release a second borrowed identity join in a direct append return
 
 **Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.

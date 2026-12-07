@@ -1086,10 +1086,16 @@ check once-only argument evaluation, cleanup of other locals, and survival of th
 returned concatenation and caller backing. See
 [P0135](passes/P0135-release-second-identity-joins-in-append-returns.md).
 
-Broader T011 remains open. Verify P0135 publication and native CI, then audit a
-direct scalar initializer from a two-statement factory that returns an append
-of the second join. Check adoption of the original third join and preservation
-of caller backing in both compilation modes.
+P0136 adopts the original third join when a direct scalar declaration calls a
+two-statement factory that returns an append of the second join. The lifetime
+checks cover release of both intermediate joins, scope cleanup, and caller
+backing in both compilation modes. See
+[P0136](passes/P0136-adopt-third-identity-join-in-initializers.md).
+
+Broader T011 remains open. Verify P0136 publication and native CI, then audit
+adoption of the third join in a complete assignment to an owned scalar string.
+Check release of the destination after argument evaluation and preservation
+of independent caller backing.
 Static pointer/array shape emission, class-parameter syntax and
 local/struct/nested/base receivers remain separate.
 Keep general borrowed/member/index/call/compound result lifetime and other caller
