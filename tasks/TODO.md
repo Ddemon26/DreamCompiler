@@ -1092,10 +1092,14 @@ checks cover release of both intermediate joins, scope cleanup, and caller
 backing in both compilation modes. See
 [P0136](passes/P0136-adopt-third-identity-join-in-initializers.md).
 
-Broader T011 remains open. Verify P0136 publication and native CI, then audit
-adoption of the third join in a complete assignment to an owned scalar string.
-Check release of the destination after argument evaluation and preservation
-of independent caller backing.
+P0137 adopts the original third join in a complete assignment to an owned
+scalar string. Both modes check release of the current destination after
+argument evaluation and preservation of independent caller backing. See
+[P0137](passes/P0137-adopt-third-identity-join-in-assignments.md).
+
+Broader T011 remains open. Verify P0137 publication and native CI, then audit
+release of the original third join after a standalone factory call. Check
+once-only evaluation and caller backing in ordinary and module-entry code.
 Static pointer/array shape emission, class-parameter syntax and
 local/struct/nested/base receivers remain separate.
 Keep general borrowed/member/index/call/compound result lifetime and other caller

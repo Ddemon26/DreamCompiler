@@ -1346,7 +1346,7 @@ void cg_emit_stmt(CGCtx *ctx, COut *b, Node *n, const char *src_file) {
       if (slot && slot->owns_string && slot->type == TK_KW_STRING &&
           slot->indirections == 0 &&
           proves_string_call_result(ctx, expr->as.bin.rhs,
-                                    BORROWED_APPEND_WITH_ONE_ENCLOSING_JOIN)) {
+                                    BORROWED_APPEND_WITH_TWO_ENCLOSING_JOINS)) {
         // A statement-local temporary avoids a new global helper namespace.
         // Finish the RHS before reading/releasing the current destination: an
         // argument may itself replace that destination or snapshot its backing.

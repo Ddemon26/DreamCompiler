@@ -7,6 +7,8 @@ static int triple_join_assignment_probe, fourth_join_assignment_probe;
 static int borrowed_join_assignment_probe;
 static int second_join_assignment_probe;
 static const char *second_join_backing;
+static int third_join_assignment_probe;
+static const char *third_join_backing;
 static void *originals[128];
 static size_t live_count(void) { size_t n=0; for(DrRef *r=dr_head;r;r=r->next) { assert(r->refcount==1); n++; } return n; }
 static void record_allocation(char *ptr) {
@@ -25,6 +27,19 @@ static char *checked_copy(const char *s) {
     return p;
 }
 static char *checked_concat(const char *left, const char *right) {
+    if (third_join_assignment_probe) {
+        const char *const operands[] = {
+            originals[0], originals[4], originals[5],
+            originals[7], originals[11], originals[12],
+            third_join_backing, originals[17], originals[18]
+        };
+        assert(joins < sizeof operands / sizeof operands[0]);
+        if (operands[joins]) {
+            assert(right == operands[joins] && "read the original operand before release");
+        } else {
+            assert(joins == 6 && right && right[0] == '\0');
+        }
+    }
     if (second_join_assignment_probe) {
         const char *const operands[] = {
             originals[0], originals[3], originals[5], originals[8],
@@ -50,6 +65,16 @@ static char *checked_concat(const char *left, const char *right) {
         }
     }
     char *ptr = dream_concat(left, right);
+    if (third_join_assignment_probe) {
+        const char *const values[] = {
+            "seed-old", "outer-seed-old", "third-outer-seed-old",
+            "seed-new", "outer-seed-new", "third-outer-seed-new",
+            third_join_backing ? "seed-caller" : "seed-",
+            third_join_backing ? "outer-seed-caller" : "outer-seed-",
+            third_join_backing ? "third-outer-seed-caller" : "third-outer-seed-"
+        };
+        assert(strcmp(ptr, values[joins]) == 0);
+    }
     if (second_join_assignment_probe) {
         const char *const values[] = {
             "seed-old", "outer-seed-old", "seed-new", "outer-seed-new",
@@ -108,6 +133,16 @@ static void checked_release(void *p) {
         static const size_t order[] = {1, 2, 0, 3, 5, 6, 4, 7};
         assert(releases < sizeof order / sizeof order[0]);
         assert(i == order[releases] && "release the original join and post-RHS slot in order");
+    }
+    if (third_join_assignment_probe) {
+        // Release each prefix and intermediate join before the current slot.
+        // The nested assignment releases the first final join (6), and scope
+        // cleanup releases the last final join (19).
+        static const size_t order[] = {
+            3, 2, 4, 1, 5, 0, 6, 10, 9, 11, 8, 12, 7, 16, 15, 17, 14, 18, 13, 19
+        };
+        assert(releases < sizeof order / sizeof order[0]);
+        assert(i == order[releases] && "release the original third join and post-RHS slot in order");
     }
     if (borrowed_join_assignment_probe) {
         // The inner replacement frees the first join (2). The outer assignment
@@ -235,8 +270,24 @@ int main(void) {
     assert(DREAM_SECOND_BORROWED_JOIN_ASSIGNMENT_PROBE(NULL) == 3);
     assert(copies == 8 && joins == 6 && releases == 14 && peak == 4 && dr_head == NULL);
     second_join_assignment_probe = 0;
+    third_join_assignment_probe = 1;
+    third_join_backing = dream_string_copy("caller");
+    assert(third_join_backing);
+    for (size_t i = 0; i < 10000; i++) {
+        copies = joins = releases = peak = 0;
+        assert(DREAM_THIRD_BORROWED_JOIN_ASSIGNMENT_PROBE(third_join_backing) == 3);
+        assert(copies == 11 && joins == 9 && releases == 20 && peak == 6);
+        assert(live_count() == 1 && (void *)(dr_head + 1) == third_join_backing);
+        assert(strcmp(third_join_backing, "caller") == 0);
+    }
+    dr_release((void *)third_join_backing);
+    third_join_backing = NULL;
+    copies = joins = releases = peak = 0;
+    assert(DREAM_THIRD_BORROWED_JOIN_ASSIGNMENT_PROBE(NULL) == 3);
+    assert(copies == 11 && joins == 9 && releases == 20 && peak == 5 && dr_head == NULL);
+    third_join_assignment_probe = 0;
     copies = joins = releases = peak = 0;
     assert(dream_entry_main() == 0);
-    assert(dr_head == NULL && copies == 36 && joins == 10 && releases == 46);
+    assert(dr_head == NULL && copies == 40 && joins == 13 && releases == 53);
     return 0;
 }

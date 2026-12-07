@@ -8,6 +8,8 @@
 // Expected: 1
 // Expected: outer-seed-caller
 // Expected: caller
+// Expected: third-outer-seed-caller
+// Expected: caller
 // Expected: global
 func string factory() { string result = "owned"; return result; }
 func string clone(string source) { const string result = source; return result; }
@@ -28,6 +30,10 @@ func string borrowedJoin(string source, int callNumber) {
 func string joinedTwice(string source, int callNumber) {
     string result = "outer-";
     return (result += borrowedJoin(source, callNumber));
+}
+func string joinedThrice(string source, int callNumber) {
+    string result = "third-";
+    return (result += joinedTwice(source, callNumber));
 }
 func void joinAssignmentProbe() {
     string target = "old";
@@ -68,6 +74,14 @@ func int secondBorrowedJoinAssignmentProbe(string source) {
     target = joinedTwice(source, count++);
     return count;
 }
+func int thirdBorrowedJoinAssignmentProbe(string source) {
+    string target = "old";
+    int count = 0;
+    target = joinedThrice(target, count++);
+    target = joinedThrice(target = "new", count++);
+    target = joinedThrice(source, count++);
+    return count;
+}
 func void identityProbe() { string identity = "old"; for (int k=0; k<10; k++) identity = factory(); }
 func string transfer() { string forwarded = "old"; forwarded = factory(); return forwarded; }
 func void exercise() {
@@ -102,6 +116,10 @@ func void exercise() {
     string secondResult = "start";
     secondResult = joinedTwice(caller, 0);
     Console.WriteLine(secondResult);
+    Console.WriteLine(caller);
+    string thirdResult = "start";
+    thirdResult = joinedThrice(caller, 0);
+    Console.WriteLine(thirdResult);
     Console.WriteLine(caller);
 }
 exercise();

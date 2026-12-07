@@ -196,3 +196,12 @@ Complete assignments to an owned scalar string also use the
 The factory releases the first join. The assignment releases the current
 destination after the call completes and adopts the original second join.
 See [P0127](../../tasks/passes/P0127-adopt-second-identity-join-in-assignments.md).
+
+## P0137 assignments of a third identity join
+
+Complete assignments to an owned scalar string use the
+[third-join identity proof](string-ownership.md#complete-assignments-that-adopt-a-third-join-from-an-identity-call-p0137).
+The factory releases both intermediate joins. The assignment evaluates the
+right-hand side before releasing the current destination and installing the
+original third join. See
+[P0137](../../tasks/passes/P0137-adopt-third-identity-join-in-assignments.md).

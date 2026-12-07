@@ -2,6 +2,35 @@
 
 **Date:** December 7, 2026 UTC
 
+**Pass:** P0137 - adopt a third borrowed identity join in complete assignments
+
+**Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.
+
+- [P0136 CI](https://github.com/Ddemon26/DreamCompiler/actions/runs/47778529720)
+  passed on Windows and Ubuntu at the verified parent SHA.
+- `zig build test` discovered **223** entries. **205 passed**, **18 skipped**,
+  and zero failed or errored (75.41s). The assignment fixture matched 13 lines
+  and all 222 other outcomes matched P0136. Report
+  `test_results_20261207_070045_windows.json`.
+- The focused Go assignment group passed **50** subtests (5.646s, `-count=1`).
+  Both modes verified that the assignment releases the current destination
+  after argument evaluation and adopts the original third join. The checked
+  programs cross-linked for Linux.
+- The Windows Go quick rerun passed all **43** groups (240.275s, `-count=1`).
+- All **194** allocation probes passed (247.138s). The two new probes measured
+  113 releases and zero retained joins after 16 assignments in each mode.
+  All 192 prior measurements matched P0136.
+- The Windows build and Linux cross-build passed **15/15** steps each.
+  Python runner tests passed **5/5** (0.046s).
+
+See the [P0137 record](passes/P0137-adopt-third-identity-join-in-assignments.md).
+
+---
+
+## Historical P0136 checkpoint
+
+**Date:** December 7, 2026 UTC
+
 **Pass:** P0136 - adopt a third borrowed identity join in scalar initializers
 
 **Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.

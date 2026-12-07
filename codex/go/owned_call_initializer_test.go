@@ -344,7 +344,7 @@ string conditionalThrice = true ? joinedThrice("source") : "literal";`, modules)
 				"*/dr_release((void*)" + secondCall + ");",
 				ownedArgumentBlock(secondCall, "dr_console_writeln", "dreamOwnedArgument0"),
 				"conditionalTwice=dream_string_copy((1?" + secondCall + `:"literal"));`,
-				"__dream_string_assign(&target," + thirdCall + ");",
+				"(char*)" + thirdCall + ";dr_release(target);target=__dream_owned_0;",
 				"*/" + thirdCall + ";",
 				"conditionalThrice=dream_string_copy((1?" + thirdCall + `:"literal"));`,
 			} {

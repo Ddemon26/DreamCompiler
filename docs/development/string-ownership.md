@@ -2118,3 +2118,20 @@ and survival of the caller's backing in ordinary and imported-module use.
 Conditional initializers and factories returning a fourth join keep their
 existing copy behavior. See the
 [P0136 pass record](../../tasks/passes/P0136-adopt-third-identity-join-in-initializers.md).
+
+## Complete assignments that adopt a third join from an identity call (P0137)
+
+A complete statement such as `target = joinedThrice(source);` can transfer the
+original third join to an owned scalar string under the
+[P0136 factory proof](#scalar-initializers-that-adopt-a-third-join-from-an-identity-call-p0136).
+The assignment evaluates the call and its arguments once into a temporary.
+It then releases the destination's current allocation, including a replacement
+installed by an argument, and stores the original third join. An independent
+source remains live through destination cleanup.
+
+The [Dream fixture](../../tests/basics/memory/owned_call_assignment.dr) and
+[checked assignment harness](../../codex/c/owned_call_assignment_harness.c)
+cover ordinary and imported-module use, including null input. Assignment
+expressions, `for` updates, borrowed targets, and a fourth join over the identity
+call keep their existing emission. See the
+[P0137 pass record](../../tasks/passes/P0137-adopt-third-identity-join-in-assignments.md).
