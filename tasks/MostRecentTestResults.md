@@ -2,6 +2,35 @@
 
 **Date:** December 7, 2026 UTC
 
+**Pass:** P0138 - release a third borrowed identity join after a standalone call
+
+**Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.
+
+- [P0137 CI](https://github.com/Ddemon26/DreamCompiler/actions/runs/47839472358)
+  passed on Windows and Ubuntu at the verified parent SHA.
+- `zig build test` discovered **223** entries. **205 passed**, **18 skipped**,
+  and zero failed or errored (74.68s). The discard fixture matched 13 lines
+  and all 222 other outcomes matched P0137. Report
+  `test_results_20261207_130430_windows.json`.
+- Four focused Go discard subtests and two initializer consumer subtests
+  passed (3.531s and 0.579s, `-count=1`). Both compilation modes checked
+  original-pointer release order, once-only evaluation, and backing survival.
+  The checked programs cross-linked for Linux.
+- The Windows Go quick protocol passed all **43** groups (243.892s, `-count=1`).
+- All **196** allocation probes passed (243.158s). The new cases measured
+  97 releases and zero live joins after 16 calls in each mode, down from
+  16 live joins. All 194 prior measurements matched P0137.
+- The Windows build and Linux cross-build passed **15/15** steps each.
+  Python runner tests passed **5/5** (0.047s).
+
+See the [P0138 record](passes/P0138-discard-third-identity-joins.md).
+
+---
+
+## Historical P0137 checkpoint
+
+**Date:** December 7, 2026 UTC
+
 **Pass:** P0137 - adopt a third borrowed identity join in complete assignments
 
 **Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.

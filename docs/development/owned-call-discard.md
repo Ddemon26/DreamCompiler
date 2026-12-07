@@ -154,3 +154,13 @@ the standalone statement releases the original second join immediately on
 return. The checked harness traces both releases at reference count one and
 checks the next statement's snapshot of the caller backing. See the
 [P0128 ownership rule](string-ownership.md#standalone-calls-that-discard-a-second-join-from-an-identity-call-p0128).
+
+## P0138 discards of a third identity-call join
+
+A complete call statement uses the
+[P0136 factory proof](string-ownership.md#scalar-initializers-that-adopt-a-third-join-from-an-identity-call-p0136).
+The enclosing factories release the first and second joins. The statement
+releases the original third join as soon as the call returns. The checked
+harness traces all three releases and checks that the caller backing is
+still live before the next statement reads it. See the
+[P0138 ownership rule](string-ownership.md#standalone-calls-that-discard-a-third-join-from-an-identity-call-p0138).

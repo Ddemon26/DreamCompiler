@@ -9,6 +9,8 @@
 // Expected: backing
 // Expected: 1
 // Expected: 1
+// Expected: 1
+// Expected: 1
 func void identityProbe() { factory(); }
 func int joinDiscardProbe() {
     int count = 0;
@@ -44,6 +46,13 @@ func int secondBorrowedJoinDiscardProbe(string backing) {
     if (backing != null && snapshot[0] != backing[0]) return 0;
     return count;
 }
+func int thirdBorrowedJoinDiscardProbe(string backing) {
+    int count = 0;
+    (joinedThrice(backing, count++));
+    string snapshot = backing;
+    if (backing != null && snapshot[0] != backing[0]) return 0;
+    return count;
+}
 func string factory() { string result = "owned"; return result; }
 func string joined(int value) { string result = "start"; return (result += factory()); }
 func string nested(int value) { string result = "outer-"; return (result += joined(value)); }
@@ -63,6 +72,10 @@ func string joinedTwice(string source, int value) {
     string result = "outer-";
     return (result += borrowedJoin(source, value));
 }
+func string joinedThrice(string source, int value) {
+    string result = "third-";
+    return (result += joinedTwice(source, value));
+}
 func string literal() { return "literal"; }
 
 func void reportBorrowedJoinDiscard() {
@@ -72,6 +85,8 @@ func void reportBorrowedJoinDiscard() {
     Console.WriteLine(secondBorrowedJoinDiscardProbe(backing));
     string missing;
     Console.WriteLine(secondBorrowedJoinDiscardProbe(missing));
+    Console.WriteLine(thirdBorrowedJoinDiscardProbe(backing));
+    Console.WriteLine(thirdBorrowedJoinDiscardProbe(missing));
 }
 
 func void early(bool stop) {

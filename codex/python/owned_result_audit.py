@@ -150,6 +150,29 @@ func string combine(string source) {
 
 CASES = [
     {
+        "name": "third_identity_parameter_join_discard",
+        "releases": 97, "live": 0,
+        "source": TWO_IDENTITY_JOINS + '''
+func string extend(string source) {
+    string result = "third-";
+    return (result += combine(source));
+}
+func void exercise() {
+    string backing = "seed";
+    int count = 0;
+    for (int i = 0; i < 16; i++) {
+        extend((++count == i + 1) ? backing : "unexpected");
+    }
+    Console.WriteLine(count);
+    Console.WriteLine(backing);
+}
+exercise();
+''',
+        "output": "16\nseed\n",
+        "c": ["dr_release((void*)@entry@extend((((++count)==(i+1))?backing:\"unexpected\")));",
+              "__dream_string_append_owned(&result,@entry@combine(source));"],
+    },
+    {
         "name": "third_identity_parameter_join_assignment",
         "releases": 113, "live": 0,
         "source": TWO_IDENTITY_JOINS + '''

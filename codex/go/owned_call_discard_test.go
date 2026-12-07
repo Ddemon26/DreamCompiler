@@ -27,7 +27,7 @@ func TestCompiler_OwnedCallDiscard(t *testing.T) {
 			var options []string
 			entry, identity := "", "factory"
 			joined, nested, deeper, fourth := "joined", "nested", "deeper", "fourth"
-			borrowedJoin, joinedTwice := "borrowedJoin", "joinedTwice"
+			borrowedJoin, joinedTwice, joinedThrice := "borrowedJoin", "joinedTwice", "joinedThrice"
 			entryDiscards := 10
 			if modules {
 				entry, identity = "__dream_module_0_", "__dream_module_1_factory"
@@ -37,6 +37,7 @@ func TestCompiler_OwnedCallDiscard(t *testing.T) {
 				fourth = "__dream_module_1_fourth"
 				borrowedJoin = "__dream_module_1_borrowedJoin"
 				joinedTwice = "__dream_module_1_joinedTwice"
+				joinedThrice = "__dream_module_1_joinedThrice"
 				entryDiscards-- // The identity probe calls the imported definition.
 				options = append(options, "--multi-file")
 				program = "import labels;\n" + strings.Replace(program, "{ factory(); }", "{ labels.factory(); }", 1)
@@ -46,6 +47,7 @@ func TestCompiler_OwnedCallDiscard(t *testing.T) {
 				program = strings.Replace(program, "(fourth(count++))", "(labels.fourth(count++))", 1)
 				program = strings.ReplaceAll(program, "(borrowedJoin(", "(labels.borrowedJoin(")
 				program = strings.Replace(program, "(joinedTwice(backing, count++))", "(labels.joinedTwice(backing, count++))", 1)
+				program = strings.Replace(program, "(joinedThrice(backing, count++))", "(labels.joinedThrice(backing, count++))", 1)
 				program += "\nlabels.empty();\n"
 				if err := os.WriteFile(filepath.Join(work, "labels.dr"), []byte(`module labels;
 export func string factory() { string result = "owned"; return result; }
@@ -61,6 +63,10 @@ export func string borrowedJoin(string source, int value) {
 export func string joinedTwice(string source, int value) {
     string result = "outer-";
     return (result += borrowedJoin(source, value));
+}
+export func string joinedThrice(string source, int value) {
+    string result = "third-";
+    return (result += joinedTwice(source, value));
 }
 export func string empty() { return ""; }`), 0644); err != nil {
 					t.Fatal(err)
@@ -120,9 +126,11 @@ export func string empty() { return ""; }`), 0644); err != nil {
 					t.Errorf("expected one call and direct release of %q", call)
 				}
 			}
-			secondCall := joinedTwice + "(backing,(count++))"
-			if strings.Count(c, secondCall) != 1 || strings.Count(c, "dr_release((void*)"+secondCall+");") != 1 {
-				t.Errorf("expected one call and direct release of %q", secondCall)
+			for _, name := range []string{joinedTwice, joinedThrice} {
+				call := name + "(backing,(count++))"
+				if strings.Count(c, call) != 1 || strings.Count(c, "dr_release((void*)"+call+");") != 1 {
+					t.Errorf("expected one call and direct release of %q", call)
+				}
 			}
 
 			generated := filepath.Join(work, "program.c")
@@ -138,6 +146,7 @@ export func string empty() { return ""; }`), 0644); err != nil {
 				"-DDREAM_FOURTH_JOIN_DISCARD_PROBE=" + entry + "fourthJoinDiscardProbe",
 				"-DDREAM_BORROWED_JOIN_DISCARD_PROBE=" + entry + "borrowedJoinDiscardProbe",
 				"-DDREAM_SECOND_BORROWED_JOIN_DISCARD_PROBE=" + entry + "secondBorrowedJoinDiscardProbe",
+				"-DDREAM_THIRD_BORROWED_JOIN_DISCARD_PROBE=" + entry + "thirdBorrowedJoinDiscardProbe",
 				"-DDREAM_STRING_PROGRAM=\"" + filepath.ToSlash(generated) + "\"",
 				"-I" + filepath.Join(tr.projectRoot, "src/runtime/memory"),
 				"-I" + filepath.Join(tr.projectRoot, "build/libs"),
@@ -152,7 +161,7 @@ export func string empty() { return ""; }`), 0644); err != nil {
 			}
 			binary := filepath.Join(work, "checked"+suffix)
 			command("zig", append(args, "-o", binary)...)
-			const want = "backing\nchanged\n1\n1\n1\n1\n1\n2\nbacking\n1\n1\n"
+			const want = "backing\nchanged\n1\n1\n1\n1\n1\n2\nbacking\n1\n1\n1\n1\n"
 			if got := command(binary); got != want {
 				t.Fatalf("checked output: %q, want %q", got, want)
 			}
@@ -184,6 +193,7 @@ func string borrow(string source) { return source; }
 func string borrowedJoin(string source) { string result = "start"; return (result += borrow(source)); }
 func string nestedBorrowedJoin(string source) { string result = "outer"; return (result += borrowedJoin(source)); }
 func string thirdBorrowedJoin(string source) { string result = "third"; return (result += nestedBorrowedJoin(source)); }
+func string fourthBorrowedJoin(string source) { string result = "fourth"; return (result += thirdBorrowedJoin(source)); }
 async func string later() { string result = "async"; return result; }
 func void run(string backing) {
     for (factory(); false; factory()) { }
@@ -211,7 +221,11 @@ func void run(string backing) {
     true ? nestedBorrowedJoin(backing) : "borrowed";
     clone(nestedBorrowedJoin(backing));
     Console.WriteLine(nestedBorrowedJoin(backing));
+    for (thirdBorrowedJoin(backing); false; thirdBorrowedJoin(backing)) { }
+    true ? thirdBorrowedJoin(backing) : "borrowed";
+    clone(thirdBorrowedJoin(backing));
     thirdBorrowedJoin(backing);
+    fourthBorrowedJoin(backing);
     later();
 }`, modules)
 			factory := entry + "factory()"
@@ -221,6 +235,7 @@ func void run(string backing) {
 			fourth := entry + "fourth()"
 			borrowed := entry + "borrowedJoin(backing)"
 			second := entry + "nestedBorrowedJoin(backing)"
+			third := entry + "thirdBorrowedJoin(backing)"
 			for _, want := range []string{
 				"for(" + factory + ";0;" + factory + ")",
 				"(1?" + factory + ":\"borrowed\");",
@@ -247,7 +262,10 @@ func void run(string backing) {
 				"(1?" + second + ":\"borrowed\");",
 				"dr_release((void*)" + entry + "clone(" + second + "));",
 				ownedArgumentBlock(second, "dr_console_writeln", "dreamOwnedArgument0"),
-				entry + "thirdBorrowedJoin(backing);",
+				"for(" + third + ";0;" + third + ")",
+				"(1?" + third + ":\"borrowed\");",
+				"dr_release((void*)" + entry + "clone(" + third + "));",
+				entry + "fourthBorrowedJoin(backing);",
 				entry + "later();",
 			} {
 				if !strings.Contains(c, want) {
@@ -263,9 +281,12 @@ func void run(string backing) {
 				strings.Contains(c, "dr_release((void*)"+entry+"unproven(") ||
 				strings.Contains(c, "dr_release((void*)"+entry+"borrowedJoin(") ||
 				strings.Contains(c, "dr_release((void*)"+entry+"nestedBorrowedJoin(") ||
-				strings.Contains(c, "dr_release((void*)"+entry+"thirdBorrowedJoin(") ||
+				strings.Contains(c, "dr_release((void*)"+entry+"fourthBorrowedJoin(") ||
 				strings.Contains(c, "dr_release((void*)"+entry+"later(") {
 				t.Error("discard release must exclude inner calls, headers, compound expressions, deeper joins and async results")
+			}
+			if got := strings.Count(c, "dr_release((void*)"+third+");"); got != 1 {
+				t.Errorf("standalone releases of %s: %d, want 1", third, got)
 			}
 		})
 	}

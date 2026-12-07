@@ -1097,9 +1097,15 @@ scalar string. Both modes check release of the current destination after
 argument evaluation and preservation of independent caller backing. See
 [P0137](passes/P0137-adopt-third-identity-join-in-assignments.md).
 
-Broader T011 remains open. Verify P0137 publication and native CI, then audit
-release of the original third join after a standalone factory call. Check
-once-only evaluation and caller backing in ordinary and module-entry code.
+P0138 releases the original third join when a standalone call returns.
+Both modes check release order, once-only argument evaluation, and survival of
+independent caller backing before the next statement. See
+[P0138](passes/P0138-discard-third-identity-joins.md).
+
+Broader T011 remains open. Verify P0138 publication and native CI, then audit
+original-pointer lifetime through direct Console output of the third join.
+Check both writers, once-only argument evaluation, and caller backing in
+ordinary and module-entry code.
 Static pointer/array shape emission, class-parameter syntax and
 local/struct/nested/base receivers remain separate.
 Keep general borrowed/member/index/call/compound result lifetime and other caller

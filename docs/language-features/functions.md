@@ -374,6 +374,11 @@ join before the next statement. Its arguments evaluate once, and the caller
 can keep using the source string. See the
 [second-join discard rule](../development/string-ownership.md#standalone-calls-that-discard-a-second-join-from-an-identity-call-p0128).
 
+A complete `joinedThrice(source);` statement releases the original third
+join when the factory returns. Each intermediate join is released during
+the call, and the caller keeps its backing for `source`. See the
+[third-join discard rule](../development/string-ownership.md#standalone-calls-that-discard-a-third-join-from-an-identity-call-p0138).
+
 Complete `Console.Write(fourth());` and `Console.WriteLine(fourth());`
 statements release the original final join after printing when up to four
 returned appends meet the factory proof. See the

@@ -1969,7 +1969,7 @@ The [checked harness](../../codex/c/owned_call_discard_harness.c) verifies the
 release of both original joins and checks the caller's backing before the next
 statement copies it. The [Go regression](../../codex/go/owned_call_discard_test.go)
 covers ordinary and imported calls with dynamic and null input. It also checks
-fallback emission for a third join, `for` headers, conditional expressions,
+fallback emission in `for` headers, conditional expressions,
 and nested arguments. See the
 [P0128 pass record](../../tasks/passes/P0128-discard-second-identity-joins.md).
 
@@ -2135,3 +2135,19 @@ cover ordinary and imported-module use, including null input. Assignment
 expressions, `for` updates, borrowed targets, and a fourth join over the identity
 call keep their existing emission. See the
 [P0137 pass record](../../tasks/passes/P0137-adopt-third-identity-join-in-assignments.md).
+
+## Standalone calls that discard a third join from an identity call (P0138)
+
+A complete statement such as `joinedThrice(source);` uses the
+[P0136 factory proof](#scalar-initializers-that-adopt-a-third-join-from-an-identity-call-p0136).
+The statement evaluates the call and its arguments once and releases the
+original third join after normal return. The caller keeps its original
+backing. Each intermediate join is released by the append that consumes it.
+
+The [checked harness](../../codex/c/owned_call_discard_harness.c) verifies
+allocation identity and release order before the following statement copies
+the backing. The [Go checks](../../codex/go/owned_call_discard_test.go) exercise
+ordinary and imported calls, including null input. The rule applies to
+complete call statements with up to two enclosing joins over the identity
+append. See the
+[P0138 pass record](../../tasks/passes/P0138-discard-third-identity-joins.md).

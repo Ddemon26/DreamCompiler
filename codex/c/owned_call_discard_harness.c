@@ -8,37 +8,39 @@ static size_t expected_joins;
 static void *original;
 static const char *borrowed_backing;
 static char *borrowed_slot, *borrowed_join;
-static const char *second_backing, *second_input;
-static char *second_allocations[5];
+static const char *chain_backing, *chain_input;
+static char *chain_allocations[7];
+static size_t chain_depth;
 static int snapshot_checked;
 static const char *const join_text[] = {
     "startowned", "outer-startowned", "third-outer-startowned", "fourth-third-outer-startowned",
 };
 static char *join[sizeof join_text / sizeof join_text[0]];
 
-static void check_second_backing(void) {
-    assert(dr_head && (void *)(dr_head + 1) == second_backing &&
+static void check_chain_backing(void) {
+    assert(dr_head && (void *)(dr_head + 1) == chain_backing &&
            dr_head->next == NULL && dr_head->refcount == 1 &&
-           strcmp(second_backing, "backing") == 0);
+           strcmp(chain_backing, "backing") == 0);
 }
 
 static char *checked_concat(const char *left, const char *right) {
     char *result = dream_concat(left, right);
-    if (second_backing) {
+    if (chain_backing) {
         const char *const values[] = {
-            second_input ? "left-backing" : "left-",
-            second_input ? "outer-left-backing" : "outer-left-",
+            chain_input ? "left-backing" : "left-",
+            chain_input ? "outer-left-backing" : "outer-left-",
+            chain_input ? "third-outer-left-backing" : "third-outer-left-",
         };
-        assert(copies == 2 && joins < 2);
-        assert(left == second_allocations[1 - joins]);
+        assert(copies == chain_depth && joins < chain_depth);
+        assert(left == chain_allocations[chain_depth - 1 - joins]);
         if (joins == 0) {
-            assert(second_input ? right == second_input : right && right[0] == '\0');
+            assert(chain_input ? right == chain_input : right && right[0] == '\0');
         } else {
-            assert(right == second_allocations[2]);
+            assert(right == chain_allocations[chain_depth + joins - 1]);
         }
         assert(result && strcmp(result, values[joins]) == 0);
         assert(dr_head && (void *)(dr_head + 1) == result && dr_head->refcount == 1);
-        second_allocations[copies + joins++] = result;
+        chain_allocations[copies + joins++] = result;
     }
     if (borrowed_backing) {
         assert(left == borrowed_slot && borrowed_join == NULL);
@@ -62,10 +64,10 @@ static char *checked_concat(const char *left, const char *right) {
 }
 
 static char *checked_copy(const char *source) {
-    if (second_backing && joins == 2) {
-        assert(releases == 4 && "release the original second join before the next statement");
-        assert(!snapshot_checked && source == second_input);
-        check_second_backing();
+    if (chain_backing && joins == chain_depth) {
+        assert(releases == 2 * chain_depth && "release the original final identity join before the next statement");
+        assert(!snapshot_checked && source == chain_input);
+        check_chain_backing();
         snapshot_checked = 1;
     }
     if (borrowed_backing) {
@@ -76,9 +78,9 @@ static char *checked_copy(const char *source) {
     }
     char *ptr = dream_string_copy(source);
     if (ptr) {
-        if (second_backing) {
-            assert(copies + joins < sizeof second_allocations / sizeof second_allocations[0]);
-            second_allocations[copies + joins] = ptr;
+        if (chain_backing) {
+            assert(copies + joins < sizeof chain_allocations / sizeof chain_allocations[0]);
+            chain_allocations[copies + joins] = ptr;
         }
         copies++;
         if (borrowed_backing) borrowed_slot = ptr;
@@ -96,10 +98,13 @@ static void checked_release(void *ptr) {
     DrRef *ref = dr_head;
     while (ref && (void *)(ref + 1) != ptr) ref = ref->next;
     assert(ref && ref->refcount == 1);
-    if (second_backing) {
-        static const size_t order[] = {1, 0, 2, 3, 4};
-        assert(releases < sizeof order / sizeof order[0]);
-        assert(ptr == second_allocations[order[releases]] && ptr != second_backing);
+    if (chain_backing) {
+        // Allocation order is outer-to-inner slots, inner-to-outer joins, then snapshot.
+        static const size_t second_order[] = {1, 0, 2, 3, 4};
+        static const size_t third_order[] = {2, 1, 3, 0, 4, 5, 6};
+        const size_t *order = chain_depth == 2 ? second_order : third_order;
+        assert(releases <= 2 * chain_depth);
+        assert(ptr == chain_allocations[order[releases]] && ptr != chain_backing);
     }
     if (borrowed_backing) {
         if (borrowed_slot) {
@@ -186,20 +191,27 @@ int main(void) {
                dr_head->next == NULL && dr_head->refcount == 1 && strcmp(backing, "backing") == 0);
     }
     borrowed_backing = NULL;
-    second_backing = backing;
-    for (size_t i = 0; i <= 10000; i++) {
-        second_input = i < 10000 ? backing : NULL;
-        copies = joins = releases = snapshot_checked = 0;
-        assert(DREAM_SECOND_BORROWED_JOIN_DISCARD_PROBE(second_input) == 1);
-        assert(snapshot_checked && joins == 2);
-        assert(copies == (second_input ? 3 : 2) && releases == (second_input ? 5 : 4));
-        check_second_backing();
+    chain_backing = backing;
+    int (*const chain_probes[])(const char *) = {
+        DREAM_SECOND_BORROWED_JOIN_DISCARD_PROBE, DREAM_THIRD_BORROWED_JOIN_DISCARD_PROBE,
+    };
+    for (size_t probe = 0; probe < sizeof chain_probes / sizeof chain_probes[0]; probe++) {
+        chain_depth = probe + 2;
+        for (size_t i = 0; i <= 10000; i++) {
+            chain_input = i < 10000 ? backing : NULL;
+            copies = joins = releases = snapshot_checked = 0;
+            assert(chain_probes[probe](chain_input) == 1);
+            assert(snapshot_checked && joins == chain_depth);
+            assert(copies == chain_depth + (chain_input != NULL));
+            assert(releases == 2 * chain_depth + (chain_input != NULL));
+            check_chain_backing();
+        }
     }
-    second_backing = NULL;
+    chain_backing = NULL;
     dr_release(backing);
     assert(dr_head == NULL);
     copies = releases = 0;
     assert(dream_entry_main() == 0);
-    assert(copies == 30 + 3 + 5 && releases == 40 + 5 + 9 && dr_head == NULL);
+    assert(copies == 30 + 3 + 5 + 7 && releases == 40 + 5 + 9 + 13 && dr_head == NULL);
     return 0;
 }

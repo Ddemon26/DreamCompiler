@@ -345,14 +345,14 @@ string conditionalThrice = true ? joinedThrice("source") : "literal";`, modules)
 				ownedArgumentBlock(secondCall, "dr_console_writeln", "dreamOwnedArgument0"),
 				"conditionalTwice=dream_string_copy((1?" + secondCall + `:"literal"));`,
 				"(char*)" + thirdCall + ";dr_release(target);target=__dream_owned_0;",
-				"*/" + thirdCall + ";",
+				"*/dr_release((void*)" + thirdCall + ");",
 				"conditionalThrice=dream_string_copy((1?" + thirdCall + `:"literal"));`,
 			} {
 				if !strings.Contains(c, want) {
 					t.Fatalf("other consumer changed: missing %q", want)
 				}
 			}
-			for _, call := range []string{borrowedCall, secondCall} {
+			for _, call := range []string{borrowedCall, secondCall, thirdCall} {
 				if got := strings.Count(c, "dr_release((void*)"+call+");"); got != 1 {
 					t.Fatalf("standalone releases of %s: %d, want 1", call, got)
 				}
