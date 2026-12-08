@@ -9,16 +9,16 @@ static size_t expected_joins;
 static char *original, *intermediate;
 static const char *borrowed_backing;
 static char *borrowed_slot;
-static const char *second_backing, *second_input;
+static const char *identity_backing, *identity_input;
 static size_t backing_reads;
 static const char *const join_text[] = {
     "startowned", "outer-startowned", "third-outer-startowned",
     "fourth-third-outer-startowned",
 };
 
-static void check_second_backing(DrRef *ref) {
-    assert(ref && (void *)(ref + 1) == second_backing &&
-           !ref->next && ref->refcount == 1 && strcmp(second_backing, "backing") == 0);
+static void check_identity_backing(DrRef *ref) {
+    assert(ref && (void *)(ref + 1) == identity_backing &&
+           !ref->next && ref->refcount == 1 && strcmp(identity_backing, "backing") == 0);
 }
 
 static char *checked_copy(const char *source) {
@@ -57,13 +57,16 @@ static char *checked_concat(const char *left, const char *right) {
         assert(ptr && !intermediate && !observed);
         assert(dr_head && (void *)(dr_head + 1) == ptr && dr_head->refcount == 1);
         const char *expected = join_text[index];
-        if (second_backing) {
-            if (index == 0) {
-                assert(second_input ? right == second_input : right && !right[0]);
-                expected = second_input ? "left-backing" : "left-";
-            } else {
-                expected = second_input ? "outer-left-backing" : "outer-left-";
-            }
+        if (identity_backing) {
+            static const char *const identity_join_text[][2] = {
+                {"left-", "left-backing"},
+                {"outer-left-", "outer-left-backing"},
+                {"third-outer-left-", "third-outer-left-backing"},
+            };
+            assert(index < sizeof identity_join_text / sizeof identity_join_text[0]);
+            if (index == 0)
+                assert(identity_input ? right == identity_input : right && !right[0]);
+            expected = identity_join_text[index][identity_input != NULL];
         }
         assert(strcmp(ptr, expected) == 0);
         if (index == 0) {
@@ -89,8 +92,8 @@ static void observe_original(const char *ptr) {
         return;
     }
     assert(!expected_joins || joins % expected_joins == 0);
-    if (second_backing) {
-        check_second_backing(dr_head->next);
+    if (identity_backing) {
+        check_identity_backing(dr_head->next);
     } else {
         assert(!dr_head->next);
         const char *expected = expected_joins ? join_text[expected_joins - 1] : "owned";
@@ -114,12 +117,12 @@ static void checked_writeln(const char *ptr) {
         dr_console_writeln(ptr);
         return;
     }
-    if (second_backing && ptr != original) {
+    if (identity_backing && ptr != original) {
         assert(!original && !observed &&
-               "release the original second join before reading the caller's backing");
-        assert(second_input ? ptr == second_input : ptr && strcmp(ptr, "missing") == 0);
-        assert(joins == 2 * (backing_reads + 1) && backing_reads < 4);
-        check_second_backing(dr_head);
+               "release the original join before reading the caller's backing");
+        assert(identity_input ? ptr == identity_input : ptr && strcmp(ptr, "missing") == 0);
+        assert(joins == expected_joins * (backing_reads + 1));
+        check_identity_backing(dr_head);
         backing_reads++;
         return;
     }
@@ -232,23 +235,33 @@ int main(void) {
                dr_head->refcount == 1 && strcmp(backing, "backing") == 0);
     }
     borrowed_backing = NULL;
-    second_backing = backing;
+    identity_backing = backing;
     expected_joins = 2;
     for (size_t i = 0; i <= 10000; i++) {
-        second_input = i < 10000 ? backing : NULL;
+        identity_input = i < 10000 ? backing : NULL;
         copies = joins = releases = null_releases = writes = lines = backing_reads = 0;
-        assert(DREAM_SECOND_BORROWED_OUTPUT_PROBE(second_input) == 4);
+        assert(DREAM_SECOND_BORROWED_OUTPUT_PROBE(identity_input) == 4);
         assert(copies == 8 && joins == 8 && releases == 16 && null_releases == 0);
         assert(writes == 2 && lines == 2 && backing_reads == 4);
         assert(!original && !intermediate && !observed);
-        check_second_backing(dr_head);
+        check_identity_backing(dr_head);
     }
-    second_backing = NULL;
+    expected_joins = 3;
+    for (size_t i = 0; i <= 10000; i++) {
+        identity_input = i < 10000 ? backing : NULL;
+        copies = joins = releases = null_releases = writes = lines = backing_reads = 0;
+        assert(DREAM_THIRD_BORROWED_OUTPUT_PROBE(identity_input) == 2);
+        assert(copies == 6 && joins == 6 && releases == 12 && null_releases == 0);
+        assert(writes == 1 && lines == 1 && backing_reads == 2);
+        assert(!original && !intermediate && !observed);
+        check_identity_backing(dr_head);
+    }
+    identity_backing = NULL;
     expected_joins = 0;
     dr_release(backing);
     assert(!dr_head);
     copies = releases = null_releases = 0;
     assert(dream_entry_main() == 0);
-    assert(copies == 76 && releases == 128 && null_releases == 1 && !dr_head);
+    assert(copies == 82 && releases == 140 && null_releases == 1 && !dr_head);
     return 0;
 }

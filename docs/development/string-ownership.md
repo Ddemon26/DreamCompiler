@@ -1986,9 +1986,7 @@ The [Dream fixture](../../tests/basics/memory/owned_call_argument.dr),
 [Go regression](../../codex/go/owned_call_argument_test.go), and
 [checked harness](../../codex/c/owned_call_argument_harness.c) exercise both
 writers with dynamic and null input and check the original allocation at
-output and release in ordinary and module-entry compilation. Conditional
-arguments and direct output of a third join over this identity call keep their
-existing emission. See the
+output and release in ordinary and module-entry compilation. See the
 [P0129 pass record](../../tasks/passes/P0129-print-second-identity-joins.md).
 
 ## Console wrappers for a second join from an identity call (P0130)
@@ -2151,3 +2149,19 @@ ordinary and imported calls, including null input. The rule applies to
 complete call statements with up to two enclosing joins over the identity
 append. See the
 [P0138 pass record](../../tasks/passes/P0138-discard-third-identity-joins.md).
+
+## Direct Console output of a third join from an identity call (P0139)
+
+Complete `Console.Write(joinedThrice(source));` and
+`Console.WriteLine(joinedThrice(source));` statements use the
+[P0136 factory proof](#scalar-initializers-that-adopt-a-third-join-from-an-identity-call-p0136).
+The factory evaluates its arguments once and releases both intermediate joins.
+The writer receives the original third join and the statement releases it
+after the writer returns. The next statement can read independent caller
+backing.
+
+The [Dream fixture](../../tests/basics/memory/owned_call_argument.dr) and
+[checked harness](../../codex/c/owned_call_argument_harness.c) cover both
+writers with dynamic and null input in ordinary and module-entry compilation.
+See the
+[P0139 pass record](../../tasks/passes/P0139-print-third-identity-joins.md).

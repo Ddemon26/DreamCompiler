@@ -89,6 +89,8 @@ P0134 releases the same second join before a proven Console wrapper receives the
 P0135 releases the same second join in a directly returned append.
 P0136 adopts the third join in a direct scalar initializer.
 P0137 adopts the third join in a complete assignment to an owned scalar.
+P0138 releases the third join after a standalone call returns.
+P0139 releases the third join after either direct Console writer returns.
 The real generated C, allocator and unchanged checked harness are used throughout.
 """
 
@@ -149,6 +151,31 @@ func string combine(string source) {
 
 
 CASES = [
+    {
+        "name": "third_identity_parameter_join_console",
+        "releases": 97, "live": 0,
+        "source": TWO_IDENTITY_JOINS + '''
+func string extend(string source) {
+    string result = "third-";
+    return (result += combine(source));
+}
+func void exercise() {
+    string backing = "seed";
+    string missing;
+    for (int i = 0; i < 8; i++) {
+        Console.Write(extend(backing));
+        Console.WriteLine(backing);
+        Console.WriteLine(extend(missing));
+        Console.WriteLine(backing);
+    }
+}
+exercise();
+''',
+        "output": "third-start-left-seedseed\nthird-start-left-\nseed\n" * 8,
+        "c": [argument_release("dr_console_write", call="@entry@extend(backing)"),
+              argument_release("dr_console_writeln", call="@entry@extend(missing)"),
+              "__dream_string_append_owned(&result,@entry@combine(source));"],
+    },
     {
         "name": "third_identity_parameter_join_discard",
         "releases": 97, "live": 0,

@@ -760,9 +760,10 @@ func TestCompiler_AppendedStrings(t *testing.T) {
 	})
 
 	t.Run("second_borrowed_identity_join_return", func(t *testing.T) {
-		// Six, seven, and four releases for the three returns. The caller
-		// releases its snapshots and backing; the returned joins reach shutdown.
-		checkStorageOwnershipWithModule(t, "owned_second_identity_join_return.dr", 20, []string{
+		// The three returns release six, seven, and four allocations.
+		// Console.Write releases the combineEmpty join. Caller cleanup and
+		// replacement release three more; the two combine results reach shutdown.
+		checkStorageOwnershipWithModule(t, "owned_second_identity_join_return.dr", 21, []string{
 			`char*joined=__dream_string_append(slot,text);dr_release((void*)text);returnjoined;`,
 			`return__dream_string_append(&result,@module@borrowed(source));`,
 			`return__dream_string_append_owned(&target,@module@joined(source,effect));`,
@@ -771,8 +772,8 @@ func TestCompiler_AppendedStrings(t *testing.T) {
 			`return__dream_string_append_owned(&target,@module@joinedTwice(suffix,0));`,
 			`return__dream_string_append(&slot,@module@joinedThrice(source));`,
 			`snapshot=dream_string_copy(@module@combine(backing,0));`,
-			`dr_console_write(@module@combineEmpty(absent));`,
-		}, "start-outer-left-seed\nstart-outer-left-seed!\nonce\nnewouter-left-new\n[outer-left-]\nseed\n", 3, withReturnImports)
+			ownedArgumentBlock("@module@combineEmpty(absent)", "dr_console_write", "dreamOwnedArgument0"),
+		}, "start-outer-left-seed\nstart-outer-left-seed!\nonce\nnewouter-left-new\n[outer-left-]\nseed\n", 2, withReturnImports)
 	})
 
 	t.Run("nested_join_operand", func(t *testing.T) {

@@ -1102,10 +1102,14 @@ Both modes check release order, once-only argument evaluation, and survival of
 independent caller backing before the next statement. See
 [P0138](passes/P0138-discard-third-identity-joins.md).
 
-Broader T011 remains open. Verify P0138 publication and native CI, then audit
-original-pointer lifetime through direct Console output of the third join.
-Check both writers, once-only argument evaluation, and caller backing in
-ordinary and module-entry code.
+P0139 releases the original third join after direct `Console.Write` or
+`Console.WriteLine` output. Both modes check original-pointer lifetime through
+printing, once-only arguments, and survival of caller backing. See
+[P0139](passes/P0139-print-third-identity-joins.md).
+
+Broader T011 remains open. Verify P0139 publication and native CI, then audit
+the original third join through proven wrappers for both Console writers.
+Check once-only arguments and caller backing in ordinary and module-entry code.
 Static pointer/array shape emission, class-parameter syntax and
 local/struct/nested/base receivers remain separate.
 Keep general borrowed/member/index/call/compound result lifetime and other caller

@@ -395,6 +395,11 @@ local string and returns the append, either direct writer prints the second
 join and then releases it. The caller can still read `source`. See the
 [second-join Console output rule](../development/string-ownership.md#direct-console-output-of-a-second-join-from-an-identity-call-p0129).
 
+Either direct writer also releases the original third join after printing
+`joinedThrice(source)` as its complete argument. The factory runs once and
+the caller keeps its source string. See the
+[third-join Console output rule](../development/string-ownership.md#direct-console-output-of-a-third-join-from-an-identity-call-p0139).
+
 In a complete `show(getText());` statement, the caller passes the original
 result and releases it after `show` returns if `show` is a synchronous void
 free function with one scalar string parameter and its entire body is one

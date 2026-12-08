@@ -1,5 +1,36 @@
 # Most Recent Test Results - DreamCompiler
 
+**Date:** December 8, 2026 UTC
+
+**Pass:** P0139 - release a third borrowed identity join after direct Console output
+
+**Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.
+
+- [P0138 CI](https://github.com/Ddemon26/DreamCompiler/actions/runs/47908817127)
+  passed on Windows and Ubuntu at the verified parent SHA.
+- `zig build test` discovered **223** entries. **205 passed**, **18 skipped**,
+  and zero failed or errored (74.92s). The argument fixture matched 34 lines.
+  All 222 other outcomes matched P0138. Report
+  `test_results_20261207_190255_windows.json`.
+- **147** focused Go ownership subtests passed (18.526s, `-count=1`). Both
+  compilation modes checked that both writers receive the original third
+  join, release it before the next statement, and preserve caller backing.
+  The checked programs cross-linked for Linux.
+- Both focused return-fixture cases passed (3.656s, `-count=1`). They
+  measured one additional release and two other live joins at shutdown.
+- The Windows Go quick rerun passed all **43** groups (240.070s, `-count=1`).
+- All **198** allocation probes passed (243.712s). The new probes measured
+  97 releases and zero live joins after 16 output calls in each mode.
+  All 196 earlier measurements matched P0138.
+- The Windows build and Linux cross-build passed **15/15** steps each.
+  Python runner tests passed **5/5** (0.047s).
+
+See the [P0139 record](passes/P0139-print-third-identity-joins.md).
+
+---
+
+## Historical P0138 checkpoint
+
 **Date:** December 7, 2026 UTC
 
 **Pass:** P0138 - release a third borrowed identity join after a standalone call
