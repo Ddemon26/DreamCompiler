@@ -1117,10 +1117,13 @@ scalar installs the concatenation. Both modes check that it reads the
 destination after argument evaluation and preserves independent caller
 backing. See [P0141](passes/P0141-release-third-identity-append-operands.md).
 
-Broader T011 remains open. Verify P0141 publication and native CI, then audit
-`string snapshot = (target += joinedThrice(source));` in both compilation
-modes. Check release of the third join and independent ownership of the
-updated target and snapshot.
+P0142 releases the third join in `string snapshot = (target += joinedThrice(source));`.
+Both modes check independent target and snapshot lifetimes, including const and
+`for`-header snapshots. See [P0142](passes/P0142-release-third-identity-snapshot-operands.md).
+
+Broader T011 remains open. Verify P0142 publication and native CI, then audit
+direct Console output of `target += joinedThrice(source)` in both compilation
+modes. Check that the third join is released before either Console writer runs.
 Static pointer/array shape emission, class-parameter syntax and
 local/struct/nested/base receivers remain separate.
 Keep general borrowed/member/index/call/compound result lifetime and other caller

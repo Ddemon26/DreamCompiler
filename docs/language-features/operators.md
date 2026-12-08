@@ -230,6 +230,9 @@ The same ownership applies to `string snapshot = (text += joinedTwice(source));`
 when the factory returns a proven second join over a borrowed identity call.
 See the
 [second-join initializer rule](../development/string-ownership.md#snapshot-initializers-with-a-second-join-from-an-identity-call-p0132).
+`string snapshot = (text += joinedThrice(source));` also releases a proven
+third join before copying the installed value into independently owned storage.
+See the [third-join initializer rule](../development/string-ownership.md#snapshot-initializers-with-a-third-join-from-an-identity-call-p0142).
 `Console.Write(text += fourth());` and `Console.WriteLine(text += fourth());`
 release an eligible final join from up to four returned appends before
 printing the updated destination. See the

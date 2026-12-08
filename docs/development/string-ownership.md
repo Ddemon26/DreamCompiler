@@ -2043,8 +2043,9 @@ snapshot goes out of scope. The same rule applies to const snapshots and
 The [Dream fixture](../../tests/basics/memory/owned_second_identity_join_initializer.dr)
 and [Go checks](../../codex/go/indexed_strings_test.go) cover imported factories,
 target replacement during argument evaluation, null input, and both compilation
-modes. Initializers whose append operand is a borrowed identity result or a
-third join over the identity call retain ordinary append emission. See the
+modes. A directly borrowed identity result retains ordinary append emission.
+The [P0142 extension](#snapshot-initializers-with-a-third-join-from-an-identity-call-p0142)
+also covers a third join. See the
 [P0132 pass record](../../tasks/passes/P0132-release-second-identity-snapshot-operands.md).
 
 ## Console output of appends with a second join from an identity call (P0133)
@@ -2202,3 +2203,20 @@ appends, a factory argument that replaces the target, and null input.
 The module-entry case imports the factories. Printed append expressions,
 `for` updates, and a fourth join retain the existing ownership rules.
 See the [P0141 pass record](../../tasks/passes/P0141-release-third-identity-append-operands.md).
+
+## Snapshot initializers with a third join from an identity call (P0142)
+
+In `string snapshot = (target += joinedThrice(source));`, an append to an owned
+scalar string uses the [P0136 factory proof](#scalar-initializers-that-adopt-a-third-join-from-an-identity-call-p0136).
+The factory releases the first two joins. The initializer evaluates the factory
+and its arguments once, appends to the target's current value, releases the
+third join, and copies the installed value for the snapshot. The snapshot
+survives replacement of the target, and the target survives snapshot cleanup.
+The same rule covers const snapshots and `for`-header declarations.
+
+The [Dream fixture](../../tests/basics/memory/owned_third_identity_join_initializer.dr)
+and [Go checks](../../codex/go/indexed_strings_test.go) exercise target replacement
+during argument evaluation, null input, and caller backing in ordinary and
+module-entry compilation. The module-entry case imports the factories. Directly
+borrowed results and a fourth join retain ordinary append emission. See the
+[P0142 pass record](../../tasks/passes/P0142-release-third-identity-snapshot-operands.md).

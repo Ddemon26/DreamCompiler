@@ -93,6 +93,7 @@ P0138 releases the third join after a standalone call returns.
 P0139 releases the third join after either direct Console writer returns.
 P0140 releases the third join after either proven Console wrapper returns.
 P0141 releases the third join after a complete scalar append installs its result.
+P0142 releases the third join when the append initializes a scalar snapshot.
 The real generated C, allocator and unchanged checked harness are used throughout.
 """
 
@@ -153,6 +154,34 @@ func string combine(string source) {
 
 
 CASES = [
+    {
+        "name": "third_identity_parameter_join_snapshot",
+        "releases": 161, "live": 0,
+        "source": TWO_IDENTITY_JOINS + '''
+func string extend(string source) {
+    string result = "third-";
+    return (result += combine(source));
+}
+func void exercise() {
+    string backing = "seed";
+    for (int i = 0; i < 16; i++) {
+        string text = "target-";
+        {
+            string snapshot = (text += extend(backing));
+            text += "!";
+            Console.WriteLine(snapshot);
+        }
+        Console.WriteLine(text);
+    }
+    Console.WriteLine(backing);
+}
+exercise();
+''',
+        "output": ("target-third-start-left-seed\ntarget-third-start-left-seed!\n" * 16) + "seed\n",
+        "c": ["snapshot=dream_string_copy(__dream_string_append_owned(&text,@entry@extend(backing)));",
+              "__dream_string_append_owned(&result,@entry@combine(source));",
+              "dr_release(snapshot);}dr_console_writeln(text);"],
+    },
     {
         "name": "third_identity_parameter_join_append_operand",
         "releases": 129, "live": 0,
