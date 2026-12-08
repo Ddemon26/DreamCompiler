@@ -608,6 +608,7 @@ func TestCompiler_AppendedStrings(t *testing.T) {
 		helpers, exercise, _ := strings.Cut(program, "func void exercise()")
 		exercise = strings.NewReplacer("joined(", "labels.joined(",
 			"joinedTwice(", "labels.joinedTwice(", "joinedThrice(", "labels.joinedThrice(",
+			"joinedFourTimes(", "labels.joinedFourTimes(",
 			"borrowed(", "labels.borrowed(", "showText(", "labels.showText(",
 			"view(", "labels.view(", "viewExtra(", "labels.viewExtra(").Replace(exercise)
 		return "import labels;\nfunc void exercise()" + exercise,
@@ -636,8 +637,24 @@ func TestCompiler_AppendedStrings(t *testing.T) {
 			`{constchar*dreamOwnedArgument0=@module@joinedTwice(__dream_string_assign(&changed,"new"),(count++));__dream_string_append(&changed,dreamOwnedArgument0);dr_release((void*)dreamOwnedArgument0);}`,
 			`{constchar*dreamOwnedArgument0=@module@joinedTwice(absent,0);__dream_string_append(&empty,dreamOwnedArgument0);dr_release((void*)dreamOwnedArgument0);}`,
 			`(i<1);__dream_string_append(&slot,@module@joinedTwice(source,0)))`,
-			`__dream_string_append(&slot,@module@joinedThrice(source));`,
+			`{constchar*dreamOwnedArgument0=@module@joinedThrice(source);__dream_string_append(&slot,dreamOwnedArgument0);dr_release((void*)dreamOwnedArgument0);}`,
 		}, "start-outer-left-seed\nnewouter-left-new\n1\nouter-left-\nseed\n", 0, withIdentityJoinImports)
+	})
+
+	t.Run("third_borrowed_identity_join_operand", func(t *testing.T) {
+		// Eight releases per repeated append, nine for changed (including the
+		// replacement), seven for the empty destination, and one for backing.
+		checkStorageOwnershipWithModule(t, "owned_third_identity_join_append.dr", 80017, []string{
+			`return__dream_string_append(&result,@module@borrowed(source));`,
+			`return__dream_string_append_owned(&target,@module@joined(source,effect));`,
+			`return__dream_string_append_owned(&target,@module@joinedTwice(source,effect));`,
+			`{constchar*dreamOwnedArgument0=@module@joinedThrice(backing,0);__dream_string_append(&text,dreamOwnedArgument0);dr_release((void*)dreamOwnedArgument0);}`,
+			`{constchar*dreamOwnedArgument0=@module@joinedThrice(__dream_string_assign(&changed,"new"),(count++));__dream_string_append(&changed,dreamOwnedArgument0);dr_release((void*)dreamOwnedArgument0);}`,
+			`{constchar*dreamOwnedArgument0=@module@joinedThrice(absent,0);__dream_string_append(&empty,dreamOwnedArgument0);dr_release((void*)dreamOwnedArgument0);}`,
+			`(i<1);__dream_string_append(&slot,@module@joinedThrice(source,0)))`,
+			`dr_console_writeln(__dream_string_append(&slot,@module@joinedThrice(source,0)));`,
+			`__dream_string_append(&slot,@module@joinedFourTimes(source));`,
+		}, "start-third-outer-left-seed\nnewthird-outer-left-new\n1\nthird-outer-left-\nseed\n", 0, withIdentityJoinImports)
 	})
 
 	t.Run("borrowed_identity_join_initializer", func(t *testing.T) {

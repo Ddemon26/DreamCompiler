@@ -2025,6 +2025,8 @@ in ordinary and module-entry compilation. The module-entry case imports the
 factories. The checks also cover fallback emission for printed appends, `for`
 updates, and a third join over the identity call. See the
 [P0131 pass record](../../tasks/passes/P0131-release-second-identity-append-operands.md).
+The [P0141 extension](#complete-appends-with-a-third-join-from-an-identity-call-p0141)
+also covers a third join.
 
 ## Snapshot initializers with a second join from an identity call (P0132)
 
@@ -2183,3 +2185,20 @@ pointer printed by each wrapper and reads the caller's backing at the next
 statement. Forwarding wrappers, conditional arguments, append arguments, and
 a fourth join over the identity call are outside this rule. See the
 [P0140 pass record](../../tasks/passes/P0140-release-third-identity-join-wrappers.md).
+
+## Complete appends with a third join from an identity call (P0141)
+
+A complete `target += joinedThrice(source);` statement on an owned scalar
+string uses the [P0136 factory proof](#scalar-initializers-that-adopt-a-third-join-from-an-identity-call-p0136).
+The returned appends release the two intermediate joins. The statement
+evaluates the factory call and its arguments once, appends the original third
+join to the target's current value, and releases the third join after
+installing the concatenation. The caller keeps its backing, and null inputs
+contribute empty text.
+
+The [Dream fixture](../../tests/basics/memory/owned_third_identity_join_append.dr)
+and [Go checks](../../codex/go/indexed_strings_test.go) cover 10,000 repeated
+appends, a factory argument that replaces the target, and null input.
+The module-entry case imports the factories. Printed append expressions,
+`for` updates, and a fourth join retain the existing ownership rules.
+See the [P0141 pass record](../../tasks/passes/P0141-release-third-identity-append-operands.md).

@@ -1112,11 +1112,15 @@ returns. Ordinary and module-entry checks cover pointer identity, once-only
 factory arguments, null input, and caller backing. See
 [P0140](passes/P0140-release-third-identity-join-wrappers.md).
 
-Broader T011 remains open. Verify P0140 publication and native CI, then audit
-the third join as the right operand of a complete owned-scalar append.
-Check that the append reads the destination after argument evaluation, installs
-the combined string before releasing the operand, and preserves independent
-caller backing in both compilation modes.
+P0141 releases the original third join after a complete append to an owned
+scalar installs the concatenation. Both modes check that it reads the
+destination after argument evaluation and preserves independent caller
+backing. See [P0141](passes/P0141-release-third-identity-append-operands.md).
+
+Broader T011 remains open. Verify P0141 publication and native CI, then audit
+`string snapshot = (target += joinedThrice(source));` in both compilation
+modes. Check release of the third join and independent ownership of the
+updated target and snapshot.
 Static pointer/array shape emission, class-parameter syntax and
 local/struct/nested/base receivers remain separate.
 Keep general borrowed/member/index/call/compound result lifetime and other caller

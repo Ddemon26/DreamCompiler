@@ -42,7 +42,8 @@ func void exercise() {
     Console.WriteLine(backing);
 }
 
-// The for update and deeper factory retain ordinary append emission.
+// The for update retains ordinary append emission. The complete third-join
+// append uses the same statement cleanup as the complete second-join append.
 func void fallback(string source) {
     string slot = "start-";
     for (int i = 0; i < 1; slot += joinedTwice(source, 0)) { i++; }

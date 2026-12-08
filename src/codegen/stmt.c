@@ -1337,7 +1337,7 @@ void cg_emit_stmt(CGCtx *ctx, COut *b, Node *n, const char *src_file) {
   case ND_EXPR_STMT: {
     Node *expr = n->as.expr_stmt.expr;
     Node *append_slot = owned_factory_append_slot(ctx, expr,
-                                                BORROWED_APPEND_WITH_ONE_ENCLOSING_JOIN);
+                                                  BORROWED_APPEND_WITH_TWO_ENCLOSING_JOINS);
     Node *owned_arg = append_slot ? expr->as.bin.rhs : NULL;
     if (expr->kind == ND_BINOP && expr->as.bin.op == TK_EQ &&
         expr->as.bin.lhs->kind == ND_IDENT) {

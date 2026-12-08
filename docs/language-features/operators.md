@@ -219,6 +219,9 @@ A complete `text += joinedTwice(source);` statement also releases a proven
 second join over a borrowed identity call. The updated target and the caller's
 source remain readable after the append. See the
 [second-join append rule](../development/string-ownership.md#complete-appends-with-a-second-join-from-an-identity-call-p0131).
+A complete `text += joinedThrice(source);` statement does the same for a
+proven third join. See the
+[third-join append rule](../development/string-ownership.md#complete-appends-with-a-third-join-from-an-identity-call-p0141).
 A direct scalar initializer such as `string snapshot = (text += fourth());`
 also releases the original join from up to four proven returned appends.
 The snapshot owns a copy of the new destination value. See the

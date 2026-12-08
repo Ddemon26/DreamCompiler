@@ -2,6 +2,33 @@
 
 **Date:** December 8, 2026 UTC
 
+**Pass:** P0141 - release a third borrowed identity join after a complete append
+
+**Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.
+
+- [P0140 CI](https://github.com/Ddemon26/DreamCompiler/actions/runs/48016946194)
+  passed on Windows and Ubuntu at the verified parent SHA.
+- `zig build test` discovered **224** entries. **206 passed**, **18 skipped**,
+  and zero failed or errored (71.65s). All 223 prior outcomes matched P0140.
+  Report `test_results_20261208_070445_windows.json`.
+- Six focused Go mode checks passed (8.125s, `-count=1`). The new cases
+  checked 80,017 releases and zero live allocations before shutdown in each
+  mode, with exact output and Linux cross-linking.
+- The Windows Go quick protocol passed all **43** groups (229.624s, `-count=1`).
+- All **202** allocation probes passed (235.325s). Both new cases measured
+  129 releases and zero live joins after 16 appends per mode. All 200 prior
+  measurements matched P0140.
+- The Windows build and Linux cross-build passed **15/15** steps each. Python runner tests passed
+  **5/5** (0.051s).
+
+See the [P0141 record](passes/P0141-release-third-identity-append-operands.md).
+
+---
+
+## Historical P0140 checkpoint
+
+**Date:** December 8, 2026 UTC
+
 **Pass:** P0140 - release a third borrowed identity join after proven Console wrappers
 
 **Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.

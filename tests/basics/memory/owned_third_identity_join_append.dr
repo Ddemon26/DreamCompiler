@@ -1,0 +1,58 @@
+// Expected: start-third-outer-left-seed
+// Expected: newthird-outer-left-new
+// Expected: 1
+// Expected: third-outer-left-
+// Expected: seed
+
+func string borrowed(string source) { return source; }
+
+func string joined(string source, int effect) {
+    string result = "left-";
+    return (result += borrowed(source));
+}
+
+func string joinedTwice(string source, int effect) {
+    string target = "outer-";
+    return (target += joined(source, effect));
+}
+
+func string joinedThrice(string source, int effect) {
+    string target = "third-";
+    return (target += joinedTwice(source, effect));
+}
+
+func string joinedFourTimes(string source) {
+    string target = "fourth-";
+    return (target += joinedThrice(source, 0));
+}
+
+func void exercise() {
+    string backing = "seed";
+    for (int i = 0; i < 10000; i++) {
+        string text = "start-";
+        text += joinedThrice(backing, 0);
+        if (i == 9999) Console.WriteLine(text);
+    }
+
+    string changed = "old";
+    int count = 0;
+    if (true) changed += joinedThrice((changed = "new"), count++);
+    Console.WriteLine(changed);
+    Console.WriteLine(count);
+
+    string empty;
+    string absent;
+    empty += joinedThrice(absent, 0);
+    Console.WriteLine(empty);
+    Console.WriteLine(backing);
+}
+
+// These expression contexts and the deeper factory use ordinary append emission.
+func void fallback(string source) {
+    string slot = "start-";
+    for (int i = 0; i < 1; slot += joinedThrice(source, 0)) { i++; }
+    Console.WriteLine(slot += joinedThrice(source, 0));
+    slot += joinedFourTimes(source);
+}
+
+exercise();
