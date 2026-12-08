@@ -33,6 +33,8 @@ A complete call to a proven Console wrapper
 [releases the original result after the wrapper returns](../development/string-ownership.md#console-wrappers-for-four-returned-appends-p0099),
 including a final join from up to four returned appends.
 This also covers a [second join over an identity-call append](../development/string-ownership.md#console-wrappers-for-a-second-join-from-an-identity-call-p0130).
+A proven wrapper can also print a [third join over that append](../development/string-ownership.md#console-wrappers-for-a-third-join-from-an-identity-call-p0140)
+and the caller releases that join when the wrapper returns.
 Other calls can leave a managed result registered until shutdown. Plain `=` finishes
 evaluating the replacement before releasing the current allocation. Self-assignment
 is safe and uninitialized scalar strings start as null. Local string arrays and

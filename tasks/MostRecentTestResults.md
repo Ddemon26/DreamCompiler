@@ -2,6 +2,35 @@
 
 **Date:** December 8, 2026 UTC
 
+**Pass:** P0140 - release a third borrowed identity join after proven Console wrappers
+
+**Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.
+
+- [P0139 CI](https://github.com/Ddemon26/DreamCompiler/actions/runs/47969405091)
+  passed on Windows and Ubuntu at the verified parent SHA.
+- `zig build test` discovered **223** entries. **205 passed**, **18 skipped**,
+  and zero failed or errored (78.73s). The argument fixture matched 37 lines.
+  All 222 other outcomes matched P0139. Report
+  `test_results_20261208_010034_windows.json`.
+- **147** focused Go ownership subtests passed (19.337s, `-count=1`). Both
+  compilation modes verified the original third join at each wrapper's writer,
+  release before the next statement, once-only arguments, and live backing.
+  The checked programs cross-linked for Linux.
+- The Windows Go quick protocol passed all **43** groups (240.654s, `-count=1`).
+- All **200** allocation probes passed (250.951s). Both wrapper probes
+  measured 97 releases and zero live joins after 16 calls per mode.
+  All 198 earlier measurements matched P0139.
+- The Windows build and Linux cross-build passed **15/15** steps each.
+  Python runner tests passed **5/5** (0.037s).
+
+See the [P0140 record](passes/P0140-release-third-identity-join-wrappers.md).
+
+---
+
+## Historical P0139 checkpoint
+
+**Date:** December 8, 2026 UTC
+
 **Pass:** P0139 - release a third borrowed identity join after direct Console output
 
 **Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.

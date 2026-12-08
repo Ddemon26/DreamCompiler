@@ -31,7 +31,10 @@
 // Expected: third-outer-left-backingbacking
 // Expected: third-outer-left-backing
 // Expected: backing
-// Expected: 2
+// Expected: third-outer-left-backingbacking
+// Expected: third-outer-left-backing
+// Expected: backing
+// Expected: 4
 func string factory() { string result = "owned"; return result; }
 func string joined(int value) { string result = "start"; return (result += factory()); }
 func string nested(int value) { string result = "outer-"; return (result += joined(value)); }
@@ -124,6 +127,12 @@ func int thirdBorrowedOutputProbe(string source) {
     if (source == null) Console.WriteLine("missing");
     else Console.WriteLine(source);
     Console.WriteLine(joinedThrice(source, count++));
+    if (source == null) Console.WriteLine("missing");
+    else Console.WriteLine(source);
+    if (true) view(joinedThrice(source, count++));
+    if (source == null) Console.WriteLine("missing");
+    else Console.WriteLine(source);
+    line(joinedThrice(source, count++));
     if (source == null) Console.WriteLine("missing");
     else Console.WriteLine(source);
     return count;

@@ -2003,10 +2003,10 @@ The [Go regression](../../codex/go/owned_call_argument_test.go) checks release
 after each wrapper returns, including calls to imported wrappers and factories.
 The [checked harness](../../codex/c/owned_call_argument_harness.c) verifies
 allocation identity at output and release before the next read of caller
-backing, with dynamic and null input. Conditional arguments, arguments with a
-third join over the identity call, and calls to wrappers with extra statements
-or forwarding bodies use ordinary argument emission. See the
-[P0130 pass record](../../tasks/passes/P0130-release-second-identity-join-wrappers.md).
+backing, with dynamic and null input. Conditional arguments and calls to
+wrappers with extra statements or forwarding bodies use ordinary argument
+emission. See the [P0130 pass record](../../tasks/passes/P0130-release-second-identity-join-wrappers.md)
+and the [P0140 extension to a third join](#console-wrappers-for-a-third-join-from-an-identity-call-p0140).
 
 ## Complete appends with a second join from an identity call (P0131)
 
@@ -2165,3 +2165,21 @@ The [Dream fixture](../../tests/basics/memory/owned_call_argument.dr) and
 writers with dynamic and null input in ordinary and module-entry compilation.
 See the
 [P0139 pass record](../../tasks/passes/P0139-print-third-identity-joins.md).
+
+## Console wrappers for a third join from an identity call (P0140)
+
+A complete statement such as `show(joinedThrice(source));` uses the
+[P0136 factory proof](#scalar-initializers-that-adopt-a-third-join-from-an-identity-call-p0136).
+The wrapper must be a synchronous void free function with one scalar string
+parameter and a single `Console.Write` or `Console.WriteLine` statement
+that prints that parameter. The caller evaluates the factory call once,
+passes the original third join, and releases it after the wrapper returns.
+The factory releases the first two joins and the caller keeps its backing.
+
+The [Go checks](../../codex/go/owned_call_argument_test.go) verify release order
+for ordinary and import-resolved wrappers. The
+[checked harness](../../codex/c/owned_call_argument_harness.c) verifies the
+pointer printed by each wrapper and reads the caller's backing at the next
+statement. Forwarding wrappers, conditional arguments, append arguments, and
+a fourth join over the identity call are outside this rule. See the
+[P0140 pass record](../../tasks/passes/P0140-release-third-identity-join-wrappers.md).
