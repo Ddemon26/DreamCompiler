@@ -245,6 +245,12 @@ In a complete statement such as `Console.WriteLine(text += joinedThrice(source))
 the append releases a proven third join over a borrowed identity call before
 either writer prints, and `text` keeps the printed value. See the
 [third-join Console append rule](../development/string-ownership.md#console-output-of-appends-with-a-third-join-from-an-identity-call-p0143).
+
+`view(text += joinedThrice(source));` releases the same kind of join before
+calling a proven wrapper for either Console writer. The owned scalar `text`
+keeps the installed value. See the
+[third-join wrapper append rule](../development/string-ownership.md#console-wrapper-append-arguments-with-a-third-join-from-an-identity-call-p0144).
+
 A direct `return (text += fourth());` can release the original join from up to
 four proven returned appends and return the installed concatenation. See the
 [direct append return rule](../development/string-ownership.md#direct-append-returns-with-four-returned-appends-p0104).

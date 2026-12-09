@@ -450,6 +450,11 @@ join over a borrowed identity call before a qualifying wrapper for either
 Console writer receives the updated `text`. The caller can still use `source`.
 See the [second-join wrapper append rule](../development/string-ownership.md#console-wrapper-append-arguments-with-a-second-join-from-an-identity-call-p0134).
 
+`view(text += joinedThrice(source));` also releases a proven third join before
+either qualifying wrapper receives the updated `text`. The factory runs once
+and the caller keeps both `text` and its source backing. See the
+[third-join wrapper append rule](../development/string-ownership.md#console-wrapper-append-arguments-with-a-third-join-from-an-identity-call-p0144).
+
 Scalar string declarations initialized by other calls copy the readable result into
 independent managed storage. Other call and expression contexts follow the
 lifetime rules in the [string ownership checkpoint](../development/string-ownership.md).

@@ -94,6 +94,8 @@ P0139 releases the third join after either direct Console writer returns.
 P0140 releases the third join after either proven Console wrapper returns.
 P0141 releases the third join after a complete scalar append installs its result.
 P0142 releases the third join when the append initializes a scalar snapshot.
+P0143 releases the third join before either direct Console writer prints the append.
+P0144 releases the third join before either proven Console wrapper receives the append.
 The real generated C, allocator and unchanged checked harness are used throughout.
 """
 
@@ -154,6 +156,36 @@ func string combine(string source) {
 
 
 CASES = [
+    {
+        "name": "third_identity_parameter_join_append_wrapper",
+        "releases": 121, "live": 0,
+        "source": TWO_IDENTITY_JOINS + '''
+func string extend(string source) {
+    string result = "third-";
+    return (result += combine(source));
+}
+func void showText(string source) { Console.Write(source); }
+func void view(string source) { Console.WriteLine(source); }
+func void exercise() {
+    string backing = "seed";
+    string missing;
+    for (int i = 0; i < 8; i++) {
+        string text = "target-";
+        showText(text += extend(backing));
+        Console.Write("|");
+        view(text += extend(missing));
+        Console.WriteLine(text);
+    }
+    Console.WriteLine(backing);
+}
+exercise();
+''',
+        "output": ("target-third-start-left-seed|target-third-start-left-seedthird-start-left-\n"
+                   "target-third-start-left-seedthird-start-left-\n") * 8 + "seed\n",
+        "c": ["@entry@showText(__dream_string_append_owned(&text,@entry@extend(backing)));",
+              "@entry@view(__dream_string_append_owned(&text,@entry@extend(missing)));",
+              "__dream_string_append_owned(&result,@entry@combine(source));"],
+    },
     {
         "name": "third_identity_parameter_join_append_console",
         "releases": 121, "live": 0,

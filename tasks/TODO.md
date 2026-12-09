@@ -1126,9 +1126,15 @@ prints `target += joinedThrice(source)`. Both modes check target replacement
 during argument evaluation and continued use of the target and caller backing.
 See [P0143](passes/P0143-print-appends-with-third-identity-joins.md).
 
-Broader T011 remains open. Verify P0143 publication and native CI, then audit
-append arguments that use the third join for proven wrappers of either Console
-writer in both modes. Check release before wrapper entry.
+P0144 releases the original third join before a proven wrapper for either
+Console writer receives `target += joinedThrice(source)`. Both modes check
+the installed value, target replacement during argument evaluation, and
+caller backing. See [P0144](passes/P0144-release-third-identity-joins-before-wrappers.md).
+
+Broader T011 remains open. Verify P0144 publication and native CI, then audit
+directly returned appends that consume the third join in both modes. Check
+release of the operand and survival of the returned concatenation and caller
+backing.
 Static pointer/array shape emission, class-parameter syntax and
 local/struct/nested/base receivers remain separate.
 Keep general borrowed/member/index/call/compound result lifetime and other caller

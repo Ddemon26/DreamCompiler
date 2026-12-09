@@ -2241,3 +2241,23 @@ target replacement during argument evaluation, null input, and caller backing
 in ordinary and module-entry compilation. Directly borrowed results and a fourth
 join over a borrowed identity call retain ordinary append emission. See the
 [P0143 pass record](../../tasks/passes/P0143-print-appends-with-third-identity-joins.md).
+
+## Console wrapper append arguments with a third join from an identity call (P0144)
+
+In a complete `show(target += joinedThrice(source));` statement, the
+[Console wrapper proof](#console-wrappers-for-a-third-join-from-an-identity-call-p0140)
+identifies a synchronous void function whose only statement prints its string
+parameter with either Console writer. An append to an owned scalar string uses
+the [P0136 factory proof](#scalar-initializers-that-adopt-a-third-join-from-an-identity-call-p0136).
+It evaluates the factory and its arguments once, reads the target's current
+value, installs the concatenation, and releases the original third join before
+calling the wrapper. The wrapper receives the installed value. The target still
+owns it after the call, and the caller can still read the source backing.
+
+The [Dream fixture](../../tests/basics/memory/owned_third_identity_join_wrapper.dr)
+and [Go checks](../../codex/go/indexed_strings_test.go) cover both writers,
+target replacement during argument evaluation, null input, and caller backing.
+The module-entry case imports the factories and wrappers. Directly borrowed
+results, a fourth join over a borrowed identity call, and wrappers with an
+extra statement retain ordinary append emission. See the
+[P0144 pass record](../../tasks/passes/P0144-release-third-identity-joins-before-wrappers.md).

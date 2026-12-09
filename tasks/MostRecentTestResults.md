@@ -2,6 +2,33 @@
 
 **Date:** December 9, 2026 UTC
 
+**Pass:** P0144 — release a third borrowed identity join before calling a Console wrapper with an append
+
+**Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.
+
+- [P0143 CI](https://github.com/Ddemon26/DreamCompiler/actions/runs/48210701096)
+  passed on Windows and Ubuntu at the verified parent SHA.
+- `zig build test` discovered **227** entries. **209 passed**, **18 skipped**,
+  and zero failed or errored (116.42s). All 226 prior outcomes matched P0143.
+  Report `test_results_20261209_010156_windows.json`.
+- Sixteen focused Go mode checks passed (32.750s, `-count=1`). Both new
+  cases checked 26 releases and zero live allocations before shutdown, exact
+  output, and Linux cross-linking.
+- The two focused P0144 allocation probes passed (5.042s), each measuring
+  121 releases and zero live allocations after 16 wrapped appends.
+- The complete Windows Go quick rerun passed all **43** groups
+  (478.312s, `-count=1`).
+- The Windows build and Linux cross-build passed **15/15** steps each.
+  Python runner tests passed **5/5** (0.071s).
+
+See the [P0144 record](passes/P0144-release-third-identity-joins-before-wrappers.md).
+
+---
+
+## Historical P0143 checkpoint
+
+**Date:** December 9, 2026 UTC
+
 **Pass:** P0143 — release a third borrowed identity join before printing an append
 
 **Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.
