@@ -1,5 +1,32 @@
 # Most Recent Test Results - DreamCompiler
 
+**Date:** December 9, 2026 UTC
+
+**Pass:** P0143 — release a third borrowed identity join before printing an append
+
+**Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.
+
+- [P0142 CI](https://github.com/Ddemon26/DreamCompiler/actions/runs/48151674257)
+  passed on Windows and Ubuntu at the verified parent SHA.
+- `zig build test` discovered **226** entries. **208 passed**, **18 skipped**,
+  and zero failed or errored (63.18s). All 225 prior outcomes matched P0142.
+  Report `test_results_20261208_190106_windows.json`.
+- Fourteen focused Go mode checks passed (15.394s, `-count=1`). Both new
+  cases checked 26 releases and zero live allocations before shutdown, exact
+  output, and Linux cross-linking.
+- The Windows Go quick protocol passed all **43** groups (200.369s, `-count=1`).
+- All **206** allocation probes passed (213.658s). Both new probes measured
+  121 releases and zero live allocations after 16 printed appends per mode.
+  All 204 prior measurements matched P0142.
+- The Windows build and Linux cross-build passed **15/15** steps each.
+  Python runner tests passed **5/5** (0.042s).
+
+See the [P0143 record](passes/P0143-print-appends-with-third-identity-joins.md).
+
+---
+
+## Historical P0142 checkpoint
+
 **Date:** December 8, 2026 UTC
 
 **Pass:** P0142 — release a third borrowed identity join in a snapshot initializer

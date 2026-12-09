@@ -155,6 +155,34 @@ func string combine(string source) {
 
 CASES = [
     {
+        "name": "third_identity_parameter_join_append_console",
+        "releases": 121, "live": 0,
+        "source": TWO_IDENTITY_JOINS + '''
+func string extend(string source) {
+    string result = "third-";
+    return (result += combine(source));
+}
+func void exercise() {
+    string backing = "seed";
+    string missing;
+    for (int i = 0; i < 8; i++) {
+        string text = "target-";
+        Console.Write(text += extend(backing));
+        Console.Write("|");
+        Console.WriteLine(text += extend(missing));
+        Console.WriteLine(text);
+    }
+    Console.WriteLine(backing);
+}
+exercise();
+''',
+        "output": ("target-third-start-left-seed|target-third-start-left-seedthird-start-left-\n"
+                   "target-third-start-left-seedthird-start-left-\n") * 8 + "seed\n",
+        "c": ["dr_console_write(__dream_string_append_owned(&text,@entry@extend(backing)));",
+              "dr_console_writeln(__dream_string_append_owned(&text,@entry@extend(missing)));",
+              "__dream_string_append_owned(&result,@entry@combine(source));"],
+    },
+    {
         "name": "third_identity_parameter_join_snapshot",
         "releases": 161, "live": 0,
         "source": TWO_IDENTITY_JOINS + '''

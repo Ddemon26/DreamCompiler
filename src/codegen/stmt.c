@@ -1424,7 +1424,7 @@ void cg_emit_stmt(CGCtx *ctx, COut *b, Node *n, const char *src_file) {
       } else if (cg_is_string_expr(ctx, expr->as.console.arg)) {
         Node *arg = expr->as.console.arg;
         Node *printed_append_slot = owned_factory_append_slot(
-            ctx, arg, BORROWED_APPEND_WITH_ONE_ENCLOSING_JOIN);
+            ctx, arg, BORROWED_APPEND_WITH_TWO_ENCLOSING_JOINS);
         c_out_write(b, "%s(", console_writer);
         if (printed_append_slot)
           emit_owned_factory_append(ctx, b, printed_append_slot, arg->as.bin.rhs);

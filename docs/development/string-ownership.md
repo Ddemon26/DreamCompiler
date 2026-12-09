@@ -2061,8 +2061,9 @@ remain readable. Null inputs contribute empty text.
 The [Dream fixture](../../tests/basics/memory/owned_second_identity_join_console.dr)
 and [Go checks](../../codex/go/indexed_strings_test.go) cover both writers,
 replacement of the target during argument evaluation, and null inputs in ordinary
-and module-entry compilation. Direct output of appends whose operand is the
-borrowed identity result or a third join over it retains ordinary append emission.
+and module-entry compilation. A directly borrowed identity result uses ordinary
+append emission. The [P0143 rule](#console-output-of-appends-with-a-third-join-from-an-identity-call-p0143)
+covers a third join over the borrowed result.
 See the [P0133 pass record](../../tasks/passes/P0133-release-second-identity-joins-before-console.md).
 
 ## Console wrapper append arguments with a second join from an identity call (P0134)
@@ -2200,8 +2201,10 @@ contribute empty text.
 The [Dream fixture](../../tests/basics/memory/owned_third_identity_join_append.dr)
 and [Go checks](../../codex/go/indexed_strings_test.go) cover 10,000 repeated
 appends, a factory argument that replaces the target, and null input.
-The module-entry case imports the factories. Printed append expressions,
-`for` updates, and a fourth join retain the existing ownership rules.
+The module-entry case imports the factories. The
+[P0143 rule](#console-output-of-appends-with-a-third-join-from-an-identity-call-p0143)
+covers direct Console output of these appends. `for` updates and a fourth
+join retain ordinary append emission.
 See the [P0141 pass record](../../tasks/passes/P0141-release-third-identity-append-operands.md).
 
 ## Snapshot initializers with a third join from an identity call (P0142)
@@ -2220,3 +2223,21 @@ during argument evaluation, null input, and caller backing in ordinary and
 module-entry compilation. The module-entry case imports the factories. Directly
 borrowed results and a fourth join retain ordinary append emission. See the
 [P0142 pass record](../../tasks/passes/P0142-release-third-identity-snapshot-operands.md).
+
+## Console output of appends with a third join from an identity call (P0143)
+
+In a complete `Console.Write(target += joinedThrice(source));` or
+`Console.WriteLine(target += joinedThrice(source));` statement, an append
+to an owned scalar string uses the
+[P0136 factory proof](#scalar-initializers-that-adopt-a-third-join-from-an-identity-call-p0136).
+The append evaluates the factory and its arguments once, reads the target's
+current value, installs the concatenation, and releases the original third
+join before the writer receives the installed value. The target retains that
+value, and any independent backing passed to the factory remains readable.
+
+The [Dream fixture](../../tests/basics/memory/owned_third_identity_join_console.dr)
+and [Go checks](../../codex/go/indexed_strings_test.go) cover both writers,
+target replacement during argument evaluation, null input, and caller backing
+in ordinary and module-entry compilation. Directly borrowed results and a fourth
+join over a borrowed identity call retain ordinary append emission. See the
+[P0143 pass record](../../tasks/passes/P0143-print-appends-with-third-identity-joins.md).

@@ -1121,9 +1121,14 @@ P0142 releases the third join in `string snapshot = (target += joinedThrice(sour
 Both modes check independent target and snapshot lifetimes, including const and
 `for`-header snapshots. See [P0142](passes/P0142-release-third-identity-snapshot-operands.md).
 
-Broader T011 remains open. Verify P0142 publication and native CI, then audit
-direct Console output of `target += joinedThrice(source)` in both compilation
-modes. Check that the third join is released before either Console writer runs.
+P0143 releases the original third join before either direct Console writer
+prints `target += joinedThrice(source)`. Both modes check target replacement
+during argument evaluation and continued use of the target and caller backing.
+See [P0143](passes/P0143-print-appends-with-third-identity-joins.md).
+
+Broader T011 remains open. Verify P0143 publication and native CI, then audit
+append arguments that use the third join for proven wrappers of either Console
+writer in both modes. Check release before wrapper entry.
 Static pointer/array shape emission, class-parameter syntax and
 local/struct/nested/base receivers remain separate.
 Keep general borrowed/member/index/call/compound result lifetime and other caller

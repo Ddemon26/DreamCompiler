@@ -241,6 +241,10 @@ Appending a proven second join over a borrowed identity call also releases the
 join before printing in `Console.Write(text += joinedTwice(source));` and
 `Console.WriteLine(text += joinedTwice(source));`.
 See the [second-join Console append rule](../development/string-ownership.md#console-output-of-appends-with-a-second-join-from-an-identity-call-p0133).
+In a complete statement such as `Console.WriteLine(text += joinedThrice(source));`,
+the append releases a proven third join over a borrowed identity call before
+either writer prints, and `text` keeps the printed value. See the
+[third-join Console append rule](../development/string-ownership.md#console-output-of-appends-with-a-third-join-from-an-identity-call-p0143).
 A direct `return (text += fourth());` can release the original join from up to
 four proven returned appends and return the installed concatenation. See the
 [direct append return rule](../development/string-ownership.md#direct-append-returns-with-four-returned-appends-p0104).
