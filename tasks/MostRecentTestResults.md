@@ -2,6 +2,35 @@
 
 **Date:** December 9, 2026 UTC
 
+**Pass:** P0146 — adopt a fourth borrowed identity join in scalar initializers
+
+**Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.
+
+- [P0145 CI](https://github.com/Ddemon26/DreamCompiler/actions/runs/48320277472)
+  passed on Windows and Ubuntu at the verified parent SHA.
+- `zig build test` discovered **228** entries. **210 passed**, **18 skipped**,
+  and zero failed or errored (60.52s). All 227 other outcomes matched P0145.
+  The extended initializer fixture matched 23 lines.
+  Report `test_results_20261209_130845_windows.json`.
+- All **88** focused Go subtests passed (6.434s, `-count=1`). The ordinary
+  and imported-module harnesses checked original-pointer release, once-only
+  evaluation, null input, and backing lifetime. Both cross-linked for Linux.
+- The two P0146 allocation probes passed (1.814s). Each measured
+  129 releases and zero live joins after 16 declarations, down from 16 live
+  joins on the baseline compiler.
+- The Windows Go quick protocol passed all **43** groups
+  (203.917s, `-count=1`).
+- The Windows build and Linux cross-build passed **15/15** steps each.
+  Python runner tests passed **5/5** (0.036s).
+
+See the [P0146 record](passes/P0146-adopt-fourth-identity-join-in-initializers.md).
+
+---
+
+## Historical P0145 checkpoint
+
+**Date:** December 9, 2026 UTC
+
 **Pass:** P0145 — release a third borrowed identity join in a direct append return
 
 **Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.

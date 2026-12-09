@@ -25,7 +25,7 @@ func TestCompiler_OwnedCallInitializer(t *testing.T) {
 			text := string(data)
 			options := []string{}
 			entry, identity, clone := "", "owned", "clone"
-			copies := 33
+			copies := 37
 			if modules {
 				copies++ // Independent copy of the imported borrowed result.
 				entry, identity, clone = "__dream_module_0_", "__dream_module_1_owned", "__dream_module_1_clone"
@@ -39,6 +39,7 @@ func TestCompiler_OwnedCallInitializer(t *testing.T) {
 				text = strings.ReplaceAll(text, " = joinedBorrowed(", " = labels.joinedBorrowed(")
 				text = strings.ReplaceAll(text, " = joinedTwice(", " = labels.joinedTwice(")
 				text = strings.ReplaceAll(text, " = joinedThrice(", " = labels.joinedThrice(")
+				text = strings.ReplaceAll(text, " = joinedFourTimes(", " = labels.joinedFourTimes(")
 				text = strings.ReplaceAll(text, "string first =", "string importedBorrow = labels.emptyFactory(); string first =")
 				if err := os.WriteFile(filepath.Join(work, "labels.dr"), []byte(`module labels;
 export func string owned() { string result = "owned"; return result; }
@@ -51,6 +52,7 @@ func string borrowedOperand(string source) { return source; }
 export func string joinedBorrowed(string source) { string result = "seed-"; return (result += borrowedOperand(source)); }
 export func string joinedTwice(string source) { string result = "outer-"; return (result += joinedBorrowed(source)); }
 export func string joinedThrice(string source) { string result = "third-"; return (result += joinedTwice(source)); }
+export func string joinedFourTimes(string source) { string result = "fourth-"; return (result += joinedThrice(source)); }
 export func string emptyFactory() { return ""; }`), 0644); err != nil {
 					t.Fatal(err)
 				}
@@ -101,12 +103,14 @@ export func string emptyFactory() { return ""; }`), 0644); err != nil {
 			borrowedIdentity := entry + "borrowedOperand"
 			secondJoin := entry + "joinedTwice"
 			thirdJoin := entry + "joinedThrice"
+			fourthBorrowedJoin := entry + "joinedFourTimes"
 			if modules {
 				fourthJoin = "__dream_module_1_fourthJoin"
 				borrowedJoin = "__dream_module_1_joinedBorrowed"
 				borrowedIdentity = "__dream_module_1_borrowedOperand"
 				secondJoin = "__dream_module_1_joinedTwice"
 				thirdJoin = "__dream_module_1_joinedThrice"
+				fourthBorrowedJoin = "__dream_module_1_joinedFourTimes"
 			}
 			if !strings.Contains(c, `snapshot=`+fourthJoin+`((((++evaluated)==1)?"fourth-":"unexpected-"));dr_release(snapshot);`) ||
 				!strings.Contains(c, `four=`+fourthJoin+`((((++evaluatedFourth)==1)?"fourth-":"unexpected-"));`) {
@@ -125,6 +129,7 @@ export func string emptyFactory() { return ""; }`), 0644); err != nil {
 				"thirdJoin=" + thirdJoin + `((((++evaluated)==1)?source:"unexpected"));dr_release(thirdJoin);`,
 				"thrice=" + thirdJoin + "(backing);",
 				"__dream_string_append_owned(&result," + secondJoin + "(source));",
+				"__dream_string_append_owned(&result," + thirdJoin + "(source));",
 			} {
 				if !strings.Contains(c, want) {
 					t.Errorf("missing borrowed-append adoption or cleanup %q", want)
@@ -137,9 +142,10 @@ export func string emptyFactory() { return ""; }`), 0644); err != nil {
 			if err := os.WriteFile(generated, []byte(checked), 0644); err != nil {
 				t.Fatal(err)
 			}
-			// Independent tally: 32 nonnull factory/backing copies in exercise,
+			// Independent tally: 36 nonnull factory/backing copies in exercise,
 			// including four from tripleJoin, five from fourthJoin and one from
-			// joinedBorrowed, two from joinedTwice and three from joinedThrice,
+			// joinedBorrowed, two from joinedTwice, three from joinedThrice and
+			// four from joinedFourTimes,
 			// plus one global (and one imported copy in module mode).
 			// Null factories allocate/release nothing. The identity
 			// and transfer probes run separately with explicit original-pointer checks.
@@ -152,6 +158,7 @@ export func string emptyFactory() { return ""; }`), 0644); err != nil {
 				"-DDREAM_BORROWED_APPEND_PROBE=" + entry + "borrowedAppendProbe",
 				"-DDREAM_NESTED_BORROWED_APPEND_PROBE=" + entry + "nestedBorrowedAppendProbe",
 				"-DDREAM_THIRD_BORROWED_APPEND_PROBE=" + entry + "thirdBorrowedAppendProbe",
+				"-DDREAM_FOURTH_BORROWED_APPEND_PROBE=" + entry + "fourthBorrowedAppendProbe",
 				"-DDREAM_TRANSFER_PROBE=" + entry + "transfer",
 				"-DDREAM_STRING_PROGRAM=\"" + filepath.ToSlash(generated) + "\"",
 				"-I" + filepath.Join(tr.projectRoot, "src/runtime/memory"), "-I" + filepath.Join(tr.projectRoot, "build/libs"),
@@ -179,9 +186,13 @@ export func string emptyFactory() { return ""; }`), 0644); err != nil {
 				!strings.Contains(c, "appended="+join+"();") {
 				t.Fatalf("direct append-return initializers must adopt %s", join)
 			}
-			want := "owned\nescaped \"value\"\nempty\nnull\nbacking\nchanged\nowned\n7\nstartowned\nthird-outer-startowned\n1\nfourth-third-outer-startowned\n1\nseed-changed\nchanged\n1\nouter-seed-changed\nchanged\nthird-outer-seed-changed\nchanged\nglobal\n"
+			want := "owned\nescaped \"value\"\nempty\nnull\nbacking\nchanged\nowned\n7\nstartowned\nthird-outer-startowned\n1\nfourth-third-outer-startowned\n1\nseed-changed\nchanged\n1\nouter-seed-changed\nchanged\nthird-outer-seed-changed\nchanged\nfourth-third-outer-seed-changed\nchanged\nglobal\n"
 			if got := strings.ReplaceAll(string(command(binary)), "\r\n", "\n"); got != want {
 				t.Fatalf("checked output: %q, want %q", got, want)
+			}
+			if !strings.Contains(c, "fourthBorrowed="+fourthBorrowedJoin+`((((++evaluated)==1)?source:"unexpected"));dr_release(fourthBorrowed);`) ||
+				!strings.Contains(c, "fourTimes="+fourthBorrowedJoin+"(backing);") {
+				t.Fatalf("direct scalar initializers must adopt %s", fourthBorrowedJoin)
 			}
 			if !strings.Contains(c, "snapshot="+nestedJoin+"();dr_release(snapshot);") {
 				t.Fatalf("nested append-return initializer must adopt %s", nestedJoin)
@@ -250,12 +261,13 @@ func string nested() { string result = "outer"; return (result += joined()); }
 func string extended() { string result = "third"; return (result += nested()); }
 func string fourth() { string result = "fourth"; return (result += extended()); }
 func string factory() { string result = "fifth"; return (result += fourth()); }`, `factory()`},
-			{"fourth_join_over_borrowed_identity", `
+			{"fifth_join_over_borrowed_identity", `
 func string identity(string source) { return source; }
 func string first(string source) { string result = "inner"; return (result += identity(source)); }
 func string second(string source) { string result = "middle"; return (result += first(source)); }
 func string third(string source) { string result = "outer"; return (result += second(source)); }
-func string factory(string source) { string result = "last"; return (result += third(source)); }`, `factory("source")`},
+func string fourth(string source) { string result = "fourth"; return (result += third(source)); }
+func string factory(string source) { string result = "last"; return (result += fourth(source)); }`, `factory("source")`},
 		} {
 			t.Run(fmt.Sprintf("fallback_%s/modules=%v", tc.name, modules), func(t *testing.T) {
 				c := memberReturnEmission(t, tr, tc.definition+` string probe = `+tc.call+`;`, modules)
@@ -307,10 +319,14 @@ target = joinedTwice("source"); joinedTwice("source"); Console.WriteLine(joinedT
 string conditionalTwice = true ? joinedTwice("source") : "literal";
 func string joinedThrice(string source) { string result = "third-"; return (result += joinedTwice(source)); }
 target = joinedThrice("source"); joinedThrice("source");
-string conditionalThrice = true ? joinedThrice("source") : "literal";`, modules)
+string conditionalThrice = true ? joinedThrice("source") : "literal";
+func string joinedFourTimes(string source) { string result = "fourth-"; return (result += joinedThrice(source)); }
+target = joinedFourTimes("source"); joinedFourTimes("source");
+string conditionalFourth = true ? joinedFourTimes("source") : "literal";`, modules)
 			borrowedCall := prefix + `joinedBorrowed("source")`
 			secondCall := prefix + `joinedTwice("source")`
 			thirdCall := prefix + `joinedThrice("source")`
+			fourthCall := prefix + `joinedFourTimes("source")`
 			for _, want := range []string{
 				"(char*)" + prefix + "factory();dr_release(target);target=__dream_owned_0;",
 				"{constchar*dreamOwnedArgument0=" + prefix + "factory();__dream_string_append(&target,dreamOwnedArgument0);dr_release((void*)dreamOwnedArgument0);}",
@@ -347,10 +363,16 @@ string conditionalThrice = true ? joinedThrice("source") : "literal";`, modules)
 				"(char*)" + thirdCall + ";dr_release(target);target=__dream_owned_0;",
 				"*/dr_release((void*)" + thirdCall + ");",
 				"conditionalThrice=dream_string_copy((1?" + thirdCall + `:"literal"));`,
+				"__dream_string_assign(&target," + fourthCall + ");",
+				"*/" + fourthCall + ";",
+				"conditionalFourth=dream_string_copy((1?" + fourthCall + `:"literal"));`,
 			} {
 				if !strings.Contains(c, want) {
 					t.Fatalf("other consumer changed: missing %q", want)
 				}
+			}
+			if strings.Contains(c, "dr_release((void*)"+fourthCall) {
+				t.Fatal("standalone fourth join must retain its ordinary emission")
 			}
 			for _, call := range []string{borrowedCall, secondCall, thirdCall} {
 				if got := strings.Count(c, "dr_release((void*)"+call+");"); got != 1 {

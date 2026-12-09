@@ -365,6 +365,12 @@ appends and releases the current destination after the call finishes.
 See the [initializer rule](../development/string-ownership.md#scalar-initializers-that-adopt-four-returned-appends-p0095)
 and [assignment rule](../development/string-ownership.md#complete-assignments-that-adopt-four-returned-appends-p0096).
 
+A declaration such as `string result = joinedFourTimes(source);` can also
+adopt a fourth join built over a borrowed identity call. The factory releases
+the three intermediate joins and the declaration releases the final join at
+scope exit. The identity call leaves the caller's string backing live. See
+the [fourth-join initializer rule](../development/string-ownership.md#scalar-initializers-that-adopt-a-fourth-join-from-an-identity-call-p0146).
+
 A standalone factory call releases the final join immediately after the call
 returns when up to four returned appends meet the factory proof.
 The call evaluates its arguments once. See the

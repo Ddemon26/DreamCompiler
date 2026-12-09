@@ -18,6 +18,8 @@
 // Expected: changed
 // Expected: third-outer-seed-changed
 // Expected: changed
+// Expected: fourth-third-outer-seed-changed
+// Expected: changed
 // Expected: global
 // This function is also invoked independently by the identity/peak harness.
 func void identityProbe() { string identity = owned(); }
@@ -38,6 +40,11 @@ func int nestedBorrowedAppendProbe(string source) {
 func int thirdBorrowedAppendProbe(string source) {
     int evaluated = 0;
     { const string thirdJoin = joinedThrice((++evaluated == 1) ? source : "unexpected"); }
+    return evaluated;
+}
+func int fourthBorrowedAppendProbe(string source) {
+    int evaluated = 0;
+    { const string fourthBorrowed = joinedFourTimes((++evaluated == 1) ? source : "unexpected"); }
     return evaluated;
 }
 func void bare() { string early = owned(); return; }
@@ -89,6 +96,11 @@ func void exercise() {
         Console.WriteLine(thrice);
     }
     Console.WriteLine(backing);
+    {
+        const string fourTimes = joinedFourTimes(backing);
+        Console.WriteLine(fourTimes);
+    }
+    Console.WriteLine(backing);
     string __dream_return_0 = owned();
 }
 // Definitions after their uses must be proved from the registered program.
@@ -101,6 +113,7 @@ func string borrowedOperand(string source) { return source; }
 func string joinedBorrowed(string source) { string result = "seed-"; return (result += borrowedOperand(source)); }
 func string joinedTwice(string source) { string result = "outer-"; return (result += joinedBorrowed(source)); }
 func string joinedThrice(string source) { string result = "third-"; return (result += joinedTwice(source)); }
+func string joinedFourTimes(string source) { string result = "fourth-"; return (result += joinedThrice(source)); }
 func string escapedFactory() { const string result = "escaped \"value\""; return (result); }
 func string emptyFactory() { string result = ""; return result; }
 func string absentFactory() { string result; return result; }

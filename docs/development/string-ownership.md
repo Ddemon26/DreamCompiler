@@ -2119,8 +2119,9 @@ The [Dream fixture](../../tests/basics/memory/owned_call_initializer.dr) and
 [checked initializer harness](../../codex/c/owned_call_initializer_harness.c)
 cover once-only evaluation, a null source, release of the original third join,
 and survival of the caller's backing in ordinary and imported-module use.
-Conditional initializers and factories returning a fourth join keep their
-existing copy behavior. See the
+Conditional initializers keep their copy behavior. The
+[P0146 rule](#scalar-initializers-that-adopt-a-fourth-join-from-an-identity-call-p0146)
+covers the fourth join. See the
 [P0136 pass record](../../tasks/passes/P0136-adopt-third-identity-join-in-initializers.md).
 
 ## Complete assignments that adopt a third join from an identity call (P0137)
@@ -2282,3 +2283,22 @@ The module-entry case imports the factories and returning functions. An operand
 that is a fourth join over a borrowed identity call retains ordinary append
 emission. See the
 [P0145 pass record](../../tasks/passes/P0145-release-third-identity-joins-in-append-returns.md).
+
+## Scalar initializers that adopt a fourth join from an identity call (P0146)
+
+A direct declaration such as `const string result = joinedFourTimes(source);`
+can adopt the original fourth join from a proven synchronous free function.
+The factory declares one mutable scalar string and directly returns an append
+of a third-join factory. The declaration proof allows three enclosing returned
+appends before reaching the identity call on the unchanged string parameter.
+The [return emitter](#direct-append-returns-with-a-third-join-from-an-identity-call-p0145)
+releases each intermediate join as the next append consumes it. The
+initializer evaluates its arguments once and scope cleanup releases the
+original fourth join. The caller's backing remains live.
+
+The [Dream fixture](../../tests/basics/memory/owned_call_initializer.dr) and
+[initializer harness](../../codex/c/owned_call_initializer_harness.c) check
+pointer identity, once-only evaluation, null input, and backing lifetime in
+ordinary and imported-module use. A fifth join or a conditional initializer
+still uses copy emission. See the
+[P0146 pass record](../../tasks/passes/P0146-adopt-fourth-identity-join-in-initializers.md).

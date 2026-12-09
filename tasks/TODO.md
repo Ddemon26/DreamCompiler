@@ -1136,10 +1136,15 @@ check once-only argument evaluation, cleanup of other eligible locals, and
 survival of the returned concatenation and caller backing.
 See [P0145](passes/P0145-release-third-identity-joins-in-append-returns.md).
 
-Broader T011 remains open. Verify P0145 publication and native CI, then audit
-direct scalar initialization from a factory returning a fourth join over a
-borrowed identity result. Check original-pointer adoption, release of the three
-intermediate joins, and caller backing in both modes.
+P0146 adopts the original fourth join in a direct scalar declaration. Both
+modes check original-pointer release, cleanup of the three intermediate
+joins, once-only evaluation, null input, and survival of caller backing.
+See [P0146](passes/P0146-adopt-fourth-identity-join-in-initializers.md).
+
+Broader T011 remains open. Verify P0146 publication and native CI, then audit
+complete assignment of a fourth join over a borrowed identity result to an
+owned scalar. Check release of the current destination after argument
+evaluation, transfer of the original join, and survival of caller backing.
 Static pointer/array shape emission, class-parameter syntax and
 local/struct/nested/base receivers remain separate.
 Keep general borrowed/member/index/call/compound result lifetime and other caller

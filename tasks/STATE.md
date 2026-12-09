@@ -1,24 +1,24 @@
 # Current project handoff
 
 - Integration branch: `codex/compiler-stabilization` on public `Ddemon26/DreamCompiler`.
-- Current pass: **P0145 — release a third borrowed identity join in a direct append return**.
-- Record: [P0145](passes/P0145-release-third-identity-joins-in-append-returns.md).
-- Parent checkpoint: `6867ff4ddfca1fc437899814ca1f8f53cb8e685f` (P0144).
-- Resolve this pass commit by its exact `Pass-ID: P0145` trailer.
+- Current pass: **P0146 — adopt a fourth borrowed identity join in a scalar initializer**.
+- Record: [P0146](passes/P0146-adopt-fourth-identity-join-in-initializers.md).
+- Parent checkpoint: `400cd19b1fda747b29bfb306449f9432c0639677` (P0145).
+- Resolve this pass commit by its exact `Pass-ID: P0146` trailer.
 - Delivery requires push and matching `git ls-remote`.
 
-Both [P0144 CI jobs](https://github.com/Ddemon26/DreamCompiler/actions/runs/48259739034)
-passed at the parent SHA. P0145 releases the original third join after the
-append installs the concatenation in a synchronous string return. Return
-cleanup keeps the concatenation alive and the caller backing remains readable.
+Both [P0145 CI jobs](https://github.com/Ddemon26/DreamCompiler/actions/runs/48320277472)
+passed at the parent SHA. P0146 lets a direct scalar declaration adopt the
+original fourth join. The factory releases its three intermediate joins,
+and the caller's backing remains readable after declaration scope exit.
 See the [measured tests](MostRecentTestResults.md).
 Eighteen unannotated Dream entries remain skipped.
 
 Next invocation:
 
-1. Verify P0145 publication and both exact-commit CI jobs. Repair any failed baseline.
-2. Audit direct scalar initialization from a factory that returns a fourth join
-   over a borrowed identity result. Check original-pointer adoption, release of
-   the three intermediate joins, and caller backing in both compilation modes.
+1. Verify P0146 publication and both exact-commit CI jobs. Repair any failed baseline.
+2. Audit complete assignment of a fourth join over a borrowed identity result
+   to an owned scalar. Check release of the current destination after argument
+   evaluation, original-pointer transfer, and survival of caller backing.
 3. General expression and argument ownership, async, and exception unwinding
    remain open.
