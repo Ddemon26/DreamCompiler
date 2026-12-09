@@ -328,6 +328,13 @@ also releases that second join. The snapshot owns a copy of the installed value.
 See the
 [second-join initializer rule](../development/string-ownership.md#snapshot-initializers-with-a-second-join-from-an-identity-call-p0132).
 
+A synchronous string function can return `(target += joinedThrice(source))`
+from an owned scalar local outside exception regions. When the operand is a
+proven third join over a borrowed identity call, the append releases that join
+after installing the concatenation. Return cleanup releases other eligible
+locals and keeps the concatenation alive for the caller. See the
+[third-join return rule](../development/string-ownership.md#direct-append-returns-with-a-third-join-from-an-identity-call-p0145).
+
 In `return (text += source);`, a synchronous string function outside exception
 regions can append an unchanged borrowed string parameter to an owned scalar
 string local. It releases the other visible owned scalar string locals after

@@ -839,10 +839,29 @@ func TestCompiler_AppendedStrings(t *testing.T) {
 			`{constchar*__dream_return_0=__dream_string_append_owned(&target,@module@joinedTwice(__dream_string_assign(&target,"new"),@module@mark()));dr_release(spare);return__dream_return_0;}`,
 			`{constchar*__dream_return_0=__dream_string_append_owned(&target,@module@joinedTwice(spare,0));dr_release(spare);return__dream_return_0;}`,
 			`return__dream_string_append_owned(&target,@module@joinedTwice(suffix,0));`,
-			`return__dream_string_append(&slot,@module@joinedThrice(source));`,
+			`return__dream_string_append_owned(&slot,@module@joinedThrice(source));`,
 			`snapshot=dream_string_copy(@module@combine(backing,0));`,
 			ownedArgumentBlock("@module@combineEmpty(absent)", "dr_console_write", "dreamOwnedArgument0"),
 		}, "start-outer-left-seed\nstart-outer-left-seed!\nonce\nnewouter-left-new\n[outer-left-]\nseed\n", 2, withReturnImports)
+	})
+
+	t.Run("third_borrowed_identity_join_return", func(t *testing.T) {
+		// The three returns release eight, nine, and six allocations.
+		// Caller cleanup and replacement release three more, leaving the
+		// three final joins live at the pre-shutdown checkpoint.
+		checkStorageOwnershipWithModule(t, "owned_third_identity_join_return.dr", 26, []string{
+			`char*joined=__dream_string_append(slot,text);dr_release((void*)text);returnjoined;`,
+			`return__dream_string_append(&result,@module@borrowed(source));`,
+			`return__dream_string_append_owned(&target,@module@joined(source,effect));`,
+			`return__dream_string_append_owned(&target,@module@joinedTwice(source,effect));`,
+			`{constchar*__dream_return_0=__dream_string_append_owned(&target,@module@joinedThrice(__dream_string_assign(&target,"new"),@module@mark()));dr_release(spare);return__dream_return_0;}`,
+			`{constchar*__dream_return_0=__dream_string_append_owned(&target,@module@joinedThrice(spare,0));dr_release(spare);return__dream_return_0;}`,
+			`return__dream_string_append_owned(&target,@module@joinedThrice(suffix,0));`,
+			`return__dream_string_append(&slot,@module@joinedFourTimes(source));`,
+			`snapshot=dream_string_copy(@module@combine(backing,0));`,
+			`dr_console_write(@module@combineEmpty(absent));`,
+			`dr_console_writeln(backing);dr_release(absent);dr_release(snapshot);dr_release(backing);`,
+		}, "start-third-outer-left-seed\nstart-third-outer-left-seed!\nonce\nnewthird-outer-left-new\n[third-outer-left-]\nseed\n", 3, withReturnImports)
 	})
 
 	t.Run("nested_join_operand", func(t *testing.T) {

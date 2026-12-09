@@ -2099,7 +2099,9 @@ The [Dream fixture](../../tests/basics/memory/owned_second_identity_join_return.
 and [Go regression](../../codex/go/indexed_strings_test.go) cover an unbraced
 return, target replacement during argument evaluation, and null inputs. The
 module-entry case imports the returning functions and factories. A direct return
-with a third join as its operand still uses the ordinary append. See the
+with a third join as its operand uses the
+[P0145 rule](#direct-append-returns-with-a-third-join-from-an-identity-call-p0145).
+See the
 [P0135 pass record](../../tasks/passes/P0135-release-second-identity-joins-in-append-returns.md).
 
 ## Scalar initializers that adopt a third join from an identity call (P0136)
@@ -2261,3 +2263,22 @@ The module-entry case imports the factories and wrappers. Directly borrowed
 results, a fourth join over a borrowed identity call, and wrappers with an
 extra statement retain ordinary append emission. See the
 [P0144 pass record](../../tasks/passes/P0144-release-third-identity-joins-before-wrappers.md).
+
+## Direct append returns with a third join from an identity call (P0145)
+
+In `return (target += joinedThrice(source));`, a synchronous string function
+outside an active exception scope can consume the third join when `target`
+is an owned scalar local and the call passes the
+[P0136 factory proof](#scalar-initializers-that-adopt-a-third-join-from-an-identity-call-p0136).
+The factory and its arguments run once. The append reads the target's current
+value after argument evaluation, installs the concatenation, and releases the
+original third join. Return cleanup releases other eligible locals and
+preserves the concatenation for the caller. The caller keeps its backing.
+
+The [Dream fixture](../../tests/basics/memory/owned_third_identity_join_return.dr)
+and [Go checks](../../codex/go/indexed_strings_test.go) cover an unbraced return,
+replacement of the target during argument evaluation, and null input and target.
+The module-entry case imports the factories and returning functions. An operand
+that is a fourth join over a borrowed identity call retains ordinary append
+emission. See the
+[P0145 pass record](../../tasks/passes/P0145-release-third-identity-joins-in-append-returns.md).
