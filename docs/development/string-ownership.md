@@ -2172,7 +2172,8 @@ backing.
 The [Dream fixture](../../tests/basics/memory/owned_call_argument.dr) and
 [checked harness](../../codex/c/owned_call_argument_harness.c) cover both
 writers with dynamic and null input in ordinary and module-entry compilation.
-See the
+The [P0149 rule](#direct-console-output-of-a-fourth-join-from-an-identity-call-p0149)
+covers the fourth join. See the
 [P0139 pass record](../../tasks/passes/P0139-print-third-identity-joins.md).
 
 ## Console wrappers for a third join from an identity call (P0140)
@@ -2339,3 +2340,22 @@ statement. The [Go checks](../../codex/go/owned_call_discard_test.go) exercise
 ordinary and imported-module calls. Fifth joins, `for` headers, conditional
 expressions, and nested arguments retain their ordinary emission. See the
 [P0148 pass record](../../tasks/passes/P0148-discard-fourth-identity-joins.md).
+
+## Direct Console output of a fourth join from an identity call (P0149)
+
+In a complete `Console.Write(joinedFourTimes(source));` or
+`Console.WriteLine(joinedFourTimes(source));` statement, the
+[P0146 factory proof](#scalar-initializers-that-adopt-a-fourth-join-from-an-identity-call-p0146)
+establishes that the returned fourth join is owned. The call and its
+arguments run once. The enclosing returns release the three intermediate
+joins. The writer reads the original fourth join synchronously, and the
+statement releases it when the writer returns. The next statement can
+still read the caller's backing.
+
+The [Dream fixture](../../tests/basics/memory/owned_call_argument.dr) and
+[checked harness](../../codex/c/owned_call_argument_harness.c) exercise both
+writers with live caller backing and null input. The
+[Go checks](../../codex/go/owned_call_argument_test.go) exercise ordinary and
+imported factories and verify the existing emission for conditional
+arguments and wrapper calls with the fourth join. See the
+[P0149 pass record](../../tasks/passes/P0149-print-fourth-identity-joins.md).

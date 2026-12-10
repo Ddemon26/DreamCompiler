@@ -35,6 +35,10 @@
 // Expected: third-outer-left-backing
 // Expected: backing
 // Expected: 4
+// Expected: fourth-third-outer-left-backingbacking
+// Expected: fourth-third-outer-left-backing
+// Expected: backing
+// Expected: 2
 func string factory() { string result = "owned"; return result; }
 func string joined(int value) { string result = "start"; return (result += factory()); }
 func string nested(int value) { string result = "outer-"; return (result += joined(value)); }
@@ -52,6 +56,10 @@ func string joinedTwice(string source, int value) {
 func string joinedThrice(string source, int value) {
     string result = "third-";
     return (result += joinedTwice(source, value));
+}
+func string joinedFourTimes(string source, int value) {
+    string result = "fourth-";
+    return (result += joinedThrice(source, value));
 }
 func string clone(string source) { string result = source; return result; }
 func string effect(int value) { string result = "effect"; return result; }
@@ -137,12 +145,23 @@ func int thirdBorrowedOutputProbe(string source) {
     else Console.WriteLine(source);
     return count;
 }
+func int fourthBorrowedOutputProbe(string source) {
+    int count = 0;
+    if (true) Console.Write(joinedFourTimes(source, count++));
+    if (source == null) Console.WriteLine("missing");
+    else Console.WriteLine(source);
+    Console.WriteLine(joinedFourTimes(source, count++));
+    if (source == null) Console.WriteLine("missing");
+    else Console.WriteLine(source);
+    return count;
+}
 func void borrowedOutput() {
     string backing = "backing";
     Console.WriteLine(borrowedOutputProbe(backing));
     Console.WriteLine(backing);
     Console.WriteLine(secondBorrowedOutputProbe(backing));
     Console.WriteLine(thirdBorrowedOutputProbe(backing));
+    Console.WriteLine(fourthBorrowedOutputProbe(backing));
 }
 func void exercise() {
     string dreamOwnedArgument0 = "snapshot";

@@ -150,8 +150,9 @@
 | [P0146](P0146-adopt-fourth-identity-join-in-initializers.md) | 2026-12-09 | Adopt the fourth join over a borrowed identity result in scalar initializers | `Pass-ID: P0146` |
 | [P0147](P0147-adopt-fourth-identity-join-in-assignments.md) | 2026-12-10 | Adopt the fourth join over a borrowed identity result in complete assignments | `Pass-ID: P0147` |
 | [P0148](P0148-discard-fourth-identity-joins.md) | 2026-12-10 | Release the fourth join over a borrowed identity result after standalone calls | `Pass-ID: P0148` |
+| [P0149](P0149-print-fourth-identity-joins.md) | 2026-12-10 | Release the fourth join over a borrowed identity result after direct Console output | `Pass-ID: P0149` |
 
-**Verify P0148 publication and native CI, then audit a fourth identity join passed directly to either Console writer.**
+**Verify P0149 publication and native CI, then audit a fourth identity join passed to proven wrappers for both Console writers.**
 Verify current git history and delivery before allocating another ID.
 Allocate monotonically, never reuse a committed ID, and record a blocked attempt
 without presenting it as a delivered pass. A run that only reports a blocker need not

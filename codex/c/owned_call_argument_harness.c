@@ -62,6 +62,7 @@ static char *checked_concat(const char *left, const char *right) {
                 {"left-", "left-backing"},
                 {"outer-left-", "outer-left-backing"},
                 {"third-outer-left-", "third-outer-left-backing"},
+                {"fourth-third-outer-left-", "fourth-third-outer-left-backing"},
             };
             assert(index < sizeof identity_join_text / sizeof identity_join_text[0]);
             if (index == 0)
@@ -256,12 +257,22 @@ int main(void) {
         assert(!original && !intermediate && !observed);
         check_identity_backing(dr_head);
     }
+    expected_joins = 4;
+    for (size_t i = 0; i <= 10000; i++) {
+        identity_input = i < 10000 ? backing : NULL;
+        copies = joins = releases = null_releases = writes = lines = backing_reads = 0;
+        assert(DREAM_FOURTH_BORROWED_OUTPUT_PROBE(identity_input) == 2);
+        assert(copies == 8 && joins == 8 && releases == 16 && null_releases == 0);
+        assert(writes == 1 && lines == 1 && backing_reads == 2);
+        assert(!original && !intermediate && !observed);
+        check_identity_backing(dr_head);
+    }
     identity_backing = NULL;
     expected_joins = 0;
     dr_release(backing);
     assert(!dr_head);
     copies = releases = null_releases = 0;
     assert(dream_entry_main() == 0);
-    assert(copies == 88 && releases == 152 && null_releases == 1 && !dr_head);
+    assert(copies == 96 && releases == 168 && null_releases == 1 && !dr_head);
     return 0;
 }

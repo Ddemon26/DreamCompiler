@@ -1372,7 +1372,7 @@ void cg_emit_stmt(CGCtx *ctx, COut *b, Node *n, const char *src_file) {
       console_writer = expr->as.console.newline ? "dr_console_writeln" : "dr_console_write";
       // The runtime prints synchronously and does not store the pointer.
       if (proves_string_call_result(ctx, expr->as.console.arg,
-                                    BORROWED_APPEND_WITH_TWO_ENCLOSING_JOINS))
+                                    BORROWED_APPEND_WITH_THREE_ENCLOSING_JOINS))
         owned_arg = expr->as.console.arg;
     } else if (!append_slot) {
       Node *arg = console_wrapper_argument(ctx, expr);

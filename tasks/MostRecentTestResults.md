@@ -2,6 +2,37 @@
 
 **Date:** December 10, 2026 UTC
 
+**Pass:** P0149 — release a fourth borrowed identity join after direct Console output
+
+**Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.
+
+- [P0148 CI](https://github.com/Ddemon26/DreamCompiler/actions/runs/48502109168)
+  passed on Windows and Ubuntu at the verified parent SHA.
+- `zig build test` discovered **228** entries. **210 passed**, **18 skipped**,
+  and zero failed or errored (52.09s). All 227 other outcomes matched P0148.
+  The extended Console fixture matched 41 lines.
+  Report `test_results_20261210_065949_windows.json`.
+- All **153** focused Go subtests passed (14.139s, `-count=1`). The Console
+  harnesses checked both writers with original-pointer release order,
+  once-only evaluation, null input, and caller backing. Both cross-linked
+  for Linux.
+- Both focused allocation probes passed (1.715s). Each measured 129 releases
+  and zero live joins after 16 output calls, down from 16 live joins on P0148.
+- The Windows Go quick rerun passed all **43** groups (188.356s, `-count=1`).
+  The first run identified an existing fixture that now needs to check the
+  fourth-join release. Both updated return cases passed with their
+  expected output and the new allocation counts.
+- The Windows build and Linux cross-build passed **15/15** steps each.
+  Python runner tests passed **5/5** (0.038s).
+
+See the [P0149 record](passes/P0149-print-fourth-identity-joins.md).
+
+---
+
+## Historical P0148 checkpoint
+
+**Date:** December 10, 2026 UTC
+
 **Pass:** P0148 — release a fourth borrowed identity join after a standalone call
 
 **Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.
