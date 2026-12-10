@@ -164,3 +164,11 @@ releases the original third join as soon as the call returns. The checked
 harness traces all three releases and checks that the caller backing is
 still live before the next statement reads it. See the
 [P0138 ownership rule](string-ownership.md#standalone-calls-that-discard-a-third-join-from-an-identity-call-p0138).
+
+## P0148 discards of a fourth identity-call join
+
+The statement uses the same proof as fourth-join initializers and complete
+assignments. The enclosing returns release the three intermediate joins.
+The caller releases the original fourth join as soon as the call returns,
+with its backing still live. See the
+[P0148 ownership rule](string-ownership.md#standalone-calls-that-discard-a-fourth-join-from-an-identity-call-p0148).

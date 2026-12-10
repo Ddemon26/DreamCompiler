@@ -2,6 +2,34 @@
 
 **Date:** December 10, 2026 UTC
 
+**Pass:** P0148 — release a fourth borrowed identity join after a standalone call
+
+**Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.
+
+- [P0147 CI](https://github.com/Ddemon26/DreamCompiler/actions/runs/48454277789)
+  passed on Windows and Ubuntu at the verified parent SHA.
+- `zig build test` discovered **228** entries. **210 passed**, **18 skipped**,
+  and zero failed or errored (63.97s). All 227 other outcomes matched P0147.
+  The extended discard fixture matched 15 lines.
+  Report `test_results_20261210_010605_windows.json`.
+- All **148** focused Go subtests passed (13.203s, `-count=1`). The discard
+  harnesses checked original-pointer release order, once-only evaluation,
+  null input, and caller backing in ordinary and imported calls.
+- Both focused allocation probes passed (1.840s). Each measured 129 releases
+  and zero live joins after 16 calls, down from 16 live joins on P0147.
+- The Windows Go quick protocol passed all **43** groups
+  (208.778s, `-count=1`).
+- The Windows build and Linux cross-build passed **15/15** steps each.
+  Python runner tests passed **5/5** (0.052s).
+
+See the [P0148 record](passes/P0148-discard-fourth-identity-joins.md).
+
+---
+
+## Historical P0147 checkpoint
+
+**Date:** December 10, 2026 UTC
+
 **Pass:** P0147 — adopt a fourth borrowed identity join in a complete assignment
 
 **Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.

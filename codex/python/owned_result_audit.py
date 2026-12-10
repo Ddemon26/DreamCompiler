@@ -99,6 +99,7 @@ P0144 releases the third join before either proven Console wrapper receives the 
 P0145 releases the third join in a directly returned append.
 P0146 adopts the fourth join in a direct scalar initializer.
 P0147 adopts the fourth join in a complete assignment to an owned scalar.
+P0148 releases the fourth join after a standalone call returns.
 The real generated C, allocator and unchanged checked harness are used throughout.
 """
 
@@ -424,6 +425,36 @@ exercise();
 ''',
         "output": ("fourth-third-start-left-seed\n" * 16) + "seed\n",
         "c": ["adopted=@entry@extendAgain(backing);", "dr_release(adopted);",
+              "__dream_string_append_owned(&result,@entry@extend(source));",
+              "__dream_string_append_owned(&result,@entry@combine(source));",
+              "__dream_string_append_owned(&target,@entry@join(source));",
+              "return__dream_string_append(&result,@entry@borrowed(source));"],
+    },
+    {
+        "name": "fourth_identity_parameter_join_discard",
+        "releases": 129, "live": 0,
+        "source": TWO_IDENTITY_JOINS + '''
+func string extend(string source) {
+    string result = "third-";
+    return (result += combine(source));
+}
+func string extendAgain(string source) {
+    string result = "fourth-";
+    return (result += extend(source));
+}
+func void exercise() {
+    string backing = "seed";
+    int count = 0;
+    for (int i = 0; i < 16; i++) {
+        extendAgain((++count == i + 1) ? backing : "unexpected");
+    }
+    Console.WriteLine(count);
+    Console.WriteLine(backing);
+}
+exercise();
+''',
+        "output": "16\nseed\n",
+        "c": ['dr_release((void*)@entry@extendAgain((((++count)==(i+1))?backing:"unexpected")));',
               "__dream_string_append_owned(&result,@entry@extend(source));",
               "__dream_string_append_owned(&result,@entry@combine(source));",
               "__dream_string_append_owned(&target,@entry@join(source));",

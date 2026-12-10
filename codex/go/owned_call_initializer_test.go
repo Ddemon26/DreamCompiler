@@ -364,17 +364,14 @@ string conditionalFourth = true ? joinedFourTimes("source") : "literal";`, modul
 				"*/dr_release((void*)" + thirdCall + ");",
 				"conditionalThrice=dream_string_copy((1?" + thirdCall + `:"literal"));`,
 				"(char*)" + fourthCall + ";dr_release(target);target=__dream_owned_0;",
-				"*/" + fourthCall + ";",
+				"*/dr_release((void*)" + fourthCall + ");",
 				"conditionalFourth=dream_string_copy((1?" + fourthCall + `:"literal"));`,
 			} {
 				if !strings.Contains(c, want) {
 					t.Fatalf("other consumer changed: missing %q", want)
 				}
 			}
-			if strings.Contains(c, "dr_release((void*)"+fourthCall) {
-				t.Fatal("standalone fourth join must retain its ordinary emission")
-			}
-			for _, call := range []string{borrowedCall, secondCall, thirdCall} {
+			for _, call := range []string{borrowedCall, secondCall, thirdCall, fourthCall} {
 				if got := strings.Count(c, "dr_release((void*)"+call+");"); got != 1 {
 					t.Fatalf("standalone releases of %s: %d, want 1", call, got)
 				}

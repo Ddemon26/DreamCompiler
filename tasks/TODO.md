@@ -1146,9 +1146,13 @@ scalar. Both modes check destination reads and replacement during argument
 evaluation, release order, null input, and independent caller backing.
 See [P0147](passes/P0147-adopt-fourth-identity-join-in-assignments.md).
 
-Broader T011 remains open. Verify P0147 publication and native CI, then audit
-standalone calls that discard a fourth join over a borrowed identity result.
-Check once-only evaluation, immediate release, and survival of caller backing.
+P0148 releases the original fourth join when a standalone call returns.
+Both modes check once-only evaluation, immediate release, null input, and
+survival of caller backing. See [P0148](passes/P0148-discard-fourth-identity-joins.md).
+
+Broader T011 remains open. Verify P0148 publication and native CI, then audit
+the fourth join as a direct argument to `Console.Write` and `Console.WriteLine`.
+Check once-only evaluation, release after the write, and survival of caller backing.
 Static pointer/array shape emission, class-parameter syntax and
 local/struct/nested/base receivers remain separate.
 Keep general borrowed/member/index/call/compound result lifetime and other caller

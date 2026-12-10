@@ -9,7 +9,7 @@ static void *original;
 static const char *borrowed_backing;
 static char *borrowed_slot, *borrowed_join;
 static const char *chain_backing, *chain_input;
-static char *chain_allocations[7];
+static char *chain_allocations[9];
 static size_t chain_depth;
 static int snapshot_checked;
 static const char *const join_text[] = {
@@ -30,6 +30,7 @@ static char *checked_concat(const char *left, const char *right) {
             chain_input ? "left-backing" : "left-",
             chain_input ? "outer-left-backing" : "outer-left-",
             chain_input ? "third-outer-left-backing" : "third-outer-left-",
+            chain_input ? "fourth-third-outer-left-backing" : "fourth-third-outer-left-",
         };
         assert(copies == chain_depth && joins < chain_depth);
         assert(left == chain_allocations[chain_depth - 1 - joins]);
@@ -102,9 +103,10 @@ static void checked_release(void *ptr) {
         // Allocation order is outer-to-inner slots, inner-to-outer joins, then snapshot.
         static const size_t second_order[] = {1, 0, 2, 3, 4};
         static const size_t third_order[] = {2, 1, 3, 0, 4, 5, 6};
-        const size_t *order = chain_depth == 2 ? second_order : third_order;
+        static const size_t fourth_order[] = {3, 2, 4, 1, 5, 0, 6, 7, 8};
+        const size_t *const orders[] = {second_order, third_order, fourth_order};
         assert(releases <= 2 * chain_depth);
-        assert(ptr == chain_allocations[order[releases]] && ptr != chain_backing);
+        assert(ptr == chain_allocations[orders[chain_depth - 2][releases]] && ptr != chain_backing);
     }
     if (borrowed_backing) {
         if (borrowed_slot) {
@@ -194,6 +196,7 @@ int main(void) {
     chain_backing = backing;
     int (*const chain_probes[])(const char *) = {
         DREAM_SECOND_BORROWED_JOIN_DISCARD_PROBE, DREAM_THIRD_BORROWED_JOIN_DISCARD_PROBE,
+        DREAM_FOURTH_BORROWED_JOIN_DISCARD_PROBE,
     };
     for (size_t probe = 0; probe < sizeof chain_probes / sizeof chain_probes[0]; probe++) {
         chain_depth = probe + 2;
@@ -212,6 +215,6 @@ int main(void) {
     assert(dr_head == NULL);
     copies = releases = 0;
     assert(dream_entry_main() == 0);
-    assert(copies == 30 + 3 + 5 + 7 && releases == 40 + 5 + 9 + 13 && dr_head == NULL);
+    assert(copies == 30 + 3 + 5 + 7 + 9 && releases == 40 + 5 + 9 + 13 + 17 && dr_head == NULL);
     return 0;
 }

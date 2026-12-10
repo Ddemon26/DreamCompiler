@@ -2155,7 +2155,8 @@ allocation identity and release order before the following statement copies
 the backing. The [Go checks](../../codex/go/owned_call_discard_test.go) exercise
 ordinary and imported calls, including null input. The rule applies to
 complete call statements with up to two enclosing joins over the identity
-append. See the
+append. The [P0148 rule](#standalone-calls-that-discard-a-fourth-join-from-an-identity-call-p0148)
+covers the fourth join. See the
 [P0138 pass record](../../tasks/passes/P0138-discard-third-identity-joins.md).
 
 ## Direct Console output of a third join from an identity call (P0139)
@@ -2321,3 +2322,20 @@ null sources, and scope cleanup in ordinary and imported-module use. Fifth
 joins, assignment expressions, `for` updates, and borrowed targets keep their
 ordinary emission. See the
 [P0147 pass record](../../tasks/passes/P0147-adopt-fourth-identity-join-in-assignments.md).
+
+## Standalone calls that discard a fourth join from an identity call (P0148)
+
+A complete statement such as `joinedFourTimes(source);` uses the
+[P0146 factory proof](#scalar-initializers-that-adopt-a-fourth-join-from-an-identity-call-p0146).
+The statement evaluates the call and its arguments once. The enclosing
+returns release the three intermediate joins, and the statement releases
+the original fourth join after normal return. The next statement can still
+read the caller's backing.
+
+The [Dream fixture](../../tests/basics/memory/owned_call_discard.dr) and
+[checked harness](../../codex/c/owned_call_discard_harness.c) cover null input,
+reference counts, and release of the original pointer before the next
+statement. The [Go checks](../../codex/go/owned_call_discard_test.go) exercise
+ordinary and imported-module calls. Fifth joins, `for` headers, conditional
+expressions, and nested arguments retain their ordinary emission. See the
+[P0148 pass record](../../tasks/passes/P0148-discard-fourth-identity-joins.md).
