@@ -371,6 +371,12 @@ the three intermediate joins and the declaration releases the final join at
 scope exit. The identity call leaves the caller's string backing live. See
 the [fourth-join initializer rule](../development/string-ownership.md#scalar-initializers-that-adopt-a-fourth-join-from-an-identity-call-p0146).
 
+A complete `target = joinedFourTimes(source);` statement can also adopt that
+fourth join when the target is an owned scalar string. The call finishes before
+the assignment releases the target's current value, even when an argument
+replaces it during evaluation. See the
+[fourth-join assignment rule](../development/string-ownership.md#complete-assignments-that-adopt-a-fourth-join-from-an-identity-call-p0147).
+
 A standalone factory call releases the final join immediately after the call
 returns when up to four returned appends meet the factory proof.
 The call evaluates its arguments once. See the

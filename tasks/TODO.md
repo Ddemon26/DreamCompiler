@@ -1141,10 +1141,14 @@ modes check original-pointer release, cleanup of the three intermediate
 joins, once-only evaluation, null input, and survival of caller backing.
 See [P0146](passes/P0146-adopt-fourth-identity-join-in-initializers.md).
 
-Broader T011 remains open. Verify P0146 publication and native CI, then audit
-complete assignment of a fourth join over a borrowed identity result to an
-owned scalar. Check release of the current destination after argument
-evaluation, transfer of the original join, and survival of caller backing.
+P0147 adopts the original fourth join in a complete assignment to an owned
+scalar. Both modes check destination reads and replacement during argument
+evaluation, release order, null input, and independent caller backing.
+See [P0147](passes/P0147-adopt-fourth-identity-join-in-assignments.md).
+
+Broader T011 remains open. Verify P0147 publication and native CI, then audit
+standalone calls that discard a fourth join over a borrowed identity result.
+Check once-only evaluation, immediate release, and survival of caller backing.
 Static pointer/array shape emission, class-parameter syntax and
 local/struct/nested/base receivers remain separate.
 Keep general borrowed/member/index/call/compound result lifetime and other caller

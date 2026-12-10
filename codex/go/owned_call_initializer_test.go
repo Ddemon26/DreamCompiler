@@ -363,7 +363,7 @@ string conditionalFourth = true ? joinedFourTimes("source") : "literal";`, modul
 				"(char*)" + thirdCall + ";dr_release(target);target=__dream_owned_0;",
 				"*/dr_release((void*)" + thirdCall + ");",
 				"conditionalThrice=dream_string_copy((1?" + thirdCall + `:"literal"));`,
-				"__dream_string_assign(&target," + fourthCall + ");",
+				"(char*)" + fourthCall + ";dr_release(target);target=__dream_owned_0;",
 				"*/" + fourthCall + ";",
 				"conditionalFourth=dream_string_copy((1?" + fourthCall + `:"literal"));`,
 			} {

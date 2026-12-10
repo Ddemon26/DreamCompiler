@@ -1,5 +1,33 @@
 # Most Recent Test Results - DreamCompiler
 
+**Date:** December 10, 2026 UTC
+
+**Pass:** P0147 — adopt a fourth borrowed identity join in a complete assignment
+
+**Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.
+
+- [P0146 CI](https://github.com/Ddemon26/DreamCompiler/actions/runs/48395039592)
+  passed on Windows and Ubuntu at the verified parent SHA.
+- `zig build test` discovered **228** entries. **210 passed**, **18 skipped**,
+  and zero failed or errored (58.61s). All 227 other outcomes matched P0146.
+  The extended assignment fixture matched 15 lines.
+  Report `test_results_20261209_190521_windows.json`.
+- All **56** assignment and **88** initializer Go subtests passed (11.13s,
+  `-count=1`). The assignment harnesses checked original-pointer adoption,
+  release order, null input, and backing lifetime. Both cross-linked for Linux.
+- The two P0147 allocation probes passed (1.779s). Each measured 145 releases
+  and zero live joins after 16 assignments, down from 16 live joins on P0146.
+- The Windows Go quick protocol passed all **43** groups
+  (236.892s, `-count=1`).
+- The Windows build and Linux cross-build passed **15/15** steps each.
+  Python runner tests passed **5/5** (0.039s).
+
+See the [P0147 record](passes/P0147-adopt-fourth-identity-join-in-assignments.md).
+
+---
+
+## Historical P0146 checkpoint
+
 **Date:** December 9, 2026 UTC
 
 **Pass:** P0146 — adopt a fourth borrowed identity join in scalar initializers

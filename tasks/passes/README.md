@@ -148,8 +148,9 @@
 | [P0144](P0144-release-third-identity-joins-before-wrappers.md) | 2026-12-09 | Release the third join over a borrowed identity append before either proven Console wrapper | `Pass-ID: P0144` |
 | [P0145](P0145-release-third-identity-joins-in-append-returns.md) | 2026-12-09 | Release the third join over a borrowed identity result in a direct append return | `Pass-ID: P0145` |
 | [P0146](P0146-adopt-fourth-identity-join-in-initializers.md) | 2026-12-09 | Adopt the fourth join over a borrowed identity result in scalar initializers | `Pass-ID: P0146` |
+| [P0147](P0147-adopt-fourth-identity-join-in-assignments.md) | 2026-12-10 | Adopt the fourth join over a borrowed identity result in complete assignments | `Pass-ID: P0147` |
 
-**Verify P0146 publication and native CI, then audit complete scalar assignment of a fourth join over a borrowed identity result.**
+**Verify P0147 publication and native CI, then audit standalone calls that discard a fourth join over a borrowed identity result.**
 Verify current git history and delivery before allocating another ID.
 Allocate monotonically, never reuse a committed ID, and record a blocked attempt
 without presenting it as a delivered pass. A run that only reports a blocker need not

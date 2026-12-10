@@ -2137,8 +2137,9 @@ source remains live through destination cleanup.
 The [Dream fixture](../../tests/basics/memory/owned_call_assignment.dr) and
 [checked assignment harness](../../codex/c/owned_call_assignment_harness.c)
 cover ordinary and imported-module use, including null input. Assignment
-expressions, `for` updates, borrowed targets, and a fourth join over the identity
-call keep their existing emission. See the
+expressions, `for` updates, and borrowed targets keep their ordinary emission.
+The [P0147 rule](#complete-assignments-that-adopt-a-fourth-join-from-an-identity-call-p0147)
+covers the fourth join. See the
 [P0137 pass record](../../tasks/passes/P0137-adopt-third-identity-join-in-assignments.md).
 
 ## Standalone calls that discard a third join from an identity call (P0138)
@@ -2302,3 +2303,21 @@ pointer identity, once-only evaluation, null input, and backing lifetime in
 ordinary and imported-module use. A fifth join or a conditional initializer
 still uses copy emission. See the
 [P0146 pass record](../../tasks/passes/P0146-adopt-fourth-identity-join-in-initializers.md).
+
+## Complete assignments that adopt a fourth join from an identity call (P0147)
+
+A complete `target = joinedFourTimes(source);` statement can adopt the original
+fourth join in an owned scalar string using the
+[P0146 factory proof](#scalar-initializers-that-adopt-a-fourth-join-from-an-identity-call-p0146).
+The call and its arguments run once, and the enclosing returns release the three
+intermediate joins. The assignment releases the current destination after the
+call finishes, including a replacement installed by an argument. It then installs
+the original fourth join. Independent caller backing survives destination cleanup.
+
+The [assignment fixture](../../tests/basics/memory/owned_call_assignment.dr) and
+[checked harness](../../codex/c/owned_call_assignment_harness.c) cover a read
+of the destination, a replacement during argument evaluation, independent and
+null sources, and scope cleanup in ordinary and imported-module use. Fifth
+joins, assignment expressions, `for` updates, and borrowed targets keep their
+ordinary emission. See the
+[P0147 pass record](../../tasks/passes/P0147-adopt-fourth-identity-join-in-assignments.md).

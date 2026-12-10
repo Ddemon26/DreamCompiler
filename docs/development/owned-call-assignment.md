@@ -205,3 +205,12 @@ The factory releases both intermediate joins. The assignment evaluates the
 right-hand side before releasing the current destination and installing the
 original third join. See
 [P0137](../../tasks/passes/P0137-adopt-third-identity-join-in-assignments.md).
+
+## P0147 assignments of a fourth identity join
+
+Complete assignments to an owned scalar string use the
+[fourth-join identity proof](string-ownership.md#complete-assignments-that-adopt-a-fourth-join-from-an-identity-call-p0147).
+The factory releases three intermediate joins. The assignment holds the
+original fourth join in a temporary until the right-hand side finishes, then
+releases the current destination and installs the join. See
+[P0147](../../tasks/passes/P0147-adopt-fourth-identity-join-in-assignments.md).
