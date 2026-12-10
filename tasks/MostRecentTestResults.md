@@ -2,6 +2,35 @@
 
 **Date:** December 10, 2026 UTC
 
+**Pass:** P0150 — release a fourth borrowed identity join after proven Console wrappers
+
+**Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.
+
+- [P0149 CI](https://github.com/Ddemon26/DreamCompiler/actions/runs/48563987696)
+  passed on Windows and Ubuntu at the verified parent SHA.
+- `zig build test` discovered **228** entries. **210 passed**, **18 skipped**,
+  and zero failed or errored (52.65s). The extended fixture matched 44 lines.
+  All 227 other outcomes matched P0149. Report
+  `test_results_20261210_125936_windows.json`.
+- All **153** focused Go subtests passed (14.272s, `-count=1`). The
+  lifetime checks covered both wrappers, once-only evaluation, original
+  pointer release, null input, and caller backing in ordinary and imported
+  calls. Both harnesses cross-linked for Linux.
+- Both focused allocation probes passed (1.720s). Each measured 129 releases
+  and zero live joins after 16 wrapper calls, down from 16 live joins on P0149.
+- The Windows Go quick protocol passed all **43** groups
+  (186.695s, `-count=1`).
+- The Windows build and Linux cross-build passed **15/15** steps each.
+  Python runner tests passed **5/5** (0.041s).
+
+See the [P0150 record](passes/P0150-release-fourth-identity-join-wrappers.md).
+
+---
+
+## Historical P0149 checkpoint
+
+**Date:** December 10, 2026 UTC
+
 **Pass:** P0149 — release a fourth borrowed identity join after direct Console output
 
 **Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.

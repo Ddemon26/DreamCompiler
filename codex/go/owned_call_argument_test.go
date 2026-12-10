@@ -67,6 +67,8 @@ func TestCompiler_OwnedCallArgument(t *testing.T) {
 				program = strings.Replace(program, "line(labels.joinedTwice(", "labels.viewLine(labels.joinedTwice(", 1)
 				program = strings.Replace(program, "view(labels.joinedThrice(", "labels.view(labels.joinedThrice(", 1)
 				program = strings.Replace(program, "line(labels.joinedThrice(", "labels.viewLine(labels.joinedThrice(", 1)
+				program = strings.Replace(program, "view(labels.joinedFourTimes(", "labels.view(labels.joinedFourTimes(", 1)
+				program = strings.Replace(program, "line(labels.joinedFourTimes(", "labels.viewLine(labels.joinedFourTimes(", 1)
 				program = strings.Replace(program, "view(labels.joinedBorrowed(++count", "labels.view(labels.joinedBorrowed(++count", 1)
 				program = strings.Replace(program, "line(labels.joinedBorrowed(++count", "labels.viewLine(labels.joinedBorrowed(++count", 1)
 				program = strings.Replace(program, "view(labels.joined(count++));", "labels.view(labels.joined(count++));", 1)
@@ -85,6 +87,8 @@ func void importControls() {
     labels.line(labels.joinedTwice("source", 0));
     view(labels.joinedThrice("source", 0));
     labels.line(labels.joinedThrice("source", 0));
+    view(labels.joinedFourTimes("source", 0));
+    labels.line(labels.joinedFourTimes("source", 0));
 }
 `
 				imported := `module labels;
@@ -172,17 +176,19 @@ export func void line(string source) { Console.WriteLine(source); Console.WriteL
 				ownedArgumentBlock(thirdJoin+"(source,(count++))", lineWrapper, temp0),
 				"if(1)" + ownedArgumentBlock(fourthJoin+"(source,(count++))", "dr_console_write", temp0),
 				ownedArgumentBlock(fourthJoin+"(source,(count++))", "dr_console_writeln", temp0),
+				"if(1)" + ownedArgumentBlock(fourthJoin+"(source,(count++))", wrapper, temp0),
+				ownedArgumentBlock(fourthJoin+"(source,(count++))", lineWrapper, temp0),
 			} {
 				if got := strings.Count(c, want); got != 1 {
 					t.Errorf("expected one %q, got %d", want, got)
 				}
 			}
-			if strings.Count(c, "dr_release((void*)dreamOwnedArgument") != 40 ||
+			if strings.Count(c, "dr_release((void*)dreamOwnedArgument") != 42 ||
 				strings.Contains(c, "dr_retain(") {
-				t.Error("expected twenty wrapper and twenty direct Console release sites without any retains")
+				t.Error("expected 22 wrapper and 20 direct Console release sites without any retains")
 			}
 			if modules {
-				for _, arg := range []string{entry + "factory()", secondJoin + `("source",0)`, thirdJoin + `("source",0)`} {
+				for _, arg := range []string{entry + "factory()", secondJoin + `("source",0)`, thirdJoin + `("source",0)`, fourthJoin + `("source",0)`} {
 					if !strings.Contains(c, entry+"view("+arg+");") ||
 						!strings.Contains(c, "__dream_module_1_line("+arg+");") {
 						t.Errorf("same-spelled consumers must use their own definitions for %s", arg)
@@ -229,7 +235,8 @@ export func void line(string source) { Console.WriteLine(source); Console.WriteL
 				"outer-left-backingbacking\nouter-left-backing\nbacking\n4\n" +
 				"third-outer-left-backingbacking\nthird-outer-left-backing\nbacking\n" +
 				"third-outer-left-backingbacking\nthird-outer-left-backing\nbacking\n4\n" +
-				"fourth-third-outer-left-backingbacking\nfourth-third-outer-left-backing\nbacking\n2\n"
+				"fourth-third-outer-left-backingbacking\nfourth-third-outer-left-backing\nbacking\n" +
+				"fourth-third-outer-left-backingbacking\nfourth-third-outer-left-backing\nbacking\n4\n"
 			command(tr.compilerPath, append(options, source)...)
 			if got := command(filepath.Join(tr.projectRoot, "dream"+suffix)); got != want {
 				t.Fatalf("linked output: %q, want %q", got, want)
@@ -286,6 +293,8 @@ func void probe(string* values) {
     forward(joinedThrice("source"));
     line(true ? joinedThrice("source") : "fallback");
     line(joinedFourTimes("source"));
+    forward(joinedFourTimes("source"));
+    line(true ? joinedFourTimes("source") : "fallback");
     Console.WriteLine(joinedThrice("source"));
     Console.WriteLine(joinedFourTimes("source"));
     Console.WriteLine(values != null ? joinedFourTimes("source") : "fallback");
@@ -351,7 +360,9 @@ func void probe(string* values) {
 				ownedArgumentBlock(entry+"joinedThrice(\"source\")", wrapper, "dreamOwnedArgument0"),
 				entry + "forward(" + entry + "joinedThrice(\"source\"));",
 				wrapper + "((1?" + entry + "joinedThrice(\"source\"):\"fallback\"));",
-				wrapper + "(" + entry + "joinedFourTimes(\"source\"));",
+				ownedArgumentBlock(entry+"joinedFourTimes(\"source\")", wrapper, "dreamOwnedArgument0"),
+				entry + "forward(" + entry + "joinedFourTimes(\"source\"));",
+				wrapper + "((1?" + entry + "joinedFourTimes(\"source\"):\"fallback\"));",
 				ownedArgumentBlock(entry+"joinedThrice(\"source\")", "dr_console_writeln", "dreamOwnedArgument0"),
 				ownedArgumentBlock(entry+"joinedFourTimes(\"source\")", "dr_console_writeln", "dreamOwnedArgument0"),
 				"?" + entry + "joinedFourTimes(\"source\"):\"fallback\")",
@@ -395,8 +406,8 @@ func void probe(string* values) {
 					t.Errorf("missing context %q", want)
 				}
 			}
-			if strings.Count(c, "dr_release((void*)dreamOwnedArgument") != 14 {
-				t.Error("expected fourteen standalone argument release blocks")
+			if strings.Count(c, "dr_release((void*)dreamOwnedArgument") != 15 {
+				t.Error("expected fifteen standalone argument release blocks")
 			}
 		})
 	}

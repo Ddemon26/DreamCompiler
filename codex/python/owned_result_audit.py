@@ -101,6 +101,7 @@ P0146 adopts the fourth join in a direct scalar initializer.
 P0147 adopts the fourth join in a complete assignment to an owned scalar.
 P0148 releases the fourth join after a standalone call returns.
 P0149 releases the fourth join after direct Console output.
+P0150 releases the fourth join after either proven Console wrapper returns.
 The real generated C, allocator and unchanged checked harness are used throughout.
 """
 
@@ -458,6 +459,37 @@ exercise();
         "output": "fourth-third-start-left-seedseed\nfourth-third-start-left-\nseed\n" * 8,
         "c": [argument_release("dr_console_write", call="@entry@extendAgain(backing)"),
               argument_release("dr_console_writeln", call="@entry@extendAgain(missing)"),
+              "__dream_string_append_owned(&result,@entry@extend(source));"],
+    },
+    {
+        "name": "fourth_identity_parameter_join_wrapper",
+        "releases": 129, "live": 0,
+        "source": TWO_IDENTITY_JOINS + '''
+func string extend(string source) {
+    string result = "third-";
+    return (result += combine(source));
+}
+func string extendAgain(string source) {
+    string result = "fourth-";
+    return (result += extend(source));
+}
+func void showText(string source) { Console.Write(source); }
+func void showLine(string source) { Console.WriteLine(source); }
+func void exercise() {
+    string backing = "seed";
+    string missing;
+    for (int i = 0; i < 8; i++) {
+        showText(extendAgain(backing));
+        Console.WriteLine(backing);
+        showLine(extendAgain(missing));
+        Console.WriteLine(backing);
+    }
+}
+exercise();
+''',
+        "output": "fourth-third-start-left-seedseed\nfourth-third-start-left-\nseed\n" * 8,
+        "c": [argument_release("@entry@showText", call="@entry@extendAgain(backing)"),
+              argument_release("@entry@showLine", call="@entry@extendAgain(missing)"),
               "__dream_string_append_owned(&result,@entry@extend(source));"],
     },
     {

@@ -261,9 +261,9 @@ int main(void) {
     for (size_t i = 0; i <= 10000; i++) {
         identity_input = i < 10000 ? backing : NULL;
         copies = joins = releases = null_releases = writes = lines = backing_reads = 0;
-        assert(DREAM_FOURTH_BORROWED_OUTPUT_PROBE(identity_input) == 2);
-        assert(copies == 8 && joins == 8 && releases == 16 && null_releases == 0);
-        assert(writes == 1 && lines == 1 && backing_reads == 2);
+        assert(DREAM_FOURTH_BORROWED_OUTPUT_PROBE(identity_input) == 4);
+        assert(copies == 16 && joins == 16 && releases == 32 && null_releases == 0);
+        assert(writes == 2 && lines == 2 && backing_reads == 4);
         assert(!original && !intermediate && !observed);
         check_identity_backing(dr_head);
     }
@@ -273,6 +273,6 @@ int main(void) {
     assert(!dr_head);
     copies = releases = null_releases = 0;
     assert(dream_entry_main() == 0);
-    assert(copies == 96 && releases == 168 && null_releases == 1 && !dr_head);
+    assert(copies == 104 && releases == 184 && null_releases == 1 && !dr_head);
     return 0;
 }

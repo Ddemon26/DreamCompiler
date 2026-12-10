@@ -1155,9 +1155,14 @@ returns. Both modes check once-only evaluation, original-pointer release,
 null input, and survival of caller backing.
 See [P0149](passes/P0149-print-fourth-identity-joins.md).
 
-Broader T011 remains open. Verify P0149 publication and native CI, then audit
-the fourth join through proven synchronous wrappers for both Console writers.
-Check once-only evaluation, release after wrapper return, and survival of caller backing.
+P0150 releases the original fourth join after either proven Console wrapper
+returns. Both modes check once-only evaluation, original-pointer release,
+null input, and survival of caller backing.
+See [P0150](passes/P0150-release-fourth-identity-join-wrappers.md).
+
+Broader T011 remains open. Verify P0150 publication and native CI, then audit
+a complete append of the fourth join to an owned scalar. Check post-argument
+destination reads, release after installation, and independent caller backing.
 Static pointer/array shape emission, class-parameter syntax and
 local/struct/nested/base receivers remain separate.
 Keep general borrowed/member/index/call/compound result lifetime and other caller

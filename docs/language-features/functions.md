@@ -437,6 +437,11 @@ The factory evaluates its arguments once and the caller releases the original
 third join when the wrapper returns. See the
 [third-join wrapper rule](../development/string-ownership.md#console-wrappers-for-a-third-join-from-an-identity-call-p0140).
 
+In `show(joinedFourTimes(source));`, the same wrapper receives the original
+fourth join. The caller releases it after `show` returns and can still read
+`source`. See the
+[fourth-join wrapper rule](../development/string-ownership.md#console-wrappers-for-a-fourth-join-from-an-identity-call-p0150).
+
 A complete `text += fourth();` statement appends the final result of up to
 four proven returned appends to an owned scalar string, then releases the
 operand. The factory and its arguments run before the append reads `text`.

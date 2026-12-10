@@ -2357,5 +2357,24 @@ The [Dream fixture](../../tests/basics/memory/owned_call_argument.dr) and
 writers with live caller backing and null input. The
 [Go checks](../../codex/go/owned_call_argument_test.go) exercise ordinary and
 imported factories and verify the existing emission for conditional
-arguments and wrapper calls with the fourth join. See the
+arguments. See the
 [P0149 pass record](../../tasks/passes/P0149-print-fourth-identity-joins.md).
+
+## Console wrappers for a fourth join from an identity call (P0150)
+
+A complete `show(joinedFourTimes(source));` statement releases the original
+fourth join after the wrapper returns. The wrapper is a synchronous free
+function that takes one scalar string and uses it only in a single
+`Console.Write` or `Console.WriteLine` statement. The call and its arguments
+run once. The enclosing returns release the three intermediate joins, and
+the wrapper reads the original allocation while it is live. The next
+statement can still read the caller's backing.
+
+The [Dream fixture](../../tests/basics/memory/owned_call_argument.dr) and
+[checked harness](../../codex/c/owned_call_argument_harness.c) cover both
+writers with live backing and null input. The
+[Go checks](../../codex/go/owned_call_argument_test.go) exercise local and
+imported factories and wrappers and check ordinary emission for forwarding
+wrappers, conditional arguments, and same-named functions whose bodies
+fail the wrapper proof. See the
+[P0150 pass record](../../tasks/passes/P0150-release-fourth-identity-join-wrappers.md).
