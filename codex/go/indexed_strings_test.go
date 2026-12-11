@@ -856,9 +856,23 @@ func TestCompiler_AppendedStrings(t *testing.T) {
 			`@module@view(__dream_string_append_owned(&changed,@module@joinedThrice(__dream_string_assign(&changed,"new"),(count++))));`,
 			`@module@showText(__dream_string_append_owned(&empty,@module@joinedThrice(absent,0)));`,
 			`@module@showText(__dream_string_append(&slot,@module@borrowed(source)));`,
-			`@module@view(__dream_string_append(&slot,@module@joinedFourTimes(source)));`,
+			`@module@view(__dream_string_append_owned(&slot,@module@joinedFourTimes(source)));`,
 			`@module@viewExtra(__dream_string_append(&slot,@module@joinedThrice(source,0)));`,
 		}, "start-third-outer-left-seed|\nstart-third-outer-left-seed!\nnewthird-outer-left-new\n1\nnewthird-outer-left-new\n[third-outer-left-]\nseed\n", 0, withIdentityJoinImports)
+	})
+
+	t.Run("fourth_borrowed_identity_join_wrapper_append", func(t *testing.T) {
+		// Eleven releases each for target and changed, nine for empty, and one for backing.
+		checkStorageOwnershipWithModule(t, "owned_fourth_identity_join_wrapper.dr", 32, []string{
+			`char*joined=__dream_string_append(slot,text);dr_release((void*)text);returnjoined;`,
+			`@module@showText(__dream_string_append_owned(&target,@module@joinedFourTimes(backing,0)));`,
+			`__dream_string_append(&target,"!");`, `dr_console_writeln(target);`,
+			`@module@view(__dream_string_append_owned(&changed,@module@joinedFourTimes(__dream_string_assign(&changed,"new"),(count++))));`,
+			`@module@showText(__dream_string_append_owned(&empty,@module@joinedFourTimes(absent,0)));`,
+			`@module@showText(__dream_string_append(&slot,@module@borrowed(source)));`,
+			`@module@view(__dream_string_append(&slot,@module@joinedFiveTimes(source)));`,
+			`@module@viewExtra(__dream_string_append(&slot,@module@joinedFourTimes(source,0)));`,
+		}, "start-fourth-third-outer-left-seed|\nstart-fourth-third-outer-left-seed!\nnewfourth-third-outer-left-new\n1\nnewfourth-third-outer-left-new\n[fourth-third-outer-left-]\nseed\n", 0, withIdentityJoinImports)
 	})
 
 	withReturnImports := func(program string) (string, string) {

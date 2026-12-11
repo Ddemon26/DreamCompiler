@@ -2435,3 +2435,21 @@ a factory argument that replaces the target, and ordinary and imported
 factories. A direct borrowed result and a fifth join use ordinary append
 emission. See the
 [P0153 pass record](../../tasks/passes/P0153-release-fourth-identity-console-append-operands.md).
+
+## Console wrapper append arguments with a fourth join from an identity call (P0154)
+
+A complete `view(target += joinedFourTimes(source));` uses the
+[P0146 factory proof](#scalar-initializers-that-adopt-a-fourth-join-from-an-identity-call-p0146)
+when `target` is an owned scalar string and `view` is a proven synchronous
+wrapper around either Console writer. The factory and its arguments run once.
+The append reads the current target, installs the concatenation, and releases
+the original fourth join before entering the wrapper. The target keeps the
+printed value, the caller retains its backing, and null input contributes empty
+text.
+
+The [Dream fixture](../../tests/basics/memory/owned_fourth_identity_join_wrapper.dr)
+and [Go checks](../../codex/go/indexed_strings_test.go) cover both writers,
+ordinary and imported calls, a factory argument that replaces the target,
+and null input. Direct borrowed results, fifth joins, and wrappers with
+additional statements use ordinary append emission. See the
+[P0154 pass record](../../tasks/passes/P0154-release-fourth-identity-wrapper-append-operands.md).

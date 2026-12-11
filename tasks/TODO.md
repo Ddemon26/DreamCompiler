@@ -1175,10 +1175,15 @@ the installed append result. Both modes cover post-argument destination reads,
 once-only evaluation, null input, and survival of the target and caller backing.
 See [P0153](passes/P0153-release-fourth-identity-console-append-operands.md).
 
-Broader T011 remains open. Verify P0153 publication and native CI, then audit
-`view(target += joinedFourTimes(source));` for proven wrappers around both
-writers, including the release before wrapper entry and survival of the target
-and caller backing.
+P0154 releases the original fourth join before a proven wrapper for either
+Console writer receives the installed append result. Both modes cover
+post-argument reads, once-only evaluation, null input, and survival of the
+target and caller backing.
+See [P0154](passes/P0154-release-fourth-identity-wrapper-append-operands.md).
+
+Broader T011 remains open. Verify P0154 publication and native CI, then audit
+`return (target += joinedFourTimes(source));` for local cleanup, transfer of
+the final concatenation, and survival of any backing borrowed by the factory.
 Static pointer/array shape emission, class-parameter syntax and
 local/struct/nested/base receivers remain separate.
 Keep general borrowed/member/index/call/compound result lifetime and other caller

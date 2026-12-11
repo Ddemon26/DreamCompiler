@@ -2,6 +2,34 @@
 
 **Date:** December 11, 2026 UTC
 
+**Pass:** P0154 — release a fourth borrowed identity join before a Console wrapper runs
+
+**Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.
+
+- [P0153 CI](https://github.com/Ddemon26/DreamCompiler/actions/runs/48799762558)
+  passed on Windows and Ubuntu at the verified parent SHA.
+- `zig build test` discovered **232** entries. **214 passed**, **18 skipped**,
+  and zero failed or errored (56.89s). The new fixture matched seven lines.
+  All 231 prior outcomes matched P0153.
+  Report `test_results_20261211_130155_windows.json`.
+- Three focused Go groups passed in both modes (6.416s, `-count=1`).
+  Each new checked program recorded 32 releases and zero live allocations
+  before shutdown. Both checked programs cross-linked for Linux.
+- Both allocation probes passed (1.830s). Each measured 161 releases and
+  zero live joins after 16 wrapper appends, down from 16 live joins on P0153.
+- The Windows Go quick protocol passed all **43** groups, including
+  **167** append subtests (210.172s, `-count=1`).
+- The Windows build and Linux cross-build passed **15/15** steps each.
+  Python runner tests passed **5/5** (0.040s).
+
+See the [P0154 record](passes/P0154-release-fourth-identity-wrapper-append-operands.md).
+
+---
+
+## Historical P0153 checkpoint
+
+**Date:** December 11, 2026 UTC
+
 **Pass:** P0153 — release a fourth borrowed identity join before printing an append
 
 **Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.

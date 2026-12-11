@@ -259,6 +259,10 @@ See the [fourth-join Console append rule](../development/string-ownership.md#con
 calling a proven wrapper for either Console writer. The owned scalar `text`
 keeps the installed value. See the
 [third-join wrapper append rule](../development/string-ownership.md#console-wrapper-append-arguments-with-a-third-join-from-an-identity-call-p0144).
+A proven wrapper also receives the concatenation from
+`view(text += joinedFourTimes(source));` after the append releases the original
+fourth join. See the
+[fourth-join wrapper append rule](../development/string-ownership.md#console-wrapper-append-arguments-with-a-fourth-join-from-an-identity-call-p0154).
 
 A direct `return (text += fourth());` can release the original join from up to
 four proven returned appends and return the installed concatenation. See the

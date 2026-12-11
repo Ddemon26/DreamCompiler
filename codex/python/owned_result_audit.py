@@ -592,6 +592,42 @@ exercise();
               "__dream_string_append_owned(&result,@entry@extend(source));"],
     },
     {
+        "name": "fourth_identity_parameter_join_wrapper_append",
+        "releases": 161, "live": 0,
+        "source": TWO_IDENTITY_JOINS + '''
+func string extend(string source) {
+    string result = "third-";
+    return (result += combine(source));
+}
+func string extendAgain(string source) {
+    string result = "fourth-";
+    return (result += extend(source));
+}
+func void showText(string source) { Console.Write(source); }
+func void view(string source) { Console.WriteLine(source); }
+func void exercise() {
+    string backing = "seed";
+    string missing;
+    for (int i = 0; i < 8; i++) {
+        string text = "target-";
+        showText(text += extendAgain(backing));
+        Console.WriteLine("|");
+        Console.WriteLine(text);
+        string empty = "target-";
+        view(empty += extendAgain(missing));
+        Console.WriteLine(empty);
+        Console.WriteLine(backing);
+    }
+}
+exercise();
+''',
+        "output": ("target-fourth-third-start-left-seed|\ntarget-fourth-third-start-left-seed\n"
+                   "target-fourth-third-start-left-\ntarget-fourth-third-start-left-\nseed\n") * 8,
+        "c": ["@entry@showText(__dream_string_append_owned(&text,@entry@extendAgain(backing)));",
+              "@entry@view(__dream_string_append_owned(&empty,@entry@extendAgain(missing)));",
+              "char*joined=__dream_string_append(slot,text);dr_release((void*)text);returnjoined;"],
+    },
+    {
         "name": "fourth_identity_parameter_join_snapshot",
         "releases": 193, "live": 0,
         "source": TWO_IDENTITY_JOINS + '''
