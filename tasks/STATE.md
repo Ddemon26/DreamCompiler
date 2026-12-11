@@ -1,24 +1,25 @@
 # Current project handoff
 
 - Integration branch: `codex/compiler-stabilization` on public `Ddemon26/DreamCompiler`.
-- Current pass is **P0151 — release a fourth borrowed identity join after a complete append**.
-- See the [P0151 record](passes/P0151-release-fourth-identity-append-operands.md).
-- Parent checkpoint is `cfd1b76970d39cb73b162e8f6b9a077440e4c2b6` (P0150).
-- Resolve this pass commit by its exact `Pass-ID: P0151` trailer.
+- Current pass is **P0152 — release a fourth borrowed identity join in a snapshot initializer**.
+- See the [P0152 record](passes/P0152-release-fourth-identity-snapshot-operands.md).
+- Parent checkpoint is `25fb918efaf5c370bec33fd7d3baa98740b37393` (P0151).
+- Resolve this pass commit by its exact `Pass-ID: P0152` trailer.
 - Delivery requires push and matching `git ls-remote`.
 
-Both [P0150 CI jobs](https://github.com/Ddemon26/DreamCompiler/actions/runs/48635419166)
-passed at the parent SHA. P0151 releases the original fourth join after a
-complete append installs the concatenation in an owned scalar string. The
-append uses the post-argument destination value and the caller keeps its backing.
+Both [P0151 CI jobs](https://github.com/Ddemon26/DreamCompiler/actions/runs/48696325260)
+passed at the parent SHA. P0152 releases the original fourth join in a
+direct scalar snapshot initializer. The append uses the target's value
+after factory argument evaluation, and the snapshot owns a separate copy.
 See the [measured tests](MostRecentTestResults.md).
 Eighteen unannotated Dream entries remain skipped.
 
 ## Next invocation
 
-1. Verify P0151 publication and both exact-commit CI jobs. Repair any failed baseline.
-2. Audit `string snapshot = (target += joinedFourTimes(source));` in ordinary
-   and module entry sources. Check post-argument destination reads, release of
-   the original fourth join, and independent ownership of the snapshot and target.
+1. Verify P0152 publication and both exact-commit CI jobs. Repair any failed baseline.
+2. Audit `Console.Write(target += joinedFourTimes(source));` and
+   `Console.WriteLine(target += joinedFourTimes(source));` in ordinary and
+   module entry sources. Check post-argument destination reads, release of the
+   original fourth join before the writer runs, and survival of target and caller backing.
 3. General expression and argument ownership, async, and exception unwinding
    remain open.

@@ -2,6 +2,35 @@
 
 **Date:** December 11, 2026 UTC
 
+**Pass:** P0152 — release a fourth borrowed identity join in a snapshot initializer
+
+**Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.
+
+- [P0151 CI](https://github.com/Ddemon26/DreamCompiler/actions/runs/48696325260)
+  passed on Windows and Ubuntu at the verified parent SHA.
+- `zig build test` discovered **230** entries. **212 passed**, **18 skipped**,
+  and zero failed or errored (64.72s). The new fixture matched eight lines.
+  All 229 prior outcomes matched P0151.
+  Report `test_results_20261211_010618_windows.json`.
+- Both initializer-focused Go groups passed in both modes (5.150s,
+  `-count=1`). The new cases checked independent snapshot and target
+  lifetimes, post-argument reads, once-only evaluation, and null input.
+  Both checked programs cross-linked for Linux.
+- Both allocation probes passed (1.998s). Each measured 193 releases and
+  zero live joins after 16 snapshots, down from 16 live joins on P0151.
+- The Windows Go quick protocol passed all **43** groups, including **161**
+  append subtests (231.379s, `-count=1`).
+- The Windows build and Linux cross-build passed **15/15** steps each.
+  Python runner tests passed **5/5** (0.034s).
+
+See the [P0152 record](passes/P0152-release-fourth-identity-snapshot-operands.md).
+
+---
+
+## Historical P0151 checkpoint
+
+**Date:** December 11, 2026 UTC
+
 **Pass:** P0151 — release a fourth borrowed identity join after a complete append
 
 **Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.

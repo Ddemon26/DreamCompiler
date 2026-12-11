@@ -2398,3 +2398,22 @@ and imported factories, 10,000 repeated appends, a factory argument that
 replaces the target, and null input. A `for` update, a direct Console append
 expression, and a fifth join use ordinary append emission. See the
 [P0151 pass record](../../tasks/passes/P0151-release-fourth-identity-append-operands.md).
+
+## Snapshot initializers with a fourth join from an identity call (P0152)
+
+In `string snapshot = (target += joinedFourTimes(source));`, a direct
+scalar initializer uses the [P0146 factory proof](#scalar-initializers-that-adopt-a-fourth-join-from-an-identity-call-p0146)
+when `target` is an owned scalar string. The factory and its arguments
+run once. The append reads the current target, installs the concatenation,
+and releases the original fourth join. The initializer copies the installed
+value so replacement of the target and cleanup of the snapshot can happen
+independently. The caller retains its backing, and null input contributes
+empty text.
+
+The [Dream fixture](../../tests/basics/memory/owned_fourth_identity_join_initializer.dr)
+and [Go checks](../../codex/go/indexed_strings_test.go) cover 10,000 repeated
+snapshots, a const snapshot whose factory argument replaces the target,
+a `for` initializer, and null input. The Go checks exercise ordinary and
+imported factories. A direct borrowed result and a fifth join keep the
+ordinary copied-append path. See the
+[P0152 pass record](../../tasks/passes/P0152-release-fourth-identity-snapshot-operands.md).

@@ -103,6 +103,7 @@ P0148 releases the fourth join after a standalone call returns.
 P0149 releases the fourth join after direct Console output.
 P0150 releases the fourth join after either proven Console wrapper returns.
 P0151 releases the fourth join after a complete scalar append installs its result.
+P0152 releases the fourth join when the append initializes a scalar snapshot.
 The real generated C, allocator and unchanged checked harness are used throughout.
 """
 
@@ -554,6 +555,39 @@ exercise();
         "c": [argument_release("__dream_string_append", "&text,", "@entry@extendAgain(backing)"),
               argument_release("__dream_string_append", "&empty,", "@entry@extendAgain(missing)"),
               "__dream_string_append_owned(&result,@entry@extend(source));"],
+    },
+    {
+        "name": "fourth_identity_parameter_join_snapshot",
+        "releases": 193, "live": 0,
+        "source": TWO_IDENTITY_JOINS + '''
+func string extend(string source) {
+    string result = "third-";
+    return (result += combine(source));
+}
+func string extendAgain(string source) {
+    string result = "fourth-";
+    return (result += extend(source));
+}
+func void exercise() {
+    string backing = "seed";
+    for (int i = 0; i < 16; i++) {
+        string text = "target-";
+        {
+            string snapshot = (text += extendAgain(backing));
+            text += "!";
+            Console.WriteLine(snapshot);
+        }
+        Console.WriteLine(text);
+    }
+    Console.WriteLine(backing);
+}
+exercise();
+''',
+        "output": ("target-fourth-third-start-left-seed\ntarget-fourth-third-start-left-seed!\n" * 16) + "seed\n",
+        "c": ["snapshot=dream_string_copy(__dream_string_append_owned(&text,@entry@extendAgain(backing)));",
+              "__dream_string_append_owned(&result,@entry@extend(source));",
+              "__dream_string_append_owned(&result,@entry@combine(source));",
+              "dr_release(snapshot);}dr_console_writeln(text);"],
     },
     {
         "name": "fourth_identity_parameter_join_assignment",

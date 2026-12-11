@@ -724,8 +724,28 @@ func TestCompiler_AppendedStrings(t *testing.T) {
 			`}dr_release(header);}`,
 			`fromNull=dream_string_copy(__dream_string_append_owned(&empty,@module@joinedThrice(absent,0)));`,
 			`borrowedCopy=dream_string_copy(__dream_string_append(&slot,@module@borrowed(source)));`,
-			`deeper=dream_string_copy(__dream_string_append(&slot,@module@joinedFourTimes(source)));`,
+			`deeper=dream_string_copy(__dream_string_append_owned(&slot,@module@joinedFourTimes(source)));`,
 		}, "start-third-outer-left-seed\nstart-third-outer-left-seed!\nnewthird-outer-left-new\n1\nnewthird-outer-left-new\nheader-third-outer-left-seed\nthird-outer-left-\nseed\n", 0, withIdentityJoinImports)
+	})
+
+	t.Run("fourth_borrowed_identity_join_initializer", func(t *testing.T) {
+		// Twelve releases per repeated snapshot and target update, twelve
+		// for changed, eleven for the header, ten for empty, and one for backing.
+		checkStorageOwnershipWithModule(t, "owned_fourth_identity_join_initializer.dr", 120034, []string{
+			`char*joined=__dream_string_append(slot,text);dr_release((void*)text);returnjoined;`,
+			`return__dream_string_append(&result,@module@borrowed(source));`,
+			`return__dream_string_append_owned(&target,@module@joined(source,effect));`,
+			`return__dream_string_append_owned(&target,@module@joinedTwice(source,effect));`,
+			`return__dream_string_append_owned(&target,@module@joinedThrice(source,effect));`,
+			`snapshot=dream_string_copy(__dream_string_append_owned(&text,@module@joinedFourTimes(backing,0)));`,
+			`__dream_string_append(&text,"!");`, `dr_console_writeln(snapshot);dr_release(snapshot);}`,
+			`constchar*snapshot=dream_string_copy(__dream_string_append_owned(&changed,@module@joinedFourTimes(__dream_string_assign(&changed,"new"),(count++))));`,
+			`header=dream_string_copy(__dream_string_append_owned(&headerTarget,@module@joinedFourTimes(backing,0)));`,
+			`}dr_release(header);}`,
+			`fromNull=dream_string_copy(__dream_string_append_owned(&empty,@module@joinedFourTimes(absent,0)));`,
+			`borrowedCopy=dream_string_copy(__dream_string_append(&slot,@module@borrowed(source)));`,
+			`deeper=dream_string_copy(__dream_string_append(&slot,@module@joinedFiveTimes(source)));`,
+		}, "start-fourth-third-outer-left-seed\nstart-fourth-third-outer-left-seed!\nnewfourth-third-outer-left-new\n1\nnewfourth-third-outer-left-new\nheader-fourth-third-outer-left-seed\nfourth-third-outer-left-\nseed\n", 0, withIdentityJoinImports)
 	})
 
 	t.Run("borrowed_identity_join_console", func(t *testing.T) {

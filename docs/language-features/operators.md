@@ -233,6 +233,10 @@ See the
 `string snapshot = (text += joinedThrice(source));` also releases a proven
 third join before copying the installed value into independently owned storage.
 See the [third-join initializer rule](../development/string-ownership.md#snapshot-initializers-with-a-third-join-from-an-identity-call-p0142).
+`string snapshot = (text += joinedFourTimes(source));` also consumes a proven
+fourth join. The append reads the target after evaluating the factory arguments,
+and the snapshot owns a separate copy. See the
+[fourth-join initializer rule](../development/string-ownership.md#snapshot-initializers-with-a-fourth-join-from-an-identity-call-p0152).
 `Console.Write(text += fourth());` and `Console.WriteLine(text += fourth());`
 release an eligible final join from up to four returned appends before
 printing the updated destination. See the

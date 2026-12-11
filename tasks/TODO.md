@@ -1165,10 +1165,15 @@ result in an owned scalar. Both modes check post-argument destination reads,
 once-only evaluation, null input, and survival of independent caller backing.
 See [P0151](passes/P0151-release-fourth-identity-append-operands.md).
 
-Broader T011 remains open. Verify P0151 publication and native CI, then audit
-a scalar snapshot initializer that appends the fourth join. Check post-argument
-destination reads, release of the original join, and independent ownership of
-the updated target and the snapshot.
+P0152 releases the original fourth join in `string snapshot = (target += joinedFourTimes(source));`.
+Both modes check post-argument target reads, once-only evaluation, null input,
+and independent target and snapshot lifetimes, including const and `for`-header
+snapshots. See [P0152](passes/P0152-release-fourth-identity-snapshot-operands.md).
+
+Broader T011 remains open. Verify P0152 publication and native CI, then audit
+direct `Console.Write` and `Console.WriteLine` calls that print an append of the
+fourth join. Check post-argument destination reads, release before the writer
+runs, and independent target and caller backing.
 Static pointer/array shape emission, class-parameter syntax and
 local/struct/nested/base receivers remain separate.
 Keep general borrowed/member/index/call/compound result lifetime and other caller
