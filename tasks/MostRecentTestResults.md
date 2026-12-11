@@ -1,5 +1,34 @@
 # Most Recent Test Results - DreamCompiler
 
+**Date:** December 11, 2026 UTC
+
+**Pass:** P0151 — release a fourth borrowed identity join after a complete append
+
+**Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.
+
+- [P0150 CI](https://github.com/Ddemon26/DreamCompiler/actions/runs/48635419166)
+  passed on Windows and Ubuntu at the verified parent SHA.
+- `zig build test` discovered **229** entries. **211 passed**, **18 skipped**,
+  and zero failed or errored (67.97s). The new fixture matched five lines.
+  All 228 prior outcomes matched P0150.
+  Report `test_results_20261210_190700_windows.json`.
+- All **158** append-focused Go subtests passed (117.812s, `-count=1`).
+  The new cases verified post-argument reads, once-only evaluation, null input,
+  and zero live allocations after ordinary and imported calls. Both checked
+  programs cross-linked for Linux.
+- Both allocation probes passed (2.204s). Each measured 161 releases and
+  zero live joins after 16 appends, down from 16 live joins on P0150.
+- The Windows Go quick protocol passed all **43** groups
+  (303.392s, `-count=1`).
+- The Windows build and Linux cross-build passed **15/15** steps each.
+  Python runner tests passed **5/5** (0.045s).
+
+See the [P0151 record](passes/P0151-release-fourth-identity-append-operands.md).
+
+---
+
+## Historical P0150 checkpoint
+
 **Date:** December 10, 2026 UTC
 
 **Pass:** P0150 — release a fourth borrowed identity join after proven Console wrappers

@@ -2209,8 +2209,10 @@ and [Go checks](../../codex/go/indexed_strings_test.go) cover 10,000 repeated
 appends, a factory argument that replaces the target, and null input.
 The module-entry case imports the factories. The
 [P0143 rule](#console-output-of-appends-with-a-third-join-from-an-identity-call-p0143)
-covers direct Console output of these appends. `for` updates and a fourth
-join retain ordinary append emission.
+covers direct Console output of these appends. `for` updates retain ordinary
+append emission, and the
+[P0151 rule](#complete-appends-with-a-fourth-join-from-an-identity-call-p0151)
+covers complete statements with a fourth join.
 See the [P0141 pass record](../../tasks/passes/P0141-release-third-identity-append-operands.md).
 
 ## Snapshot initializers with a third join from an identity call (P0142)
@@ -2378,3 +2380,21 @@ imported factories and wrappers and check ordinary emission for forwarding
 wrappers, conditional arguments, and same-named functions whose bodies
 fail the wrapper proof. See the
 [P0150 pass record](../../tasks/passes/P0150-release-fourth-identity-join-wrappers.md).
+
+## Complete appends with a fourth join from an identity call (P0151)
+
+A complete `target += joinedFourTimes(source);` statement on an owned
+scalar string uses the
+[P0146 factory proof](#scalar-initializers-that-adopt-a-fourth-join-from-an-identity-call-p0146).
+The factory releases its three intermediate joins and transfers the
+original fourth join. The statement evaluates the factory and its arguments
+once, reads the current target after evaluation, and installs the concatenation
+before releasing the fourth join. The caller retains independent backing, and
+null input contributes empty text.
+
+The [Dream fixture](../../tests/basics/memory/owned_fourth_identity_join_append.dr)
+and [Go checks](../../codex/go/indexed_strings_test.go) exercise ordinary
+and imported factories, 10,000 repeated appends, a factory argument that
+replaces the target, and null input. A `for` update, a direct Console append
+expression, and a fifth join use ordinary append emission. See the
+[P0151 pass record](../../tasks/passes/P0151-release-fourth-identity-append-operands.md).

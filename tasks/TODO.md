@@ -1160,9 +1160,15 @@ returns. Both modes check once-only evaluation, original-pointer release,
 null input, and survival of caller backing.
 See [P0150](passes/P0150-release-fourth-identity-join-wrappers.md).
 
-Broader T011 remains open. Verify P0150 publication and native CI, then audit
-a complete append of the fourth join to an owned scalar. Check post-argument
-destination reads, release after installation, and independent caller backing.
+P0151 releases the original fourth join after a complete append installs its
+result in an owned scalar. Both modes check post-argument destination reads,
+once-only evaluation, null input, and survival of independent caller backing.
+See [P0151](passes/P0151-release-fourth-identity-append-operands.md).
+
+Broader T011 remains open. Verify P0151 publication and native CI, then audit
+a scalar snapshot initializer that appends the fourth join. Check post-argument
+destination reads, release of the original join, and independent ownership of
+the updated target and the snapshot.
 Static pointer/array shape emission, class-parameter syntax and
 local/struct/nested/base receivers remain separate.
 Keep general borrowed/member/index/call/compound result lifetime and other caller

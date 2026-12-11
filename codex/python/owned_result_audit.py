@@ -102,6 +102,7 @@ P0147 adopts the fourth join in a complete assignment to an owned scalar.
 P0148 releases the fourth join after a standalone call returns.
 P0149 releases the fourth join after direct Console output.
 P0150 releases the fourth join after either proven Console wrapper returns.
+P0151 releases the fourth join after a complete scalar append installs its result.
 The real generated C, allocator and unchanged checked harness are used throughout.
 """
 
@@ -521,6 +522,38 @@ exercise();
               "__dream_string_append_owned(&result,@entry@combine(source));",
               "__dream_string_append_owned(&target,@entry@join(source));",
               "return__dream_string_append(&result,@entry@borrowed(source));"],
+    },
+    {
+        "name": "fourth_identity_parameter_join_append_operand",
+        "releases": 161, "live": 0,
+        "source": TWO_IDENTITY_JOINS + '''
+func string extend(string source) {
+    string result = "third-";
+    return (result += combine(source));
+}
+func string extendAgain(string source) {
+    string result = "fourth-";
+    return (result += extend(source));
+}
+func void exercise() {
+    string backing = "seed";
+    string missing;
+    for (int i = 0; i < 8; i++) {
+        string text = "target-";
+        text += extendAgain(backing);
+        Console.WriteLine(text);
+        string empty = "target-";
+        empty += extendAgain(missing);
+        Console.WriteLine(empty);
+        Console.WriteLine(backing);
+    }
+}
+exercise();
+''',
+        "output": "target-fourth-third-start-left-seed\ntarget-fourth-third-start-left-\nseed\n" * 8,
+        "c": [argument_release("__dream_string_append", "&text,", "@entry@extendAgain(backing)"),
+              argument_release("__dream_string_append", "&empty,", "@entry@extendAgain(missing)"),
+              "__dream_string_append_owned(&result,@entry@extend(source));"],
     },
     {
         "name": "fourth_identity_parameter_join_assignment",

@@ -47,7 +47,7 @@ func void exercise() {
     Console.WriteLine(backing);
 }
 
-// These expression contexts and the deeper factory use ordinary append emission.
+// The for update uses ordinary append emission.
 func void fallback(string source) {
     string slot = "start-";
     for (int i = 0; i < 1; slot += joinedThrice(source, 0)) { i++; }
