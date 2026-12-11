@@ -2395,8 +2395,8 @@ null input contributes empty text.
 The [Dream fixture](../../tests/basics/memory/owned_fourth_identity_join_append.dr)
 and [Go checks](../../codex/go/indexed_strings_test.go) exercise ordinary
 and imported factories, 10,000 repeated appends, a factory argument that
-replaces the target, and null input. A `for` update, a direct Console append
-expression, and a fifth join use ordinary append emission. See the
+replaces the target, and null input. A `for` update and a fifth join use
+ordinary append emission. See the
 [P0151 pass record](../../tasks/passes/P0151-release-fourth-identity-append-operands.md).
 
 ## Snapshot initializers with a fourth join from an identity call (P0152)
@@ -2417,3 +2417,21 @@ a `for` initializer, and null input. The Go checks exercise ordinary and
 imported factories. A direct borrowed result and a fifth join keep the
 ordinary copied-append path. See the
 [P0152 pass record](../../tasks/passes/P0152-release-fourth-identity-snapshot-operands.md).
+
+## Console output of appends with a fourth join from an identity call (P0153)
+
+In a complete `Console.Write(target += joinedFourTimes(source));` or
+`Console.WriteLine(target += joinedFourTimes(source));` statement, the
+[P0146 factory proof](#scalar-initializers-that-adopt-a-fourth-join-from-an-identity-call-p0146)
+qualifies the fourth join as owned. The factory and its arguments run once.
+The append reads the current owned scalar target, installs the concatenation,
+and releases the original fourth join before the writer runs. The target
+keeps the printed value and the caller retains its backing. Null input
+contributes empty text.
+
+The [Dream fixture](../../tests/basics/memory/owned_fourth_identity_join_console.dr)
+and [Go checks](../../codex/go/indexed_strings_test.go) cover both writers,
+a factory argument that replaces the target, and ordinary and imported
+factories. A direct borrowed result and a fifth join use ordinary append
+emission. See the
+[P0153 pass record](../../tasks/passes/P0153-release-fourth-identity-console-append-operands.md).

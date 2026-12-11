@@ -104,6 +104,7 @@ P0149 releases the fourth join after direct Console output.
 P0150 releases the fourth join after either proven Console wrapper returns.
 P0151 releases the fourth join after a complete scalar append installs its result.
 P0152 releases the fourth join when the append initializes a scalar snapshot.
+P0153 releases the fourth join when either Console writer prints the append.
 The real generated C, allocator and unchanged checked harness are used throughout.
 """
 
@@ -554,6 +555,40 @@ exercise();
         "output": "target-fourth-third-start-left-seed\ntarget-fourth-third-start-left-\nseed\n" * 8,
         "c": [argument_release("__dream_string_append", "&text,", "@entry@extendAgain(backing)"),
               argument_release("__dream_string_append", "&empty,", "@entry@extendAgain(missing)"),
+              "__dream_string_append_owned(&result,@entry@extend(source));"],
+    },
+    {
+        "name": "fourth_identity_parameter_join_append_console",
+        "releases": 161, "live": 0,
+        "source": TWO_IDENTITY_JOINS + '''
+func string extend(string source) {
+    string result = "third-";
+    return (result += combine(source));
+}
+func string extendAgain(string source) {
+    string result = "fourth-";
+    return (result += extend(source));
+}
+func void exercise() {
+    string backing = "seed";
+    string missing;
+    for (int i = 0; i < 8; i++) {
+        string text = "target-";
+        Console.Write(text += extendAgain(backing));
+        Console.WriteLine("|");
+        Console.WriteLine(text);
+        string empty = "target-";
+        Console.WriteLine(empty += extendAgain(missing));
+        Console.WriteLine(empty);
+        Console.WriteLine(backing);
+    }
+}
+exercise();
+''',
+        "output": ("target-fourth-third-start-left-seed|\ntarget-fourth-third-start-left-seed\n"
+                   "target-fourth-third-start-left-\ntarget-fourth-third-start-left-\nseed\n") * 8,
+        "c": ["dr_console_write(__dream_string_append_owned(&text,@entry@extendAgain(backing)));",
+              "dr_console_writeln(__dream_string_append_owned(&empty,@entry@extendAgain(missing)));",
               "__dream_string_append_owned(&result,@entry@extend(source));"],
     },
     {

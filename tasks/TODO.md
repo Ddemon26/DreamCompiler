@@ -1170,10 +1170,15 @@ Both modes check post-argument target reads, once-only evaluation, null input,
 and independent target and snapshot lifetimes, including const and `for`-header
 snapshots. See [P0152](passes/P0152-release-fourth-identity-snapshot-operands.md).
 
-Broader T011 remains open. Verify P0152 publication and native CI, then audit
-direct `Console.Write` and `Console.WriteLine` calls that print an append of the
-fourth join. Check post-argument destination reads, release before the writer
-runs, and independent target and caller backing.
+P0153 releases a proven fourth join before either direct Console writer prints
+the installed append result. Both modes cover post-argument destination reads,
+once-only evaluation, null input, and survival of the target and caller backing.
+See [P0153](passes/P0153-release-fourth-identity-console-append-operands.md).
+
+Broader T011 remains open. Verify P0153 publication and native CI, then audit
+`view(target += joinedFourTimes(source));` for proven wrappers around both
+writers, including the release before wrapper entry and survival of the target
+and caller backing.
 Static pointer/array shape emission, class-parameter syntax and
 local/struct/nested/base receivers remain separate.
 Keep general borrowed/member/index/call/compound result lifetime and other caller

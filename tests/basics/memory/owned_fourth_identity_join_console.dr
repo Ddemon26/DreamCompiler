@@ -1,0 +1,64 @@
+// Expected: start-fourth-third-outer-left-seed|
+// Expected: start-fourth-third-outer-left-seed!
+// Expected: newfourth-third-outer-left-new
+// Expected: 1
+// Expected: newfourth-third-outer-left-new
+// Expected: [fourth-third-outer-left-]
+// Expected: seed
+
+func string borrowed(string source) { return source; }
+
+func string joined(string source, int effect) {
+    string result = "left-";
+    return (result += borrowed(source));
+}
+
+func string joinedTwice(string source, int effect) {
+    string target = "outer-";
+    return (target += joined(source, effect));
+}
+
+func string joinedThrice(string source, int effect) {
+    string target = "third-";
+    return (target += joinedTwice(source, effect));
+}
+
+func string joinedFourTimes(string source, int effect) {
+    string target = "fourth-";
+    return (target += joinedThrice(source, effect));
+}
+
+func string joinedFiveTimes(string source) {
+    string target = "fifth-";
+    return (target += joinedFourTimes(source, 0));
+}
+
+func void exercise() {
+    string backing = "seed";
+    string target = "start-";
+    Console.Write(target += joinedFourTimes(backing, 0));
+    Console.WriteLine("|");
+    target += "!";
+    Console.WriteLine(target);
+
+    string changed = "old";
+    int count = 0;
+    if (true) Console.WriteLine(changed += joinedFourTimes((changed = "new"), count++));
+    Console.WriteLine(count);
+    Console.WriteLine(changed);
+
+    string empty;
+    string absent;
+    Console.Write("[");
+    Console.Write(empty += joinedFourTimes(absent, 0));
+    Console.WriteLine("]");
+    Console.WriteLine(backing);
+}
+
+func void fallback(string source) {
+    string slot = "start-";
+    Console.Write(slot += borrowed(source));
+    Console.WriteLine(slot += joinedFiveTimes(source));
+}
+
+exercise();
