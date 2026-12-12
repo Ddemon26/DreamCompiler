@@ -926,11 +926,36 @@ func TestCompiler_AppendedStrings(t *testing.T) {
 			`{constchar*__dream_return_0=__dream_string_append_owned(&target,@module@joinedThrice(__dream_string_assign(&target,"new"),@module@mark()));dr_release(spare);return__dream_return_0;}`,
 			`{constchar*__dream_return_0=__dream_string_append_owned(&target,@module@joinedThrice(spare,0));dr_release(spare);return__dream_return_0;}`,
 			`return__dream_string_append_owned(&target,@module@joinedThrice(suffix,0));`,
-			`return__dream_string_append(&slot,@module@joinedFourTimes(source));`,
+			`return__dream_string_append_owned(&slot,@module@joinedFourTimes(source));`,
 			`snapshot=dream_string_copy(@module@combine(backing,0));`,
 			ownedArgumentBlock("@module@combineEmpty(absent)", "dr_console_write", "dreamOwnedArgument0"),
 			`dr_console_writeln(backing);dr_release(absent);dr_release(snapshot);dr_release(backing);`,
 		}, "start-third-outer-left-seed\nstart-third-outer-left-seed!\nonce\nnewthird-outer-left-new\n[third-outer-left-]\nseed\n", 2, withReturnImports)
+	})
+
+	t.Run("fourth_borrowed_identity_join_return", func(t *testing.T) {
+		withImports := func(program string) (string, string) {
+			factories, entry, _ := strings.Cut(program, "func int mark()")
+			entry = strings.NewReplacer("joinedFourTimes(", "labels.joinedFourTimes(",
+				"joinedFiveTimes(", "labels.joinedFiveTimes(").Replace(entry)
+			return "import labels;\nfunc int mark()" + entry,
+				"module labels;\n" + strings.ReplaceAll(factories, "\nfunc string ", "\nexport func string ")
+		}
+		// The three returns release ten, eleven, and eight allocations.
+		// Caller cleanup and replacement release three more. The three
+		// returned fifth joins reach shutdown.
+		checkStorageOwnershipWithModule(t, "owned_fourth_identity_join_return.dr", 32, []string{
+			`char*joined=__dream_string_append(slot,text);dr_release((void*)text);returnjoined;`,
+			`return__dream_string_append(&result,@module@borrowed(source));`,
+			`{constchar*__dream_return_0=__dream_string_append_owned(&target,@module@joinedFourTimes(__dream_string_assign(&target,"new"),@entry@mark()));dr_release(spare);return__dream_return_0;}`,
+			`{constchar*__dream_return_0=__dream_string_append_owned(&target,@module@joinedFourTimes(spare,0));dr_release(spare);return__dream_return_0;}`,
+			`return__dream_string_append_owned(&target,@module@joinedFourTimes(suffix,0));`,
+			`return__dream_string_append_owned(&target,@module@joinedFourTimes(source,0));`,
+			`return__dream_string_append(&slot,@module@joinedFiveTimes(source));`,
+			`snapshot=dream_string_copy(@entry@combine(backing,0));`,
+			`dr_console_write(@entry@combineEmpty(absent));`,
+			`dr_console_writeln(backing);dr_release(absent);dr_release(snapshot);dr_release(backing);`,
+		}, "start-fourth-third-outer-left-seed\nstart-fourth-third-outer-left-seed!\nonce\nnewfourth-third-outer-left-new\n[fourth-third-outer-left-]\nseed\n", 3, withImports)
 	})
 
 	t.Run("nested_join_operand", func(t *testing.T) {

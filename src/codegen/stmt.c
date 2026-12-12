@@ -785,7 +785,6 @@ static int is_string_identity_function(const Node *fn) {
 }
 
 enum {
-  BORROWED_APPEND_WITH_TWO_ENCLOSING_JOINS = 2,
   BORROWED_APPEND_WITH_THREE_ENCLOSING_JOINS = 3,
 };
 
@@ -1197,7 +1196,7 @@ void cg_emit_stmt(CGCtx *ctx, COut *b, Node *n, const char *src_file) {
       const VarBinding *destination = owned_string_result(ctx, slot);
       if (destination) {
         Node *operand = expr->as.bin.rhs;
-        if (proves_string_call_result(ctx, operand, BORROWED_APPEND_WITH_TWO_ENCLOSING_JOINS)) {
+        if (proves_string_call_result(ctx, operand, BORROWED_APPEND_WITH_THREE_ENCLOSING_JOINS)) {
           consuming_slot = slot;
           append_result = destination;
         } else if (is_scoped_string_append_operand(ctx, operand)) {

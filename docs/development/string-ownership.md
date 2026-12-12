@@ -2453,3 +2453,20 @@ ordinary and imported calls, a factory argument that replaces the target,
 and null input. Direct borrowed results, fifth joins, and wrappers with
 additional statements use ordinary append emission. See the
 [P0154 pass record](../../tasks/passes/P0154-release-fourth-identity-wrapper-append-operands.md).
+
+## Direct append returns with a fourth join from an identity call (P0155)
+
+A synchronous string function outside exception regions can return
+`(target += joinedFourTimes(source))` from an owned scalar local. The
+[P0146 factory proof](#scalar-initializers-that-adopt-a-fourth-join-from-an-identity-call-p0146)
+qualifies the operand. The factory and its arguments run once, and the append
+reads the target after argument evaluation. It installs the concatenation and
+releases the fourth join before return cleanup releases other eligible locals.
+The caller receives the installed concatenation and retains its original backing.
+
+The [Dream fixture](../../tests/basics/memory/owned_fourth_identity_join_return.dr)
+and [Go checks](../../codex/go/indexed_strings_test.go) cover ordinary and
+imported factories, an argument that replaces the target, an owned local used
+as the source, and null input. An already-built fifth join remains outside
+the factory proof for subsequent consumers. See the
+[P0155 pass record](../../tasks/passes/P0155-release-fourth-identity-joins-in-append-returns.md).

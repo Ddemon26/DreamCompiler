@@ -1181,9 +1181,16 @@ post-argument reads, once-only evaluation, null input, and survival of the
 target and caller backing.
 See [P0154](passes/P0154-release-fourth-identity-wrapper-append-operands.md).
 
-Broader T011 remains open. Verify P0154 publication and native CI, then audit
-`return (target += joinedFourTimes(source));` for local cleanup, transfer of
-the final concatenation, and survival of any backing borrowed by the factory.
+P0155 releases a fourth borrowed identity join in a direct append return before
+local cleanup. Both modes cover post-argument reads, transfer of the installed
+concatenation, and survival of the caller backing. Repeated probes leave only
+the returned fifth joins live.
+See [P0155](passes/P0155-release-fourth-identity-joins-in-append-returns.md).
+
+Broader T011 remains open. Verify P0155 publication and native CI, then audit
+a direct append return whose operand selects between two proven fourth-join
+factories with `?:`. Measure which branch runs and whether its join and the
+other owned locals are released before the concatenation reaches the caller.
 Static pointer/array shape emission, class-parameter syntax and
 local/struct/nested/base receivers remain separate.
 Keep general borrowed/member/index/call/compound result lifetime and other caller

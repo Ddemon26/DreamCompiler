@@ -105,6 +105,8 @@ P0150 releases the fourth join after either proven Console wrapper returns.
 P0151 releases the fourth join after a complete scalar append installs its result.
 P0152 releases the fourth join when the append initializes a scalar snapshot.
 P0153 releases the fourth join when either Console writer prints the append.
+P0154 releases the fourth join before either proven Console wrapper receives the append.
+P0155 releases the fourth join in a directly returned append.
 The real generated C, allocator and unchanged checked harness are used throughout.
 """
 
@@ -165,6 +167,39 @@ func string combine(string source) {
 
 
 CASES = [
+    {
+        "name": "fourth_identity_parameter_join_append_return",
+        "releases": 161, "live": 16,
+        "source": TWO_IDENTITY_JOINS + '''
+func string extend(string source) {
+    string result = "third-";
+    return (result += combine(source));
+}
+func string fourth(string source) {
+    string result = "fourth-";
+    return (result += extend(source));
+}
+func string finish(string source) {
+    string destination = "outer-";
+    string spare = source;
+    return (destination += fourth(spare));
+}
+func void exercise() {
+    string backing = "seed";
+    for (int i = 0; i < 16; i++) {
+        Console.WriteLine(finish(backing));
+    }
+    Console.WriteLine(backing);
+}
+exercise();
+''',
+        "output": "outer-fourth-third-start-left-seed\n" * 16 + "seed\n",
+        "c": ["{constchar*__dream_return_0=__dream_string_append_owned(&destination,@entry@fourth(spare));"
+              "dr_release(spare);return__dream_return_0;}",
+              "return__dream_string_append_owned(&result,@entry@extend(source));",
+              "return__dream_string_append(&result,@entry@borrowed(source));",
+              "dr_console_writeln(@entry@finish(backing));"],
+    },
     {
         "name": "third_identity_parameter_join_append_return",
         "releases": 129, "live": 16,

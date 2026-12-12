@@ -1,0 +1,72 @@
+// Expected: start-fourth-third-outer-left-seed
+// Expected: start-fourth-third-outer-left-seed!
+// Expected: once
+// Expected: newfourth-third-outer-left-new
+// Expected: [fourth-third-outer-left-]
+// Expected: seed
+
+func string borrowed(string source) { return source; }
+
+func string joined(string source, int effect) {
+    string result = "left-";
+    return (result += borrowed(source));
+}
+
+func string joinedTwice(string source, int effect) {
+    string target = "outer-";
+    return (target += joined(source, effect));
+}
+
+func string joinedThrice(string source, int effect) {
+    string target = "third-";
+    return (target += joinedTwice(source, effect));
+}
+
+func string joinedFourTimes(string source, int effect) {
+    string target = "fourth-";
+    return (target += joinedThrice(source, effect));
+}
+
+func string joinedFiveTimes(string source) {
+    string target = "fifth-";
+    return (target += joinedFourTimes(source, 0));
+}
+
+func int mark() {
+    Console.WriteLine("once");
+    return 0;
+}
+
+func string combine(string suffix, bool replace) {
+    string target = "start-";
+    string spare = suffix;
+    if (replace) return (target += joinedFourTimes((target = "new"), mark()));
+    return (target += joinedFourTimes(spare, 0));
+}
+
+func string combineEmpty(string suffix) {
+    string target;
+    return (target += joinedFourTimes(suffix, 0));
+}
+
+func string fallback(string source) {
+    string slot = "start-";
+    return (slot += joinedFiveTimes(source));
+}
+
+func void exercise() {
+    string backing = "seed";
+    string snapshot = combine(backing, false);
+    Console.WriteLine(snapshot);
+    snapshot += "!";
+    Console.WriteLine(snapshot);
+    Console.WriteLine(combine(backing, true));
+
+    string absent;
+    Console.Write("[");
+    Console.Write(combineEmpty(absent));
+    Console.WriteLine("]");
+    Console.WriteLine(backing);
+}
+
+exercise();

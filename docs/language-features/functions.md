@@ -334,6 +334,11 @@ proven third join over a borrowed identity call, the append releases that join
 after installing the concatenation. Return cleanup releases other eligible
 locals and keeps the concatenation alive for the caller. See the
 [third-join return rule](../development/string-ownership.md#direct-append-returns-with-a-third-join-from-an-identity-call-p0145).
+The same return rule covers a proven fourth join in
+`return (target += joinedFourTimes(source));`. The append reads the target after
+the factory arguments run. It releases the fourth join before other local
+cleanup, and the caller receives the concatenation. See the
+[fourth-join return rule](../development/string-ownership.md#direct-append-returns-with-a-fourth-join-from-an-identity-call-p0155).
 
 In `return (text += source);`, a synchronous string function outside exception
 regions can append an unchanged borrowed string parameter to an owned scalar
