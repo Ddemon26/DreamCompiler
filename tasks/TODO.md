@@ -1187,10 +1187,16 @@ concatenation, and survival of the caller backing. Repeated probes leave only
 the returned fifth joins live.
 See [P0155](passes/P0155-release-fourth-identity-joins-in-append-returns.md).
 
-Broader T011 remains open. Verify P0155 publication and native CI, then audit
-a direct append return whose operand selects between two proven fourth-join
-factories with `?:`. Measure which branch runs and whether its join and the
-other owned locals are released before the concatenation reaches the caller.
+P0156 releases the selected fourth join in a direct append return when both
+branches of a single conditional are proven factory calls. Both modes check
+selected-branch evaluation, post-argument reads, cleanup, and transfer of the
+installed concatenation.
+See [P0156](passes/P0156-release-conditional-append-return-operands.md).
+
+Broader T011 remains open. Verify P0156 publication and native CI, then audit
+a direct append return whose operand selects between a proven owned fourth
+join and a proven borrowed identity result. Check that only the owned branch
+releases the operand and that the caller's original backing remains live.
 Static pointer/array shape emission, class-parameter syntax and
 local/struct/nested/base receivers remain separate.
 Keep general borrowed/member/index/call/compound result lifetime and other caller

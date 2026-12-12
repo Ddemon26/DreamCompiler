@@ -894,6 +894,16 @@ static int is_scoped_string_append_operand(CGCtx *ctx, Node *expr) {
          borrows_named_string_argument(ctx, expr);
 }
 
+static int proves_owned_return_append_operand(CGCtx *ctx, Node *operand) {
+  const int depth = BORROWED_APPEND_WITH_THREE_ENCLOSING_JOINS;
+  if (operand->kind == ND_COND) {
+    // The append helper releases the selected value unconditionally.
+    return proves_string_call_result(ctx, operand->as.cond.then_expr, depth) &&
+           proves_string_call_result(ctx, operand->as.cond.else_expr, depth);
+  }
+  return proves_string_call_result(ctx, operand, depth);
+}
+
 static void emit_owned_factory_append(CGCtx *ctx, COut *b, Node *slot, Node *operand) {
   c_out_write(b, "__dream_string_append_owned(&");
   cg_emit_expr(ctx, b, slot);
@@ -1196,7 +1206,7 @@ void cg_emit_stmt(CGCtx *ctx, COut *b, Node *n, const char *src_file) {
       const VarBinding *destination = owned_string_result(ctx, slot);
       if (destination) {
         Node *operand = expr->as.bin.rhs;
-        if (proves_string_call_result(ctx, operand, BORROWED_APPEND_WITH_THREE_ENCLOSING_JOINS)) {
+        if (proves_owned_return_append_operand(ctx, operand)) {
           consuming_slot = slot;
           append_result = destination;
         } else if (is_scoped_string_append_operand(ctx, operand)) {

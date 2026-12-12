@@ -2470,3 +2470,23 @@ imported factories, an argument that replaces the target, an owned local used
 as the source, and null input. An already-built fifth join remains outside
 the factory proof for subsequent consumers. See the
 [P0155 pass record](../../tasks/passes/P0155-release-fourth-identity-joins-in-append-returns.md).
+
+## Direct append returns with a conditional factory operand (P0156)
+
+A synchronous string function outside exception regions can return
+`(target += (test ? first(source) : second(source)))` from an owned scalar
+local when both calls meet the
+[factory proof](#scalar-initializers-that-adopt-a-fourth-join-from-an-identity-call-p0146).
+The condition runs once and only the selected factory and its arguments run.
+The append reads the target after those effects, installs the concatenation,
+and releases the selected join before any other eligible locals are freed.
+The installed value reaches the caller.
+
+The [Dream fixture](../../tests/basics/memory/owned_conditional_fourth_identity_join_return.dr)
+and [Go checks](../../codex/go/indexed_strings_test.go) exercise both branches
+with ordinary and imported factories. They cover changing the target from a
+factory argument, reading a local that return cleanup frees, null input, and
+the caller's use of both the concatenation and original string. A conditional
+with a borrowed or other unproven branch uses ordinary append emission. This
+proof applies to a single conditional with direct factory calls in both branches.
+See the [P0156 pass record](../../tasks/passes/P0156-release-conditional-append-return-operands.md).

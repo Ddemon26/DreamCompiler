@@ -340,6 +340,10 @@ the factory arguments run. It releases the fourth join before other local
 cleanup, and the caller receives the concatenation. See the
 [fourth-join return rule](../development/string-ownership.md#direct-append-returns-with-a-fourth-join-from-an-identity-call-p0155).
 
+The operand can also select between two proven factory calls using `?:`.
+Only the selected call runs, and its result is released before return cleanup.
+See the [conditional factory rule](../development/string-ownership.md#direct-append-returns-with-a-conditional-factory-operand-p0156).
+
 In `return (text += source);`, a synchronous string function outside exception
 regions can append an unchanged borrowed string parameter to an owned scalar
 string local. It releases the other visible owned scalar string locals after

@@ -958,6 +958,27 @@ func TestCompiler_AppendedStrings(t *testing.T) {
 		}, "start-fourth-third-outer-left-seed\nstart-fourth-third-outer-left-seed!\nonce\nnewfourth-third-outer-left-new\n[fourth-third-outer-left-]\nseed\n", 3, withImports)
 	})
 
+	t.Run("conditional_fourth_borrowed_identity_join_return", func(t *testing.T) {
+		withImports := func(program string) (string, string) {
+			factories, entry, _ := strings.Cut(program, "func bool choose(")
+			entry = strings.NewReplacer("joinedFourth(", "labels.joinedFourth(",
+				"joinedRight(", "labels.joinedRight(", "borrowed(", "labels.borrowed(").Replace(entry)
+			return "import labels;\nfunc bool choose(" + entry,
+				"module labels;\n" + strings.ReplaceAll(factories, "\nfunc string ", "\nexport func string ")
+		}
+		// The four returns release ten, eleven, eight, and one allocation.
+		// Caller cleanup and replacement release another three. All four
+		// returned concatenations reach shutdown.
+		checkStorageOwnershipWithModule(t, "owned_conditional_fourth_identity_join_return.dr", 33, []string{
+			`{constchar*__dream_return_0=__dream_string_append_owned(&target,(@entry@choose(replace)?@module@joinedFourth(__dream_string_assign(&target,"new-"),@entry@mark("left")):@module@joinedRight(spare,@entry@mark("right"))));dr_release(spare);return__dream_return_0;}`,
+			`return__dream_string_append_owned(&target,(first?@module@joinedFourth(suffix,0):@module@joinedRight(suffix,0)));`,
+			`return__dream_string_append(&slot,(first?@module@joinedFourth(source,0):@module@borrowed(source)));`,
+			`snapshot=dream_string_copy(@entry@combine(backing,0));`,
+			`dr_console_writeln(backing);dr_release(absent);dr_release(snapshot);dr_release(backing);`,
+		}, "choose\nright\nstart-right-third-outer-left-seed\nstart-right-third-outer-left-seed!\n"+
+			"choose\nleft\nnew-fourth-third-outer-left-new-\n[right-third-outer-left-]\nfallback-seed\nseed\n", 4, withImports)
+	})
+
 	t.Run("nested_join_operand", func(t *testing.T) {
 		// Seven releases per append, plus one for the argument's replacement
 		// and one for the borrowed self-append.

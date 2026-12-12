@@ -1,0 +1,82 @@
+// Expected: choose
+// Expected: right
+// Expected: start-right-third-outer-left-seed
+// Expected: start-right-third-outer-left-seed!
+// Expected: choose
+// Expected: left
+// Expected: new-fourth-third-outer-left-new-
+// Expected: [right-third-outer-left-]
+// Expected: fallback-seed
+// Expected: seed
+
+func string borrowed(string source) { return source; }
+
+func string joined(string source, int effect) {
+    string target = "left-";
+    return (target += borrowed(source));
+}
+
+func string joinedTwice(string source, int effect) {
+    string target = "outer-";
+    return (target += joined(source, effect));
+}
+
+func string joinedThrice(string source, int effect) {
+    string target = "third-";
+    return (target += joinedTwice(source, effect));
+}
+
+func string joinedFourth(string source, int effect) {
+    string target = "fourth-";
+    return (target += joinedThrice(source, effect));
+}
+
+func string joinedRight(string source, int effect) {
+    string target = "right-";
+    return (target += joinedThrice(source, effect));
+}
+
+func bool choose(bool replace) {
+    Console.WriteLine("choose");
+    return replace;
+}
+
+func int mark(string branch) {
+    Console.WriteLine(branch);
+    return 0;
+}
+
+func string combine(string suffix, bool replace) {
+    string target = "start-";
+    string spare = suffix;
+    return (target += (choose(replace) ?
+        joinedFourth((target = "new-"), mark("left")) : joinedRight(spare, mark("right"))));
+}
+
+func string combineEmpty(string suffix, bool first) {
+    string target;
+    return (target += (first ? joinedFourth(suffix, 0) : joinedRight(suffix, 0)));
+}
+
+func string fallback(string source, bool first) {
+    string slot = "fallback-";
+    return (slot += (first ? joinedFourth(source, 0) : borrowed(source)));
+}
+
+func void exercise() {
+    string backing = "seed";
+    string snapshot = combine(backing, false);
+    Console.WriteLine(snapshot);
+    snapshot += "!";
+    Console.WriteLine(snapshot);
+    Console.WriteLine(combine(backing, true));
+
+    string absent;
+    Console.Write("[");
+    Console.Write(combineEmpty(absent, false));
+    Console.WriteLine("]");
+    Console.WriteLine(fallback(backing, false));
+    Console.WriteLine(backing);
+}
+
+exercise();
