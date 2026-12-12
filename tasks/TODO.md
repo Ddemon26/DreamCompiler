@@ -1193,10 +1193,15 @@ selected-branch evaluation, post-argument reads, cleanup, and transfer of the
 installed concatenation.
 See [P0156](passes/P0156-release-conditional-append-return-operands.md).
 
-Broader T011 remains open. Verify P0156 publication and native CI, then audit
-a direct append return whose operand selects between a proven owned fourth
-join and a proven borrowed identity result. Check that only the owned branch
-releases the operand and that the caller's original backing remains live.
+P0157 extends direct append returns to a single conditional with a proven factory
+branch and a proven identity call on named string storage. Both branch orders
+are checked. The factory branch transfers its join to the append for release,
+and both branches transfer the installed concatenation to the caller.
+See [P0157](passes/P0157-release-mixed-conditional-append-return-operands.md).
+
+Broader T011 remains open. Verify P0157 publication and native CI, then audit a
+direct append return with two levels of conditional selection among proven factory
+and identity calls. Check selected-branch evaluation, release, and result transfer.
 Static pointer/array shape emission, class-parameter syntax and
 local/struct/nested/base receivers remain separate.
 Keep general borrowed/member/index/call/compound result lifetime and other caller

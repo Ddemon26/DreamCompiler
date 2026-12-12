@@ -2,6 +2,35 @@
 
 **Date:** December 12, 2026 UTC
 
+**Pass:** P0157 — release a selected factory join paired with a borrowed identity result
+
+**Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.
+
+- [P0156 CI](https://github.com/Ddemon26/DreamCompiler/actions/runs/48950459868)
+  passed on Windows and Ubuntu at the verified parent SHA.
+- `zig build test` discovered **235** entries. **217 passed**, **18 skipped**,
+  and zero failed or errored (74.24s). The new fixture matched ten lines.
+  All 234 prior outcomes matched P0156.
+  Report `test_results_20261212_071626_windows.json`.
+- Four focused Go groups passed in both modes (10.310s, `-count=1`).
+  The new checked programs each recorded 27 releases and five returned strings
+  live before shutdown. Both programs cross-linked for Linux.
+- Four allocation probes passed (4.548s). Both mixed-operand probes recorded
+  97 releases and only the 16 returned strings live, down from 40 live
+  allocations at P0156. Both factory-only probes matched their P0156 results.
+- The Windows Go quick protocol passed all **43** groups, including
+  **176** append subtests (245.750s, `-count=1`).
+- The Windows build and Linux cross-build passed **15/15** steps each.
+  Python runner tests passed **5/5** (0.046s).
+
+See the [P0157 record](passes/P0157-release-mixed-conditional-append-return-operands.md).
+
+---
+
+## Historical P0156 checkpoint
+
+**Date:** December 12, 2026 UTC
+
 **Pass:** P0156 — release the selected factory join in a direct append return
 
 **Platform/toolchain:** Windows with Zig 0.17.1 and re2c 3.0.

@@ -158,8 +158,9 @@
 | [P0154](P0154-release-fourth-identity-wrapper-append-operands.md) | 2026-12-11 | Release the fourth join over a borrowed identity call before a Console wrapper receives an append | `Pass-ID: P0154` |
 | [P0155](P0155-release-fourth-identity-joins-in-append-returns.md) | 2026-12-12 | Release the fourth join over a borrowed identity call in a direct append return | `Pass-ID: P0155` |
 | [P0156](P0156-release-conditional-append-return-operands.md) | 2026-12-12 | Release the selected fourth join in a direct append return with a conditional operand | `Pass-ID: P0156` |
+| [P0157](P0157-release-mixed-conditional-append-return-operands.md) | 2026-12-12 | Release a selected fourth join paired with a borrowed identity result in a direct append return | `Pass-ID: P0157` |
 
-**Verify P0156 publication and native CI, then audit append returns that select between an owned factory result and a borrowed result.**
+**Verify P0157 publication and native CI, then audit nested conditional selections in direct append returns.**
 Verify current git history and delivery before allocating another ID.
 Allocate monotonically, never reuse a committed ID, and record a blocked attempt
 without presenting it as a delivered pass. A run that only reports a blocker need not

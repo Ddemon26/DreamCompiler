@@ -2486,7 +2486,29 @@ The [Dream fixture](../../tests/basics/memory/owned_conditional_fourth_identity_
 and [Go checks](../../codex/go/indexed_strings_test.go) exercise both branches
 with ordinary and imported factories. They cover changing the target from a
 factory argument, reading a local that return cleanup frees, null input, and
-the caller's use of both the concatenation and original string. A conditional
-with a borrowed or other unproven branch uses ordinary append emission. This
-proof applies to a single conditional with direct factory calls in both branches.
+the caller's use of both the concatenation and original string. This proof
+applies to a single conditional with direct factory calls in both branches.
 See the [P0156 pass record](../../tasks/passes/P0156-release-conditional-append-return-operands.md).
+
+## Direct append returns with a mixed conditional operand (P0157)
+
+A synchronous string function outside exception regions can return
+`(target += (test ? factory(source) : identity(backing)))` from an owned scalar
+local. The branches can appear in either order. One branch must be a direct
+proven factory call and the other a direct proven identity call on an owned
+scalar local or unchanged string parameter.
+
+The condition runs once and selects both the operand and its append helper.
+The factory branch releases its transferred operand after installing the
+concatenation. The identity branch reads borrowed storage, including the old
+target when it borrows from that slot. Both append helpers read the target after
+the selected call and its arguments run. Return cleanup releases other eligible
+locals, and the caller receives the installed concatenation and retains its
+original backing.
+
+The [Dream fixture](../../tests/basics/memory/owned_mixed_fourth_identity_join_return.dr)
+and [Go checks](../../codex/go/indexed_strings_test.go) exercise both branch orders,
+ordinary and imported calls, target replacement and aliasing, null input, and
+an unproven call that keeps ordinary append emission. The mixed proof covers a
+single conditional. See the
+[P0157 pass record](../../tasks/passes/P0157-release-mixed-conditional-append-return-operands.md).

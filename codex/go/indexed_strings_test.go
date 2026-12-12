@@ -972,11 +972,31 @@ func TestCompiler_AppendedStrings(t *testing.T) {
 		checkStorageOwnershipWithModule(t, "owned_conditional_fourth_identity_join_return.dr", 33, []string{
 			`{constchar*__dream_return_0=__dream_string_append_owned(&target,(@entry@choose(replace)?@module@joinedFourth(__dream_string_assign(&target,"new-"),@entry@mark("left")):@module@joinedRight(spare,@entry@mark("right"))));dr_release(spare);return__dream_return_0;}`,
 			`return__dream_string_append_owned(&target,(first?@module@joinedFourth(suffix,0):@module@joinedRight(suffix,0)));`,
-			`return__dream_string_append(&slot,(first?@module@joinedFourth(source,0):@module@borrowed(source)));`,
+			`return(first?__dream_string_append_owned(&slot,@module@joinedFourth(source,0)):__dream_string_append(&slot,@module@borrowed(source)));`,
 			`snapshot=dream_string_copy(@entry@combine(backing,0));`,
 			`dr_console_writeln(backing);dr_release(absent);dr_release(snapshot);dr_release(backing);`,
 		}, "choose\nright\nstart-right-third-outer-left-seed\nstart-right-third-outer-left-seed!\n"+
 			"choose\nleft\nnew-fourth-third-outer-left-new-\n[right-third-outer-left-]\nfallback-seed\nseed\n", 4, withImports)
+	})
+
+	t.Run("mixed_fourth_borrowed_identity_join_return", func(t *testing.T) {
+		withImports := func(program string) (string, string) {
+			factories, entry, _ := strings.Cut(program, "func bool choose(")
+			entry = strings.NewReplacer("joinedFourth(", "labels.joinedFourth(",
+				"borrowed(", "labels.borrowed(", "unproven(", "labels.unproven(").Replace(entry)
+			return "import labels;\nfunc bool choose(" + entry,
+				"module labels;\n" + strings.ReplaceAll(factories, "\nfunc string ", "\nexport func string ")
+		}
+		// The returns release two, eleven, one, nine, and one allocation.
+		// Caller replacement and cleanup release three more.
+		checkStorageOwnershipWithModule(t, "owned_mixed_fourth_identity_join_return.dr", 27, []string{
+			`{constchar*__dream_return_0=(@entry@choose(first)?__dream_string_append_owned(&target,@module@joinedFourth(__dream_string_assign(&target,"new-"),@entry@mark())):__dream_string_append(&target,@module@borrowed(spare)));dr_release(spare);return__dream_return_0;}`,
+			`return(first?__dream_string_append(&target,@module@borrowed(target)):__dream_string_append_owned(&target,@module@joinedFourth(suffix,0)));`,
+			`return__dream_string_append(&target,(first?@module@joinedFourth(suffix,0):@module@unproven(suffix,first)));`,
+			`snapshot=dream_string_copy(@entry@combine(backing,0));`,
+			`dr_console_writeln(backing);dr_release(absent);dr_release(snapshot);dr_release(backing);`,
+		}, "choose\nstart-seed\nstart-seed!\nchoose\nfactory\nnew-fourth-third-outer-left-new-\n"+
+			"again-again-\nagain-fourth-third-outer-left-\nfallback-seed\nseed\n", 5, withImports)
 	})
 
 	t.Run("nested_join_operand", func(t *testing.T) {

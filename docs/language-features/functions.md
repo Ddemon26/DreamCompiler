@@ -344,6 +344,12 @@ The operand can also select between two proven factory calls using `?:`.
 Only the selected call runs, and its result is released before return cleanup.
 See the [conditional factory rule](../development/string-ownership.md#direct-append-returns-with-a-conditional-factory-operand-p0156).
 
+A returned append can also select between a proven factory and an identity
+call that borrows a named string. The append releases the operand when the
+factory branch runs. With the borrowed branch, cleanup follows the rules for
+the backing local or parameter. See the
+[mixed conditional rule](../development/string-ownership.md#direct-append-returns-with-a-mixed-conditional-operand-p0157).
+
 In `return (text += source);`, a synchronous string function outside exception
 regions can append an unchanged borrowed string parameter to an owned scalar
 string local. It releases the other visible owned scalar string locals after

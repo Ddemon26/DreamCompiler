@@ -894,29 +894,53 @@ static int is_scoped_string_append_operand(CGCtx *ctx, Node *expr) {
          borrows_named_string_argument(ctx, expr);
 }
 
-static int proves_owned_return_append_operand(CGCtx *ctx, Node *operand) {
+// Return the operand if it is always owned, or the single owned branch of a
+// conditional whose other branch is an identity call borrowing named storage.
+static Node *owned_return_append_operand(CGCtx *ctx, Node *operand) {
   const int depth = BORROWED_APPEND_WITH_THREE_ENCLOSING_JOINS;
-  if (operand->kind == ND_COND) {
-    // The append helper releases the selected value unconditionally.
-    return proves_string_call_result(ctx, operand->as.cond.then_expr, depth) &&
-           proves_string_call_result(ctx, operand->as.cond.else_expr, depth);
-  }
-  return proves_string_call_result(ctx, operand, depth);
+  if (operand->kind != ND_COND)
+    return proves_string_call_result(ctx, operand, depth) ? operand : NULL;
+
+  Node *then_expr = operand->as.cond.then_expr;
+  Node *else_expr = operand->as.cond.else_expr;
+  int owns_then = proves_string_call_result(ctx, then_expr, depth);
+  int owns_else = proves_string_call_result(ctx, else_expr, depth);
+  if (owns_then && owns_else) return operand;
+  if (owns_then && borrows_named_string_argument(ctx, else_expr)) return then_expr;
+  if (owns_else && borrows_named_string_argument(ctx, then_expr)) return else_expr;
+  return NULL;
 }
 
-static void emit_owned_factory_append(CGCtx *ctx, COut *b, Node *slot, Node *operand) {
-  c_out_write(b, "__dream_string_append_owned(&");
+static void emit_string_append(CGCtx *ctx, COut *b, Node *slot, Node *operand,
+                               int consumes_operand) {
+  c_out_write(b, consumes_operand ? "__dream_string_append_owned(&" : "__dream_string_append(&");
   cg_emit_expr(ctx, b, slot);
   c_out_write(b, ", ");
   cg_emit_expr(ctx, b, operand);
   c_out_write(b, ")");
 }
 
-static void emit_return_value(CGCtx *ctx, COut *b, Node *expr, Node *append_slot) {
-  if (append_slot)
-    emit_owned_factory_append(ctx, b, append_slot, expr->as.bin.rhs);
-  else
+static void emit_return_value(CGCtx *ctx, COut *b, Node *expr, Node *owned_operand) {
+  if (!owned_operand) {
     cg_emit_expr(ctx, b, expr);
+    return;
+  }
+  Node *slot = expr->as.bin.lhs, *operand = expr->as.bin.rhs;
+  if (owned_operand == operand) {
+    emit_string_append(ctx, b, slot, operand, 1);
+    return;
+  }
+
+  // Select the helper with the same conditional that evaluates the operand.
+  // Both helpers read the destination after the selected argument is ready.
+  Node *then_expr = operand->as.cond.then_expr, *else_expr = operand->as.cond.else_expr;
+  c_out_write(b, "(");
+  cg_emit_expr(ctx, b, operand->as.cond.cond);
+  c_out_write(b, " ? ");
+  emit_string_append(ctx, b, slot, then_expr, owned_operand == then_expr);
+  c_out_write(b, " : ");
+  emit_string_append(ctx, b, slot, else_expr, owned_operand == else_expr);
+  c_out_write(b, ")");
 }
 
 static Node *console_wrapper_argument(CGCtx *ctx, Node *call) {
@@ -1083,7 +1107,7 @@ void cg_emit_stmt(CGCtx *ctx, COut *b, Node *n, const char *src_file) {
             ? owned_factory_append_slot(ctx, init, BORROWED_APPEND_WITH_THREE_ENCLOSING_JOINS) : NULL;
         if (copy_string) c_out_write(b, "dream_string_copy(");
         if (append_slot) {
-          emit_owned_factory_append(ctx, b, append_slot, init->as.bin.rhs);
+          emit_string_append(ctx, b, append_slot, init->as.bin.rhs, 1);
         } else {
           cg_emit_value_as(ctx, b, n->as.var_decl.type_name, init);
         }
@@ -1198,7 +1222,7 @@ void cg_emit_stmt(CGCtx *ctx, COut *b, Node *n, const char *src_file) {
     break;
   case ND_RETURN: {
     Node *expr = n->as.ret.expr;
-    Node *consuming_slot = NULL;
+    Node *owned_operand = NULL;
     const VarBinding *append_result = NULL;
     if (ctx->is_sync_function && ctx->ret_type == TK_KW_STRING &&
         ctx->exception_depth == 0) {
@@ -1206,10 +1230,8 @@ void cg_emit_stmt(CGCtx *ctx, COut *b, Node *n, const char *src_file) {
       const VarBinding *destination = owned_string_result(ctx, slot);
       if (destination) {
         Node *operand = expr->as.bin.rhs;
-        if (proves_owned_return_append_operand(ctx, operand)) {
-          consuming_slot = slot;
-          append_result = destination;
-        } else if (is_scoped_string_append_operand(ctx, operand)) {
+        owned_operand = owned_return_append_operand(ctx, operand);
+        if (owned_operand || is_scoped_string_append_operand(ctx, operand)) {
           append_result = destination;
         }
       }
@@ -1274,7 +1296,7 @@ void cg_emit_stmt(CGCtx *ctx, COut *b, Node *n, const char *src_file) {
       // inside its declarator's scope, so the temporary must not shadow a call.
       COut value;
       c_out_init(&value);
-      emit_return_value(ctx, &value, expr, consuming_slot);
+      emit_return_value(ctx, &value, expr, owned_operand);
       char temporary[64];
       size_t suffix = 0;
       do {
@@ -1290,7 +1312,7 @@ void cg_emit_stmt(CGCtx *ctx, COut *b, Node *n, const char *src_file) {
       c_out_write(b, "{\n");
       c_out_indent(b);
       c_out_write(b, "%s %s = ", type_to_c(ctx->ret_type), temporary);
-      emit_return_value(ctx, b, expr, consuming_slot);
+      emit_return_value(ctx, b, expr, owned_operand);
       c_out_write(b, ";\n");
       if (conditional_scoped)
         emit_conditional_return_cleanup(ctx, b, n->as.ret.expr, temporary);
@@ -1303,7 +1325,7 @@ void cg_emit_stmt(CGCtx *ctx, COut *b, Node *n, const char *src_file) {
       c_out_write(b, "return");
       if (expr) {
         c_out_write(b, " ");
-        emit_return_value(ctx, b, expr, consuming_slot);
+        emit_return_value(ctx, b, expr, owned_operand);
       } else if (ctx->ret_type != TK_KW_VOID) {
         c_out_write(b, " 0");
       }
@@ -1391,7 +1413,7 @@ void cg_emit_stmt(CGCtx *ctx, COut *b, Node *n, const char *src_file) {
         // Pass the destination-owned join after consuming the factory operand.
         cg_emit_expr(ctx, b, expr->as.call.callee);
         c_out_write(b, "(");
-        emit_owned_factory_append(ctx, b, wrapped_append_slot, arg->as.bin.rhs);
+        emit_string_append(ctx, b, wrapped_append_slot, arg->as.bin.rhs, 1);
         c_out_write(b, ");");
         c_out_newline(b);
         break;
@@ -1436,7 +1458,7 @@ void cg_emit_stmt(CGCtx *ctx, COut *b, Node *n, const char *src_file) {
             ctx, arg, BORROWED_APPEND_WITH_THREE_ENCLOSING_JOINS);
         c_out_write(b, "%s(", console_writer);
         if (printed_append_slot)
-          emit_owned_factory_append(ctx, b, printed_append_slot, arg->as.bin.rhs);
+          emit_string_append(ctx, b, printed_append_slot, arg->as.bin.rhs, 1);
         else
           cg_emit_expr(ctx, b, arg);
         c_out_write(b, ");");

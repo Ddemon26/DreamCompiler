@@ -1,0 +1,81 @@
+// Expected: choose
+// Expected: start-seed
+// Expected: start-seed!
+// Expected: choose
+// Expected: factory
+// Expected: new-fourth-third-outer-left-new-
+// Expected: again-again-
+// Expected: again-fourth-third-outer-left-
+// Expected: fallback-seed
+// Expected: seed
+
+func string borrowed(string source) { return source; }
+
+func string joined(string source, int effect) {
+    string target = "left-";
+    return (target += borrowed(source));
+}
+
+func string joinedTwice(string source, int effect) {
+    string target = "outer-";
+    return (target += joined(source, effect));
+}
+
+func string joinedThrice(string source, int effect) {
+    string target = "third-";
+    return (target += joinedTwice(source, effect));
+}
+
+func string joinedFourth(string source, int effect) {
+    string target = "fourth-";
+    return (target += joinedThrice(source, effect));
+}
+
+func string unproven(string source, bool first) {
+    if (first) return source;
+    return source;
+}
+
+func bool choose(bool first) {
+    Console.WriteLine("choose");
+    return first;
+}
+
+func int mark() {
+    Console.WriteLine("factory");
+    return 0;
+}
+
+func string combine(string suffix, bool first) {
+    string target = "start-";
+    string spare = suffix;
+    return (target += (choose(first) ?
+        joinedFourth((target = "new-"), mark()) : borrowed(spare)));
+}
+
+func string reverse(string suffix, bool first) {
+    string target = "again-";
+    return (target += (first ? borrowed(target) : joinedFourth(suffix, 0)));
+}
+
+func string fallback(string suffix, bool first) {
+    string target = "fallback-";
+    return (target += (first ? joinedFourth(suffix, 0) : unproven(suffix, first)));
+}
+
+func void exercise() {
+    string backing = "seed";
+    string snapshot = combine(backing, false);
+    Console.WriteLine(snapshot);
+    snapshot += "!";
+    Console.WriteLine(snapshot);
+    Console.WriteLine(combine(backing, true));
+
+    string absent;
+    Console.WriteLine(reverse(backing, true));
+    Console.WriteLine(reverse(absent, false));
+    Console.WriteLine(fallback(backing, false));
+    Console.WriteLine(backing);
+}
+
+exercise();
